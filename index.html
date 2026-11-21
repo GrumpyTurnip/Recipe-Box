@@ -917,6 +917,8 @@ function unitKey(unit){
   if(k === 'kilogram' || k === 'kilograms' || k === 'kilo' || k === 'kilos') return 'kg';
   if(k === 'millilitre' || k === 'millilitres' || k === 'milliliter' || k === 'milliliters' || k === 'mls') return 'ml';
   if(k === 'litre' || k === 'litres' || k === 'liter' || k === 'liters') return 'l';
+  if(k === 'inches' || k === 'inch' || k === 'in.') return 'inch';
+  if(k === 'centimetre' || k === 'centimetres' || k === 'centimeter' || k === 'centimeters') return 'cm';
   return k;
 }
 function roundTo(n, step){ return Math.round(n / step) * step; }
@@ -929,6 +931,8 @@ function convertAmountUnit(amount, unit, system){
   var metricW = { g: 1, kg: 1000 }, metricV = { ml: 1, cl: 10, dl: 100, l: 1000 };
   var impW = { oz: 28.35, lb: 453.6 }, impV = { 'fl oz': 29.57, cup: 240 };
   var g, ml, v;
+  if(system === 'metric' && k === 'inch'){ v = Math.round(n * 2.54); return { amount: String(v < 1 ? 1 : v), unit: 'cm' }; }
+  if(system === 'imperial' && k === 'cm'){ v = n / 2.54; v = v < 2 ? roundTo(v, 0.5) : Math.round(v); return { amount: formatAmountNum(v < 0.5 ? 0.5 : v), unit: 'inch' }; }
   if(system === 'metric'){
     if(impW[k]){
       g = n * impW[k];
@@ -959,13 +963,19 @@ function convertAmountUnit(amount, unit, system){
 }
 function convertIngredient(ing, system){
   if(!ing || system === 'asis') return ing;
-  var c = convertAmountUnit(ing.amount, ing.unit, system);
-  if(!c) return ing;
-  return { name: ing.name, amount: c.amount, unit: c.unit };
+  var amount = ing.amount, unit = ing.unit, name = ing.name, changed = false, m;
+  /* "400g" or "8 oz" typed all in the amount box */
+  if(!String(unit == null ? '' : unit).trim() && (m = String(amount == null ? '' : amount).trim().match(new RegExp('^(' + TXT_NUM + ')\\s?(' + TXT_UNITS + ')$', 'i')))){ amount = m[1]; unit = m[2]; }
+  var c = convertAmountUnit(amount, unit, system);
+  if(c){ amount = c.amount; unit = c.unit; changed = true; }
+  /* sizes written into the name, e.g. "butter beans (400g), drained" */
+  var n2 = convertStepText(name, system);
+  if(n2 !== name){ name = n2; changed = true; }
+  return changed ? { name: name, amount: amount, unit: unit } : ing;
 }
 function displayIngredients(list){ var sys = unitSystem(); return (list || []).map(function(i){ return convertIngredient(i, sys); }); }
 var TXT_NUM = '(?:\\d+\\s*[\\u00bc\\u00bd\\u00be\\u2153\\u2154]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|[\\u00bc\\u00bd\\u00be\\u2153\\u2154])';
-var TXT_UNITS = '(?:kg|g|ml|cl|dl|l|oz|lbs?|fl\\.?\\s?oz|cups?|ounces?|pounds?|grams?|kilograms?|millilitres?|milliliters?|litres?|liters?)';
+var TXT_UNITS = '(?:kg|g|ml|cl|dl|l|cm|inch(?:es)?|oz|lbs?|fl\\.?\\s?oz|cups?|ounces?|pounds?|grams?|kilograms?|millilitres?|milliliters?|litres?|liters?)';
 /* "200g flour", "1 1/2 cups milk" and "180\u00b0C" written inside method text (ranges like 200-250g are left alone) */
 function convertStepText(text, system){
   var t = String(text == null ? '' : text);
@@ -1342,8 +1352,11 @@ function tidyRecipeLocal(rec){
     var unit = normUnitStr(unitRaw);
     if(!name){ if(amount || unit) dropped++; return; }
     if(unit !== unitRaw) unitFixes++;
-    var cv = convertAmountUnit(amount, unit, unitSystem());
-    if(cv){ if(convEx.length < 2) convEx.push([amount, unit].filter(Boolean).join(' ') + ' \u2192 ' + cv.amount + ' ' + cv.unit); convN++; amount = cv.amount; unit = cv.unit; }
+    var cvIng = convertIngredient({ name: name, amount: amount, unit: unit }, unitSystem());
+    if(cvIng.name !== name || cvIng.amount !== amount || cvIng.unit !== unit){
+      if(convEx.length < 2) convEx.push([amount, unit].filter(Boolean).join(' ') + ' \u2192 ' + [cvIng.amount, cvIng.unit].filter(Boolean).join(' '));
+      convN++; name = cvIng.name; amount = cvIng.amount; unit = cvIng.unit;
+    }
     var name2 = (name === name.toUpperCase() && name.length > 3) ? name.toLowerCase() : name;
     if(name2 !== tidyText(ing.name)) nameFixes++;
     name = name2;
