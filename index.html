@@ -131,7 +131,7 @@
   .photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
   .photo-strip img{width:80px;height:80px;object-fit:cover;border-radius:5px;border:1px solid var(--line);}
 
-  .overlay{position:fixed;inset:0;background:rgba(46,33,21,0.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:50;}
+  .overlay{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(46,33,21,0.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:50;}
   .modal{background:var(--card);border-radius:10px;max-width:640px;width:100%;padding:26px 26px 22px;box-shadow:var(--shadow);}
   .modal h3{font-family:var(--font-serif);font-size:22px;margin:0 0 16px;}
   .modal-close{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-soft);}
@@ -186,6 +186,28 @@
   html.no-flex-gap .step-row > *, html.no-flex-gap .reorder > *, html.no-flex-gap .method-bar .mb-top > *, html.no-flex-gap .timing-strip > *,
   html.no-flex-gap .btn > *, html.no-flex-gap [style*="gap:"] > *{margin-right:6px;margin-bottom:6px;}
   html.no-flex-gap .mv-col > *{margin-bottom:2px;margin-right:0;}
+  .reader-bar{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:2px solid var(--ink);box-shadow:0 -4px 14px rgba(46,33,21,0.18);padding:10px 14px 12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+  .reader-bar .rb-inner{max-width:1000px;margin:0 auto;}
+  .reader-bar .rb-now{font-size:13px;margin-bottom:8px;line-height:1.35;}
+  .reader-bar .rb-now small{color:var(--ink-soft);display:block;font-size:11px;}
+  .reader-bar .btn{margin:0 5px 6px 0;padding:7px 10px;font-size:13px;}
+  .reader-bar label{display:inline-block;font-size:12px;margin:0 12px 2px 0;white-space:nowrap;}
+  .reader-bar input[type=checkbox]{width:auto;display:inline-block;margin:0 6px 0 0;vertical-align:middle;}
+  .reader-bar select{width:auto;display:inline-block;font-size:12px;padding:3px 6px;}
+  .reading-now{background:#fff3cf;box-shadow:-6px 0 0 #fff3cf,6px 0 0 #fff3cf;border-radius:4px;}
+  .ing-row.reading-now{box-shadow:none;}
+  body.reading-pad{padding-bottom:150px;}
+  .shop-tools{display:flex;flex-wrap:wrap;align-items:center;margin-top:12px;}
+  .shop-tools > *{margin:0 8px 8px 0;}
+  .menu-sep{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);padding:8px 11px 2px;border-top:1px solid var(--line, #e4dccd);margin-top:4px;}
+  .tag-opt{display:block;margin:6px 0;font-size:14px;cursor:pointer;}
+  .tag-opt input{width:auto;display:inline-block;margin:0 8px 0 0;vertical-align:middle;}
+  .tidy-tags h5{margin:14px 0 4px;font-size:13px;}
+  .tidy-tags .sub{font-size:12px;color:var(--ink-soft);margin:0 0 4px 24px;line-height:1.4;}
+  .warn-note{font-size:12px;color:#7a4300;background:#fff3cf;border-radius:6px;padding:6px 9px;margin:4px 0 8px 24px;line-height:1.4;}
+  .warn-note.block{margin-left:0;}
+  .tidy-tags details{margin-top:10px;font-size:12px;}
+  .tidy-tags details li{margin:2px 0;}
   .meta-chip{display:inline-block;font-size:12px;color:var(--ink-soft);background:var(--paper-2, #f1ece3);border-radius:999px;padding:2px 10px;margin:0 6px 6px 0;white-space:nowrap;}
   .rcard .meta-chip{font-size:11px;padding:1px 8px;margin:0 4px 4px 0;}
   .more-opts{margin-top:18px;padding-top:12px;border-top:1px solid var(--line, #ddd);}
@@ -210,6 +232,7 @@
   .nl-line{border-bottom:1.2px dotted #555;height:9mm;}
   .nl-label{font-size:11px;font-style:italic;color:var(--ink-soft);margin-top:10px;}
   @media print{
+    .reader-bar{display:none !important;}
     html,body{background:#fff !important;}
     header.top,nav.tabs,.back-link,.btn,label.btn,.menu-wrap,.method-bar,.overlay,.banner,.status-line,.no-print{display:none !important;}
     .print-only{display:block !important;}
@@ -223,7 +246,8 @@
   .menu-wrap{position:relative;display:inline-block;}
   .menu{position:absolute;left:0;top:calc(100% + 6px);min-width:250px;max-width:min(320px,calc(100vw - 28px));background:var(--card);border:1.5px solid var(--ink);border-radius:9px;box-shadow:var(--shadow);z-index:30;padding:5px;}
   .menu-item{display:block;width:100%;text-align:left;background:none;border:none;padding:9px 11px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;border-radius:6px;}
-  .menu-item:hover,.menu-item:focus-visible{background:var(--paper);outline:none;}
+  .menu-item:hover{background:var(--paper);outline:none;}
+  .menu-item:focus-visible{background:var(--paper);outline:none;}
   .menu-item small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-soft);margin-top:1px;}
   .cover-preview{width:100%;max-height:260px;object-fit:cover;border-radius:8px;display:block;margin:6px 0 12px;background:var(--paper);min-height:120px;}
   .method-bar{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;}
@@ -881,6 +905,86 @@ function ingredientCoreName(name){
   return String(name || "").replace(/\([^)]*\)/g, ' ').split(/[,;]/)[0].replace(/\s+/g, ' ').trim()
     .replace(/^(?:a|an|the|some|fresh|freshly|large|small|medium|big)\s+/i, '').trim();
 }
+/* ---------- unit conversion (metric <-> imperial) ---------- */
+function unitSystem(){ var u = state && state.settings ? state.settings.units : ''; return (u === 'metric' || u === 'imperial') ? u : 'asis'; }
+function unitKey(unit){
+  var k = String(unit == null ? '' : unit).trim().toLowerCase().replace(/\.$/, '').replace(/\s+/g, ' ');
+  if(k === 'cups') return 'cup';
+  if(k === 'fl oz' || k === 'fl. oz' || k === 'floz' || k === 'fluid ounce' || k === 'fluid ounces' || k === 'fl oz.') return 'fl oz';
+  if(k === 'ounce' || k === 'ounces') return 'oz';
+  if(k === 'pound' || k === 'pounds' || k === 'lbs') return 'lb';
+  if(k === 'gram' || k === 'grams' || k === 'gm' || k === 'gms') return 'g';
+  if(k === 'kilogram' || k === 'kilograms' || k === 'kilo' || k === 'kilos') return 'kg';
+  if(k === 'millilitre' || k === 'millilitres' || k === 'milliliter' || k === 'milliliters' || k === 'mls') return 'ml';
+  if(k === 'litre' || k === 'litres' || k === 'liter' || k === 'liters') return 'l';
+  return k;
+}
+function roundTo(n, step){ return Math.round(n / step) * step; }
+function trimNum(n){ return String(Math.round(n * 100) / 100); }
+/* amount + unit -> {amount, unit} in the other system, or null when there is nothing to convert */
+function convertAmountUnit(amount, unit, system){
+  if(system !== 'metric' && system !== 'imperial') return null;
+  var k = unitKey(unit), n = parseAmountNum(amount);
+  if(n === null || !(n > 0)) return null;
+  var metricW = { g: 1, kg: 1000 }, metricV = { ml: 1, cl: 10, dl: 100, l: 1000 };
+  var impW = { oz: 28.35, lb: 453.6 }, impV = { 'fl oz': 29.57, cup: 240 };
+  var g, ml, v;
+  if(system === 'metric'){
+    if(impW[k]){
+      g = n * impW[k];
+      if(g >= 1000) return { amount: trimNum(roundTo(g / 1000, 0.05)), unit: 'kg' };
+      v = g < 30 ? roundTo(g, 1) : (g < 400 ? roundTo(g, 5) : roundTo(g, 25));
+      return { amount: String(v < 1 ? 1 : v), unit: 'g' };
+    }
+    if(impV[k]){
+      ml = n * impV[k];
+      if(ml >= 1000) return { amount: trimNum(roundTo(ml / 1000, 0.05)), unit: 'l' };
+      v = ml < 30 ? roundTo(ml, 1) : (ml < 200 ? roundTo(ml, 5) : roundTo(ml, 10));
+      return { amount: String(v < 1 ? 1 : v), unit: 'ml' };
+    }
+    return null;
+  }
+  if(metricW[k]){
+    var oz = n * metricW[k] / 28.35;
+    if(oz >= 16){ var lb = roundTo(oz / 16, 0.25); return { amount: formatAmountNum(lb), unit: 'lb' }; }
+    var step = oz < 2 ? 0.25 : (oz < 8 ? 0.5 : 1), o2 = roundTo(oz, step);
+    return { amount: formatAmountNum(o2 < step ? step : o2), unit: 'oz' };
+  }
+  if(metricV[k]){
+    ml = n * metricV[k];
+    if(ml < 120){ var f = roundTo(ml / 29.57, 0.5); return { amount: formatAmountNum(f < 0.5 ? 0.5 : f), unit: 'fl oz' }; }
+    return { amount: formatAmountNum(roundTo(ml / 240, 0.25)), unit: 'cup' + (roundTo(ml / 240, 0.25) > 1 ? 's' : '') };
+  }
+  return null;
+}
+function convertIngredient(ing, system){
+  if(!ing || system === 'asis') return ing;
+  var c = convertAmountUnit(ing.amount, ing.unit, system);
+  if(!c) return ing;
+  return { name: ing.name, amount: c.amount, unit: c.unit };
+}
+function displayIngredients(list){ var sys = unitSystem(); return (list || []).map(function(i){ return convertIngredient(i, sys); }); }
+var TXT_NUM = '(?:\\d+\\s*[\\u00bc\\u00bd\\u00be\\u2153\\u2154]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|[\\u00bc\\u00bd\\u00be\\u2153\\u2154])';
+var TXT_UNITS = '(?:kg|g|ml|cl|dl|l|oz|lbs?|fl\\.?\\s?oz|cups?|ounces?|pounds?|grams?|kilograms?|millilitres?|milliliters?|litres?|liters?)';
+/* "200g flour", "1 1/2 cups milk" and "180\u00b0C" written inside method text (ranges like 200-250g are left alone) */
+function convertStepText(text, system){
+  var t = String(text == null ? '' : text);
+  if(system !== 'metric' && system !== 'imperial') return t;
+  var re = new RegExp('(^|[^\\w.\\/\\-\\u2013])(' + TXT_NUM + ')\\s?(' + TXT_UNITS + ')(?![\\w])', 'ig');
+  t = t.replace(re, function(m, pre, num, unit){
+    var c = convertAmountUnit(num.replace(/\s+/g, ' ').replace(/^(\d+) ([\u00bc\u00bd\u00be\u2153\u2154])$/, '$1$2'), unit, system);
+    return c ? pre + c.amount + ' ' + c.unit : m;
+  });
+  t = t.replace(/(^|[^\w.\/\-\u2013])(\d{2,3})\s?[\u00b0\u00ba\u02da]\s?([CcFf])(?![\w])/g, function(m, pre, num, sc){
+    var n = parseInt(num, 10), isC = sc.toUpperCase() === 'C';
+    if(system === 'imperial' && isC){ var f = n * 9 / 5 + 32; return pre + (f >= 300 ? roundTo(f, 25) : roundTo(f, 5)) + '\u00b0F'; }
+    if(system === 'metric' && !isC){ return pre + roundTo((n - 32) * 5 / 9, 5) + '\u00b0C'; }
+    return m;
+  });
+  return t;
+}
+function convertSteps(steps){ var sys = unitSystem(); return (steps || []).map(function(st){ return convertStepText(st, sys); }); }
+function qtyBracketRe(){ return new RegExp('^(?:' + QTY_WORD + '\\s*' + QTY_UNIT + '{0,2}|(?:a\\s+)?(?:pinch|handful|dash|knob)(?:es)?(?:\\s+of)?)\\s*$', 'i'); }
 function ingredientQtyText(ing){ return [ing.amount, ing.unit].map(function(x){ return String(x == null ? "" : x).trim(); }).filter(Boolean).join(' '); }
 function ingredientCandidates(ing, all){
   var out = [], full = String(ing.name || "").trim(), core = ingredientCoreName(full);
@@ -901,25 +1005,75 @@ function ingredientCandidates(ing, all){
 function nameRegex(name, tailAfter){
   return new RegExp('\\b(' + escapeRegex(name) + '(?:s|es)?)\\b' + (tailAfter || ''), 'ig');
 }
+/* Is the text just before position idx already giving an amount ("1 finely chopped", "2 tbsp", "a couple of")? */
+var QTY_WORD = '(?:\\d+(?:[.,]\\d+)?(?:\\s*[\\/\\-\\u2013]\\s*\\d+(?:[.,]\\d+)?)?|[\\u00bc\\u00bd\\u00be\\u2153\\u2154]|\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|half|couple)\\b)';
+var QTY_UNIT = '(?:(?:kg|g|ml|l|cl|dl|tbsp|tsp|fl\\.?\\s?oz|oz|lbs?|cups?|tablespoons?|teaspoons?|grams?|kilograms?|litres?|liters?|millilitres?|ounces?|pounds?|pinch(?:es)?|handfuls?|bunch(?:es)?|cloves?|sprigs?|tins?|cans?|slices?|sticks?|knobs?)\\b\\.?\\s*)';
+var QTY_FILLER = '(?:(?:of|a|an|the|large|small|medium|big|ripe|fresh|dried|frozen|whole|red|white|brown|yellow|green|purple|golden|new|baby|sweet|extra|good|thick|thin|hot|cold|cooked|raw|tinned|canned|boneless|skinless|[a-z]+ly|[a-z]+ed)\\s+)';
+var PRECEDED_BY_QTY_RE = new RegExp(QTY_WORD + '\\s*' + QTY_UNIT + '{0,2}' + QTY_FILLER + '{0,3}$', 'i');
+function precededByQuantity(text, idx){
+  var before = String(text).slice(Math.max(0, idx - 48), idx);
+  return PRECEDED_BY_QTY_RE.test(before);
+}
+var QTY_SQUARE_RE = new RegExp('\\s*\\[\\s*(' + QTY_WORD + '\\s*' + QTY_UNIT + '{0,2}\\s*)\\]', 'ig');
+/* Standard form is "name (amount)". Turns [2 tbsp] into (2 tbsp), and takes out an amount in brackets
+   when the same amount is already written right before the ingredient ("add 1 finely chopped onion (1)"). */
+function dedupeStepQuantities(step, ings){
+  var removed = 0;
+  var res = String(step).replace(QTY_SQUARE_RE, function(m, q){ return ' (' + q.trim() + ')'; });
+  (ings || []).forEach(function(ing){
+    if(!ing || !ing.name) return;
+    ingredientCandidates(ing, ings).forEach(function(c){
+      var re = new RegExp('\\b(' + escapeRegex(c) + '(?:s|es)?)\\b(\\s*\\(\\s*' + QTY_WORD + '\\s*' + QTY_UNIT + '{0,2}\\s*\\))', 'ig');
+      res = res.replace(re, function(m, name, br, offset, whole){
+        if(precededByQuantity(whole, offset)){ removed++; return name; }
+        return m;
+      });
+    });
+  });
+  return { text: res, removed: removed };
+}
+/* does this mention of an ingredient actually belong to a longer ingredient ("peanut butter" when looking for "butter")? */
+function belongsToLongerIngredient(text, idx, cand, ing, ings){
+  var before = String(text).slice(Math.max(0, idx - 48), idx).toLowerCase(), cl = cand.toLowerCase();
+  var tailRe = new RegExp('(?:^|\\s)' + escapeRegex(cl) + '(?:s|es)?$');
+  return ings.some(function(o){
+    if(o === ing) return false;
+    var oc = ingredientCoreName(o.name).toLowerCase();
+    if(oc.length <= cl.length || !tailRe.test(oc)) return false;
+    var prefix = oc.replace(tailRe, '').trim();
+    return !!prefix && new RegExp(escapeRegex(prefix) + '\\s+$').test(before);
+  });
+}
+/* Puts "(amount)" after the first mention of each ingredient. Safe to run again on its own output:
+   an amount already written in the step (before the name, or in brackets after it) is never doubled,
+   and a bracketed amount that is out of date is refreshed to the current one. */
 function annotateStepsWithQuantities(recipe, steps){
   var ings = (recipe.ingredients || []).filter(function(i){ return i.name && String(i.name).trim() && ingredientQtyText(i); });
   var cands = ings.map(function(ing){ return ingredientCandidates(ing, ings); });
-  var seen = {};
+  var qtyOnly = qtyBracketRe(), seen = {};
   return steps.map(function(step){
-    var result = step;
+    var result = dedupeStepQuantities(step, ings).text;
     ings.forEach(function(ing, idx){
       if(seen[idx]) return;
       var qty = ingredientQtyText(ing);
-      for(var c = 0; c < cands[idx].length; c++){
-        var re = nameRegex(cands[idx][c], '(?!\\s*\\()');   /* skip if a bracket already follows */
-        var m = re.exec(result);
-        if(m){
+      for(var c = 0; c < cands[idx].length && !seen[idx]; c++){
+        var re = nameRegex(cands[idx][c], ''), m;
+        while((m = re.exec(result))){
+          if(belongsToLongerIngredient(result, m.index, cands[idx][c], ing, ings)) continue;
+          var end = m.index + m[0].length, after = result.slice(end);
+          var br = /^\s*\(([^()]*)\)/.exec(after);
           seen[idx] = true;
-          result = result.slice(0, m.index + m[0].length) + ' (' + qty + ')' + result.slice(m.index + m[0].length);
-          return;
+          if(br){
+            var inner = br[1].trim();
+            if(qtyOnly.test(inner) || inner.toLowerCase() === qty.toLowerCase()){
+              if(precededByQuantity(result, m.index)) result = result.slice(0, end) + after.slice(br[0].length);
+              else result = result.slice(0, end) + ' (' + qty + ')' + after.slice(br[0].length);
+            }
+            break;   /* some other bracket, e.g. (finely chopped): leave it alone */
+          }
+          if(!precededByQuantity(result, m.index)) result = result.slice(0, end) + ' (' + qty + ')' + after;
+          break;
         }
-        /* already written in by hand or by an earlier tool? count it as done so it isn't doubled up later */
-        if(nameRegex(cands[idx][c], '\\s*\\(').test(result)){ seen[idx] = true; return; }
       }
     });
     return result;
@@ -1013,6 +1167,148 @@ function formatAmountNum(n){
 }
 function tidyText(t){ return String(t == null ? "" : t).replace(/\s+/g, ' ').trim(); }
 
+/* ---------- tag suggestions (categories + dietary) ---------- */
+function ingredientTextForTags(ing){ return String(ing && ing.name || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(); }
+var DIET_RULES = {
+  meat: /\b(chicken|beef|pork|lamb|mutton|veal|bacon|pancetta|prosciutto|gammon|ham|sausages?|chorizo|salami|pepperoni|mince|minced|steaks?|turkey|duck|goose|venison|rabbit|liver|oxtail|brisket|salmon|tuna|cod|haddock|trout|mackerel|sardines?|anchov(?:y|ies)|prawns?|shrimps?|crab|lobster|mussels?|clams?|squid|calamari|scallops?|oysters?|fish|shellfish|seafood|lard|suet|gelatine|gelatin|black pudding|bone broth)\b/,
+  dairy: /\b(milk|butter|cheese|cheddar|parmesan|parmigiano|pecorino|mozzarella|feta|halloumi|ricotta|mascarpone|paneer|brie|camembert|gouda|gruyere|gruyère|stilton|emmental|cream|creme fraiche|crème fraîche|yoghurt|yogurt|ghee|whey|casein|custard|buttermilk|kefir|curd|labneh|burrata)\b/,
+  egg: /\b(eggs?|mayonnaise|mayo|meringue|aioli|hollandaise)\b/,
+  honey: /\bhoney\b/,
+  gluten: /\b(flour|bread|breadcrumbs?|panko|pasta|spaghetti|penne|fusilli|tagliatelle|linguine|macaroni|lasagn[ea]|orzo|noodles|couscous|bulgur|bulghur|bulgar|barley|rye|semolina|spelt|farro|freekeh|seitan|biscuits?|digestives?|cake|pastry|filo|phyllo|tortillas?|wraps?|pitta|pita|naan|chapati|roti|baguette|ciabatta|sourdough|crackers?|croutons?|pizza base|pizza dough|dumplings?|gnocchi|beer|ale|lager|stout|soy sauce|soya sauce|malt|wheat|udon|ramen)\b/,
+  nuts: /\b(almonds?|walnuts?|cashews?|pecans?|pistachios?|hazelnuts?|peanuts?|macadamias?|brazil nuts?|pine nuts?|pine kernels?|nuts?|marzipan|praline|nutella|frangipane|amaretti|amaretto|nougat|gianduja|groundnut)\b/
+};
+var DIET_CONCERNS = [
+  { re: /\b(stock|bouillon|broth|gravy)\b/, diets: { Vegetarian: 'stock', Vegan: 'stock', 'Dairy-free': 'stock', 'Gluten-free': 'stock' }, why: 'stock and gravy can contain meat, milk or gluten', skipIf: /\b(vegetable|veg|mushroom|miso)\b/, skipDiets: ['Vegetarian', 'Vegan'] },
+  { re: /\bworcestershire\b/, diets: { Vegetarian: 1, Vegan: 1, 'Gluten-free': 1 }, why: 'contains anchovies and malt vinegar' },
+  { re: /\bpesto\b/, diets: { Vegetarian: 1, Vegan: 1, 'Dairy-free': 1, 'Nut-free': 1 }, why: 'usually has parmesan and pine nuts' },
+  { re: /\b(parmesan|parmigiano|pecorino|grana padano)\b/, diets: { Vegetarian: 1 }, why: 'traditionally made with animal rennet' },
+  { re: /\b(curry paste|thai paste|shrimp paste|hoisin|kimchi)\b/, diets: { Vegetarian: 1, Vegan: 1, 'Gluten-free': 1 }, why: 'pastes and sauces often contain shrimp, fish or soy' },
+  { re: /\b(miso|tamari)\b/, diets: { 'Gluten-free': 1 }, why: 'can contain barley or wheat' },
+  { re: /\b(chocolate|cocoa|cacao)\b/, diets: { Vegan: 1, 'Dairy-free': 1, 'Nut-free': 1 }, why: 'chocolate often has milk and nut traces' },
+  { re: /\b(margarine|spread)\b/, diets: { Vegan: 1, 'Dairy-free': 1 }, why: 'some contain milk' },
+  { re: /\b(oats|porridge oats|oatmeal|muesli|granola)\b/, diets: { 'Gluten-free': 1, Vegan: 1, 'Nut-free': 1 }, why: 'oats are often cross-contaminated with gluten; muesli and granola can have honey and nuts' },
+  { re: /\bbaking powder\b/, diets: { 'Gluten-free': 1 }, why: 'some brands contain wheat starch' },
+  { re: /\b(wine|beer|cider|sherry|port|brandy|rum)\b/, diets: { Vegetarian: 1, Vegan: 1 }, why: 'some alcohol is filtered with animal products' },
+  { re: /\b(bread|brioche|naan|pastry|puff pastry|biscuits?|cake|tortillas?|wraps?|crackers?)\b/, diets: { Vegan: 1, 'Dairy-free': 1 }, why: 'shop-bought versions often contain milk or egg' },
+  { re: /\b(fresh pasta|egg noodles|noodles)\b/, diets: { Vegan: 1 }, why: 'fresh pasta and noodles often contain egg', skipIf: /\b(rice|glass)\b/, skipDiets: ['Vegan'] },
+  { re: /\bsausages?\b/, diets: { 'Gluten-free': 1, 'Dairy-free': 1 }, why: 'sausages often contain rusk or milk powder' },
+  { re: /\b(soy sauce|soya sauce)\b/, diets: { 'Gluten-free': 1 }, why: 'regular soy sauce contains wheat' }
+];
+var DIET_LABELS = {
+  'Vegetarian': 'no meat or fish',
+  'Vegan': 'no meat, fish, dairy, egg or honey',
+  'Gluten-free': 'no wheat, barley, rye, bread, pasta or similar',
+  'Dairy-free': 'no milk, butter, cheese, cream or yoghurt',
+  'Nut-free': 'no nuts'
+};
+function classifyIngredient(ing){
+  var n = ingredientTextForTags(ing), flags = [], maybe = [];
+  if(!n) return { name: '', flags: flags, maybe: maybe };
+  var said = {
+    vegan: /\b(vegan|plant[- ]based|veggie|meat[- ]?free|meatless|quorn)\b/.test(n),
+    df: /\b(dairy[- ]?free|non[- ]?dairy)\b/.test(n),
+    gf: /\bgluten[- ]?free\b/.test(n),
+    ef: /\begg[- ]?free\b/.test(n)
+  };
+  /* take out look-alikes that aren't what they seem, then test */
+  var dairyText = n.replace(/\b(coconut|almond|oat|soy|soya|rice|cashew|hazelnut|nut|cocoa|shea|peanut)\s+(milk|butter|cream|yoghurt|yogurt|cheese)\b/g, ' ').replace(/\bbutter beans?\b/g, ' ').replace(/\bcream of tartar\b/g, ' ');
+  var glutenText = n.replace(/\b(corn|rice|gram|chickpea|besan|almond|coconut|buckwheat|potato|tapioca|cassava|quinoa|lentil|millet)\s+flour\b/g, ' ').replace(/\brice (noodles?|paper)\b/g, ' ').replace(/\b(glass|bean thread) noodles\b/g, ' ').replace(/\blettuce wraps?\b/g, ' ');
+  var nutsText = n.replace(/\b(nutmeg|butternut|water chestnuts?|nutritional yeast)\b/g, ' ');
+  var meat = DIET_RULES.meat.test(n), dairy = DIET_RULES.dairy.test(dairyText), egg = DIET_RULES.egg.test(n), honey = DIET_RULES.honey.test(n);
+  var gluten = DIET_RULES.gluten.test(glutenText), nuts = DIET_RULES.nuts.test(nutsText);
+  if(said.vegan){ meat = false; dairy = false; egg = false; honey = false; }
+  if(said.df) dairy = false;
+  if(said.gf) gluten = false;
+  if(said.ef) egg = false;
+  if(meat) flags.push('meat or fish');
+  if(dairy) flags.push('dairy');
+  if(egg) flags.push('egg');
+  if(honey) flags.push('honey');
+  if(gluten) flags.push('gluten');
+  if(nuts) flags.push('nuts');
+  DIET_CONCERNS.forEach(function(c){
+    if(!c.re.test(n)) return;
+    Object.keys(c.diets).forEach(function(d){
+      if(c.skipIf && c.skipIf.test(n) && c.skipDiets && c.skipDiets.indexOf(d) > -1) return;
+      if(d === 'Gluten-free' && said.gf) return;
+      if(d === 'Vegan' && said.vegan) return;
+      if(d === 'Dairy-free' && (said.df || said.vegan)) return;
+      maybe.push({ diet: d, why: c.why });
+    });
+  });
+  return { name: n, flags: flags, maybe: maybe, meat: meat, dairy: dairy, egg: egg, honey: honey, gluten: gluten, nuts: nuts };
+}
+/* Dietary check from ingredient names only. Never certain: it is always shown as "please confirm". */
+function dietCheck(ingredients){
+  var rows = (ingredients || []).filter(function(i){ return i && i.name; }).map(function(i){ var c = classifyIngredient(i); c.display = String(i.name).trim(); return c; });
+  var res = {};
+  ['Vegetarian', 'Vegan', 'Gluten-free', 'Dairy-free', 'Nut-free'].forEach(function(tag){
+    var bad = [], maybe = [];
+    rows.forEach(function(r){
+      var hit = false;
+      if(tag === 'Vegetarian') hit = r.meat;
+      else if(tag === 'Vegan') hit = r.meat || r.dairy || r.egg || r.honey;
+      else if(tag === 'Gluten-free') hit = r.gluten;
+      else if(tag === 'Dairy-free') hit = r.dairy;
+      else if(tag === 'Nut-free') hit = r.nuts;
+      if(hit) bad.push(r.display);
+      else r.maybe.forEach(function(m){ if(m.diet === tag) maybe.push({ name: r.display, why: m.why }); });
+    });
+    res[tag] = { bad: bad, maybe: maybe, checked: rows.length };
+  });
+  return { tags: res, rows: rows };
+}
+var CATEGORY_RULES = [
+  ['Dessert', /\b(cake|brownies?|pudding|ice cream|tart|tiramisu|cheesecake|mousse|crumble|cookies?|biscuits?|trifle|pavlova|meringue|sorbet|fudge|custard|panna cotta|truffles?|flapjacks?|donuts?|doughnuts?|cupcakes?|muffins?|sundae|parfait|crepes? suzette|sticky toffee)\b/],
+  ['Baking', /\b(bread|loaf|dough|scones?|cake|brownies?|cookies?|biscuits?|muffins?|cupcakes?|pastry|pie|tart|flapjacks?|focaccia|rolls?|buns?|bagels?|sourdough|baked|traybake|shortbread)\b/],
+  ['Breakfast', /\b(pancakes?|omelette|omelet|porridge|granola|muesli|scrambled|french toast|eggs benedict|breakfast|waffles?|overnight oats|shakshuka|frittata|hash browns?)\b/],
+  ['Drink', /\b(smoothie|cocktail|lemonade|juice|milkshake|latte|tea|coffee|cordial|punch|mocktail|hot chocolate|sangria)\b/],
+  ['Sauce/Base', /\b(sauce|dressing|marinade|gravy|stock|pesto|salsa|dip|hummus|houmous|chutney|relish|jam|curd|paste|vinaigrette|aioli|mayonnaise|rub|spice mix)\b/],
+  ['Side', /\b(salad|slaw|coleslaw|side|roast potatoes|mash|mashed|chips|fries|garlic bread|rice pilaf|stuffing|roasted vegetables|greens)\b/],
+  ['Main', /\b(chicken|beef|pork|lamb|steak|pasta|spaghetti|lasagne|lasagna|curry|stew|casserole|soup|risotto|pie|burgers?|salmon|fish|prawn|tacos?|chilli|chili|roast|bake|stir[- ]?fry|pizza|noodles|ragu|bolognese|tagine|dal|dhal|halloumi|tofu|meatballs?|sausages?)\b/]
+];
+function suggestCategoryTags(title, ingredients){
+  var t = String(title || '').toLowerCase(), found = [];
+  CATEGORY_RULES.forEach(function(r){ if(r[1].test(t) && found.indexOf(r[0]) === -1) found.push(r[0]); });
+  /* a dish can be Baking and a Main (a pie), but not a Main and a Dessert, Breakfast, Drink or Side */
+  var mi = found.indexOf('Main');
+  if(mi > -1 && (found.indexOf('Dessert') > -1 || found.indexOf('Breakfast') > -1 || found.indexOf('Drink') > -1 || found.indexOf('Side') > -1)) found.splice(mi, 1);
+  /* "Chicken pesto pasta" is a main; "Basil pesto" is a sauce */
+  var si = found.indexOf('Sauce/Base');
+  if(si > -1 && found.indexOf('Main') > -1 && !/\b(sauce|dressing|marinade|gravy|stock|pesto|salsa|dip|chutney|relish|paste|jam|vinaigrette|aioli|mayonnaise)\s*$/.test(t)) found.splice(si, 1);
+  else if(si > -1 && found.indexOf('Main') > -1) found.splice(found.indexOf('Main'), 1);
+  return found.filter(function(t2){ return CATEGORY_TAGS.indexOf(t2) > -1; }).slice(0, 2);
+}
+/* All the tag options the tidy-up preview offers. */
+function tagOptionsFor(title, ingredients, currentTags){
+  var cur = currentTags || [];
+  var cats = suggestCategoryTags(title, ingredients).filter(function(t){ return cur.indexOf(t) === -1; });
+  var dc = dietCheck(ingredients);
+  var diets = [], conflicts = [];
+  Object.keys(dc.tags).forEach(function(tag){
+    var d = dc.tags[tag];
+    if(cur.indexOf(tag) > -1){ if(d.bad.length) conflicts.push({ tag: tag, bad: d.bad }); return; }
+    if(!d.checked || d.bad.length) return;
+    diets.push({ tag: tag, maybe: d.maybe, checked: d.checked });
+  });
+  return { cats: cats, diets: diets, conflicts: conflicts, rows: dc.rows };
+}
+function checkDietAI(title, ingredients, tagsToCheck){
+  var list = (ingredients || []).map(function(i){ return [i.amount, i.unit, i.name].filter(Boolean).join(' '); }).join("\n");
+  var prompt = "Double-check dietary labels for this recipe, from its ingredients only.\n" +
+    "Labels to check: " + tagsToCheck.join(", ") + ".\n" +
+    "Be strict and cautious. If any ingredient commonly contains something that would break a label, say so " +
+    "(for example stock cubes, Worcestershire sauce, pesto, parmesan (animal rennet), soy sauce (wheat), bread, pasta, pastry, chocolate, wine, curry pastes). " +
+    "Coconut, nutmeg and butternut squash are not nuts. Do not guess hidden ingredients you have no reason to suspect.\n\n" +
+    "Recipe: " + title + "\nIngredients:\n" + list + "\n\n" +
+    "Respond with ONLY valid JSON, no markdown fences: " + '{"Label": {"ok": true or false, "concerns": ["short note naming the ingredient"]}}' + " with one entry per label above.";
+  return runAI({ prompt: prompt, images: [], useWebSearch: false, maxTokens: 900 }).then(function(text){
+    var p = parseJsonLoose(text);
+    if(!p || typeof p !== 'object') throw new Error("The AI’s answer couldn’t be read — please try again.");
+    return p;
+  });
+}
+
 function minutesToText(m){
   m = Math.round(m);
   var h = Math.floor(m / 60), mm = m % 60;
@@ -1038,7 +1334,7 @@ function tidyRecipeLocal(rec){
   if(t2 && t2 !== title){ changes.push('Title: \u201c' + title + '\u201d \u2192 \u201c' + t2 + '\u201d'); title = t2; }
 
   /* ingredients */
-  var unitFixes = 0, nameFixes = 0, merged = [], dropped = 0;
+  var unitFixes = 0, nameFixes = 0, merged = [], dropped = 0, convN = 0, convEx = [];
   var out = [], index = {};
   (rec.ingredients || []).forEach(function(ing){
     var name = tidyText(ing.name).replace(/[,;.]+$/, '').replace(/^of\s+/i, '');
@@ -1046,6 +1342,8 @@ function tidyRecipeLocal(rec){
     var unit = normUnitStr(unitRaw);
     if(!name){ if(amount || unit) dropped++; return; }
     if(unit !== unitRaw) unitFixes++;
+    var cv = convertAmountUnit(amount, unit, unitSystem());
+    if(cv){ if(convEx.length < 2) convEx.push([amount, unit].filter(Boolean).join(' ') + ' \u2192 ' + cv.amount + ' ' + cv.unit); convN++; amount = cv.amount; unit = cv.unit; }
     var name2 = (name === name.toUpperCase() && name.length > 3) ? name.toLowerCase() : name;
     if(name2 !== tidyText(ing.name)) nameFixes++;
     name = name2;
@@ -1063,6 +1361,7 @@ function tidyRecipeLocal(rec){
     index[key] = item; out.push(item);
   });
   if(merged.length) changes.push('Merged duplicate ingredients: ' + merged.join('; '));
+  if(convN) changes.push('Converted ' + convN + ' ingredient' + (convN === 1 ? '' : 's') + ' to ' + unitSystem() + ' (e.g. ' + convEx.join(', ') + ')');
   if(unitFixes) changes.push('Standardised units on ' + unitFixes + ' ingredient' + (unitFixes === 1 ? '' : 's') + ' (e.g. tablespoons \u2192 tbsp)');
   if(nameFixes) changes.push('Fixed capitals on ' + nameFixes + ' ingredient' + (nameFixes === 1 ? '' : 's'));
   if(dropped) changes.push('Removed ' + dropped + ' empty ingredient row' + (dropped === 1 ? '' : 's'));
@@ -1106,6 +1405,13 @@ function tidyRecipeLocal(rec){
   });
   var sb = stripBakedQuantities(finalSteps, (rec.ingredients || []).concat((rec.ingredients || []).map(function(i){ return { name: i.name, amount: i.amount, unit: normUnitStr(i.unit) }; }), out));   /* original amounts too: a merged total no longer matches the old "(2 tbsp)" */
   finalSteps = sb.steps;
+  var dq = 0;
+  var allIngs = (rec.ingredients || []).concat(out);
+  finalSteps = finalSteps.map(function(st){ var d = dedupeStepQuantities(st, allIngs); dq += d.removed; return d.text; });
+  var stepConv = 0;
+  finalSteps = finalSteps.map(function(st){ var c2 = convertStepText(st, unitSystem()); if(c2 !== st) stepConv++; return c2; });
+  if(stepConv) changes.push('Converted amounts or temperatures to ' + unitSystem() + ' in ' + stepConv + ' method step' + (stepConv === 1 ? '' : 's'));
+  if(dq) changes.push('Removed ' + dq + ' doubled-up quantit' + (dq === 1 ? 'y' : 'ies') + ' in the method (where the amount was already written in the step)');
   if(sb.removed) changes.push('Took ' + sb.removed + ' quantit' + (sb.removed === 1 ? 'y' : 'ies') + ' out of the method text \u2014 they show automatically when \u201cQuantities in method\u201d is on');
   if(numStripped) changes.push('Removed step numbering from ' + numStripped + ' step' + (numStripped === 1 ? '' : 's'));
   if(dupes) changes.push('Removed ' + dupes + ' repeated step' + (dupes === 1 ? '' : 's'));
@@ -1131,7 +1437,7 @@ function generateTidyAI(rec){
   var ing = (rec.ingredients||[]).map(function(i){ return [i.amount, i.unit, i.name].filter(Boolean).join(' '); }).join("\n");
   var prompt = "Tidy up and consolidate this recipe.\n" +
     "- Fix spelling and typos; make wording consistent and clear.\n" +
-    "- Use metric-style abbreviations for units (g, kg, ml, l, tbsp, tsp).\n" +
+    "- " + (unitSystem() === 'imperial' ? "Use imperial units (oz, lb, cups, fl oz, tbsp, tsp) and \u00b0F: convert any grams, kilograms, millilitres, litres and \u00b0C, in the ingredients and in the steps." : (unitSystem() === 'metric' ? "Use metric units (g, kg, ml, l, tbsp, tsp) and \u00b0C: convert any ounces, pounds, cups, fluid ounces and \u00b0F, in the ingredients and in the steps." : "Use standard abbreviations for units (g, kg, ml, l, oz, lb, tbsp, tsp) but do not convert between metric and imperial.")) + "\n" +
     "- Merge duplicate ingredients (add the amounts if the units match).\n" +
     "- Merge fragmentary steps and split any overlong step; remove numbering and filler; keep every timing and temperature.\n" +
     "- Do NOT invent ingredients, quantities or steps, and do not change the dish.\n" +
@@ -1142,8 +1448,8 @@ function generateTidyAI(rec){
     '{"title": "...", "time": "total time e.g. 45 min (use what the recipe says, otherwise a sensible estimate; empty if unknowable)", "servings": "number of portions e.g. 4 (use what the recipe says, otherwise a sensible estimate; empty if unknowable)", "ingredients": [{"name":"...","amount":"...","unit":"..."}], "steps": ["...","..."]}';
   return runAI({ prompt: prompt, images: [], useWebSearch: false, maxTokens: 3500 }).then(function(text){
     var p = parseJsonLoose(text);
-    var ings = ((p && p.ingredients) || []).map(toIngredientObj).filter(Boolean);
-    var steps = stripBakedQuantities(toStepStrings(p && p.steps), ings.length ? ings : rec.ingredients).steps;
+    var ings = ((p && p.ingredients) || []).map(toIngredientObj).filter(Boolean).map(function(i){ return convertIngredient(i, unitSystem()); });
+    var steps = stripBakedQuantities(toStepStrings(p && p.steps), ings.length ? ings : rec.ingredients).steps.map(function(st){ return convertStepText(st, unitSystem()); });
     if(!ings.length && !steps.length) throw new Error("The tidy-up came back empty \u2014 please try again.");
     return { title: (p.title || rec.title || "").toString(), ingredients: ings, steps: steps, tags: rec.tags || [],
       time: metaText(rec.time) || isoToTime(p.time), servings: metaText(rec.servings) || yieldText(p.servings) };
@@ -1912,6 +2218,7 @@ function renderApp(){
   html += '<button class="tab-btn' + (ui.tab==="settings"?" active":"") + '" data-tab="settings">Settings</button>';
   html += '</nav>';
 
+  if(ui.reader && (ui.tab !== "recipes" || ui.reader.recipeId !== ui.openRecipeId)){ readerStop(true); }
   if(ui.tab === "recipes"){
     var openRecipe = state.recipes.find(function(r){ return r.id === ui.openRecipeId; });
     html += openRecipe ? renderRecipeDetail(openRecipe) : renderRecipeList();
@@ -1921,6 +2228,7 @@ function renderApp(){
     html += renderSettings();
   }
 
+  html += renderReaderBar();
   html += '<footer class="tip">Everything here lives in your browser and can be downloaded anytime as a backup file.</footer>';
 
   if(ui.showAdd){
@@ -1960,6 +2268,56 @@ function renderCoverPickModal(){
   if(c.cands.length > 1) html += '<button class="btn btn-ghost" id="cover-next-btn" ' + (c.saving ? 'disabled' : '') + '>Try another</button>';
   html += '<button class="btn btn-ghost" id="cover-cancel-btn">Cancel</button>';
   html += '</div></div></div>';
+  return html;
+}
+
+function renderTidyTags(t, o){
+  var html = '<div class="card-block tidy-tags"><h4>Tags</h4>';
+  var sel = function(map, key, def){ return map[key] === undefined ? def : !!map[key]; };
+  if(o.cats.length){
+    html += '<p style="font-size:12px;color:var(--ink-soft);margin:0 0 4px;">Suggested from the title \u2014 untick any you don\u2019t want.</p>';
+    o.cats.forEach(function(tag){
+      html += '<label class="tag-opt"><input type="checkbox" data-tidy-tag="' + esc(tag) + '"' + (sel(t.tagSel, tag, true) ? ' checked' : '') + '> Add \u201c' + esc(tag) + '\u201d</label>';
+    });
+  }
+  if(o.conflicts.length){
+    o.conflicts.forEach(function(c){
+      html += '<div class="warn-note block">\u26a0 This recipe is tagged <strong>' + esc(c.tag) + '</strong>, but the ingredients include <strong>' + esc(c.bad.join(', ')) + '</strong>.</div>';
+      html += '<label class="tag-opt"><input type="checkbox" data-tidy-untag="' + esc(c.tag) + '"' + (sel(t.untagSel, c.tag, true) ? ' checked' : '') + '> Remove the \u201c' + esc(c.tag) + '\u201d tag</label>';
+    });
+  }
+  if(o.diets.length){
+    html += '<h5>Dietary tags \u2014 please confirm each one</h5>';
+    html += '<div class="warn-note block">I can only read the ingredient <em>names</em>, so I can\u2019t see what\u2019s in shop-bought items. These are never added automatically \u2014 tick one only once you\u2019ve checked your own labels (important for allergies).</div>';
+    o.diets.forEach(function(d){
+      var tick = sel(t.tagSel, d.tag, false);
+      html += '<label class="tag-opt"><input type="checkbox" data-tidy-tag="' + esc(d.tag) + '"' + (tick ? ' checked' : '') + '> <strong>' + esc(d.tag) + '</strong> \u2014 ' + (d.maybe.length ? 'I\u2019ve checked the flagged ingredients' : 'I\u2019ve checked it') + '</label>';
+      html += '<div class="sub">Looked at ' + d.checked + ' ingredient' + (d.checked === 1 ? '' : 's') + ': ' + esc(DIET_LABELS[d.tag] || '') + ' found.</div>';
+      if(d.maybe.length){
+        var seen = {}, items = [];
+        d.maybe.forEach(function(m){ var k = m.name + '|' + m.why; if(!seen[k]){ seen[k] = 1; items.push('<strong>' + esc(m.name) + '</strong> (' + esc(m.why) + ')'); } });
+        html += '<div class="warn-note">\u26a0 Worth checking: ' + items.join('; ') + '.</div>';
+      }
+      var ac = t.aiCheck && t.aiCheck.res && t.aiCheck.res[d.tag];
+      if(ac){
+        html += ac.ok === false
+          ? '<div class="warn-note">\ud83e\udd16 The AI second opinion says <strong>not safe to tag</strong>: ' + esc((ac.concerns || []).join('; ') || 'it found a concern') + '.</div>'
+          : '<div class="sub">\ud83e\udd16 The AI second opinion agrees' + ((ac.concerns || []).length ? ', but notes: ' + esc(ac.concerns.join('; ')) : '') + '.</div>';
+      }
+    });
+    if(getActiveProvider().mode !== "none"){
+      if(t.aiCheck && t.aiCheck.loading) html += '<div class="status-line"><span class="spinner"></span> Getting an AI second opinion\u2026</div>';
+      else html += '<button class="btn btn-ghost btn-sm" id="tidy-diet-ai-btn" type="button">' + (t.aiCheck && t.aiCheck.res ? 'Ask the AI again' : 'Double-check with AI') + '</button>';
+      if(t.aiCheck && t.aiCheck.error) html += '<p class="error-line">' + esc(t.aiCheck.error) + '</p>';
+    } else {
+      html += '<p style="font-size:11px;color:var(--ink-soft);margin:6px 0 0;">Add an API key in Settings to get an AI second opinion on these.</p>';
+    }
+  }
+  html += '<details><summary>What I checked</summary><ul>';
+  o.rows.forEach(function(r){
+    html += '<li>' + esc(r.display) + ' \u2014 ' + (r.flags.length ? 'contains ' + esc(r.flags.join(', ')) : 'nothing flagged') + (r.maybe.length ? ' <em>(uncertain: ' + esc(r.maybe.map(function(m){ return m.diet; }).filter(function(x, i, arr){ return arr.indexOf(x) === i; }).join(', ')) + ')</em>' : '') + '</li>';
+  });
+  html += '</ul></details></div>';
   return html;
 }
 
@@ -2003,11 +2361,18 @@ function renderTidyModal(){
     previewSteps.forEach(function(st){ html += '<li>' + esc(st) + '</li>'; });
     html += '</ol></div>';
   }
+  var baseTags = (a.tags || r.tags || []);
+  var tagOpts = tagOptionsFor(a.title || r.title, a.ingredients, baseTags);
+  var hasTagOpts = !!(tagOpts.cats.length || tagOpts.diets.length || tagOpts.conflicts.length);
+  if(!t.tagSel) t.tagSel = {};
+  if(!t.untagSel) t.untagSel = {};
+  if(hasTagOpts) html += renderTidyTags(t, tagOpts);
+  var tickedDiet = tagOpts.diets.filter(function(d){ return t.tagSel[d.tag]; }).length;
   html += '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
-  if(changed) html += '<button class="btn btn-primary" id="tidy-apply-btn">Apply changes</button>';
+  if(changed || hasTagOpts) html += '<button class="btn btn-primary" id="tidy-apply-btn">' + (changed ? 'Apply changes' : 'Apply tags') + (tickedDiet ? ' (incl. dietary tags)' : '') + '</button>';
   if(getActiveProvider().mode !== "none" && t.source !== "ai") html += '<button class="btn btn-accent" id="tidy-ai-btn">Tidy with AI instead</button>';
   if(t.source === "ai") html += '<button class="btn btn-ghost" id="tidy-local-btn">Back to simple tidy</button>';
-  html += '<button class="btn btn-ghost" id="tidy-cancel-btn">' + (changed ? 'Cancel' : 'Close') + '</button>';
+  html += '<button class="btn btn-ghost" id="tidy-cancel-btn">' + (changed || hasTagOpts ? 'Cancel' : 'Close') + '</button>';
   html += '</div>';
   if(t.source !== "ai" && getActiveProvider().mode === "none") html += '<p style="font-size:11px;color:var(--ink-soft);margin-top:10px;">A deeper AI rewrite (spelling, wording, clearer steps) is available once you add an API key in Settings.</p>';
   html += '</div></div>';
@@ -2081,6 +2446,187 @@ function renderRecipeList(){
 }
 
 /* ---------- recipe detail ---------- */
+/* ---------- read aloud (text-to-speech) ---------- */
+var readerToken = 0;
+function speechSupported(){ try{ return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }catch(e){ return false; } }
+function loadReadPrefs(){
+  try{
+    var o = JSON.parse(localStorage.getItem('recipe-box-read') || '{}');
+    ui.readStopEach = !!o.stopEach; ui.readRate = o.rate || 1;
+  }catch(e){ ui.readStopEach = false; ui.readRate = 1; }
+}
+function saveReadPrefs(){ try{ localStorage.setItem('recipe-box-read', JSON.stringify({ stopEach: !!ui.readStopEach, rate: ui.readRate || 1 })); }catch(e){} }
+function speakFriendly(text){
+  var t = String(text || '');
+  t = t.replace(/(\d)\s*½/g, '$1 and a half').replace(/½/g, 'a half')
+       .replace(/(\d)\s*¼/g, '$1 and a quarter').replace(/¼/g, 'a quarter')
+       .replace(/(\d)\s*¾/g, '$1 and three quarters').replace(/¾/g, 'three quarters')
+       .replace(/⅓/g, 'a third').replace(/⅔/g, 'two thirds');
+  t = t.replace(/(\d+)\s+1\/2\b/g, '$1 and a half').replace(/(\d+)\s+1\/4\b/g, '$1 and a quarter').replace(/(\d+)\s+3\/4\b/g, '$1 and three quarters')
+       .replace(/\b1\/2\b/g, 'a half').replace(/\b1\/4\b/g, 'a quarter').replace(/\b3\/4\b/g, 'three quarters').replace(/\b1\/3\b/g, 'a third').replace(/\b2\/3\b/g, 'two thirds');
+  t = t.replace(/(\d+)\s*°\s*C\b/g, '$1 degrees Celsius').replace(/(\d+)\s*°\s*F\b/g, '$1 degrees Fahrenheit').replace(/(\d+)\s*°/g, '$1 degrees');
+  t = t.replace(/(\d)\s*[-–]\s*(\d)/g, '$1 to $2');
+  var units = { kg: 'kilograms', g: 'grams', ml: 'millilitres', l: 'litres', tbsp: 'tablespoons', tsp: 'teaspoons', oz: 'ounces', lb: 'pounds', lbs: 'pounds', mins: 'minutes', min: 'minutes', hrs: 'hours', hr: 'hours' };
+  t = t.replace(/(\d|half|quarter|quarters|third|thirds)\s*(kg|g|ml|l|tbsp|tsp|oz|lbs|lb|mins|min|hrs|hr)\b/gi, function(m, n, u){ return n + ' ' + units[u.toLowerCase()]; });
+  t = t.replace(/\b(half|quarter|third) (grams|kilograms|millilitres|litres|tablespoons|teaspoons|ounces|pounds)\b/g, function(m, f, u){ return f + ' ' + u.replace(/s$/, ''); });
+  t = t.replace(/\b1 (grams|kilograms|millilitres|litres|tablespoons|teaspoons|ounces|pounds|minutes|hours)\b/g, function(m, u){ return '1 ' + u.replace(/s$/, ''); });
+  t = t.replace(/\s*[()]\s*/g, ', ').replace(/\s+/g, ' ').replace(/,\s*([.,])/g, '$1').trim();
+  return t;
+}
+function speechChunks(text){
+  var parts = String(text).match(/[^.!?;:]+[.!?;:]*\s*/g) || [String(text)];
+  var out = [], cur = '';
+  parts.forEach(function(p){
+    if((cur + p).length > 160 && cur){ out.push(cur.trim()); cur = p; } else cur += p;
+  });
+  if(cur.trim()) out.push(cur.trim());
+  return out;
+}
+function buildReaderItems(which){
+  var items = [];
+  function add(kind, label, text, extra){
+    var it = { kind: kind, label: label, text: text, chunks: speechChunks(speakFriendly(text)) };
+    for(var k in extra) it[k] = extra[k];
+    items.push(it);
+  }
+  if(which === 'ingredients' || which === 'all'){
+    var rows = document.querySelectorAll('.ing-row');
+    if(rows.length) add('intro', 'Ingredients', 'Ingredients.', {});
+    Array.prototype.forEach.call(rows, function(row, i){
+      var sp = row.querySelectorAll('span');
+      var name = sp[0] ? sp[0].textContent.replace(/\s+/g, ' ').trim() : '';
+      var amt = sp[1] ? sp[1].textContent.replace(/\s+/g, ' ').trim() : '';
+      if(name || amt) add('ing', 'Ingredient ' + (i + 1) + ' of ' + rows.length, (amt ? amt + ' ' : '') + name + '.', { ingIdx: i });
+    });
+  }
+  if(which === 'method' || which === 'all'){
+    var lis = document.querySelectorAll('.steps-list li');
+    if(lis.length && which === 'all') add('intro', 'Method', 'Method.', {});
+    Array.prototype.forEach.call(lis, function(li, i){
+      var sp = li.querySelectorAll('span');
+      var body = sp[1] ? sp[1].textContent.replace(/\s+/g, ' ').trim() : li.textContent.trim();
+      if(body) add('step', 'Step ' + (i + 1) + ' of ' + lis.length, 'Step ' + (i + 1) + '. ' + body, { stepIdx: i });
+    });
+  }
+  return items;
+}
+function readerCancelSpeech(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+function readerStop(noRender){
+  readerToken++;
+  readerCancelSpeech();
+  ui.reader = null;
+  if(!noRender) render();
+}
+function readerReveal(){
+  var el = document.querySelector('.reading-now');
+  if(!el) return;
+  var rect = el.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight;
+  if(rect.top < 70 || rect.bottom > vh - 150){
+    window.scrollTo(0, Math.max(0, (window.pageYOffset || 0) + rect.top - Math.round(vh / 3)));
+  }
+}
+function readerPickVoice(u){
+  u.lang = 'en-GB';
+  try{
+    var vs = window.speechSynthesis.getVoices() || [], pick = null;
+    for(var i = 0; i < vs.length && !pick; i++) if(/^en[-_]GB/i.test(vs[i].lang)) pick = vs[i];
+    for(var j = 0; j < vs.length && !pick; j++) if(/^en/i.test(vs[j].lang)) pick = vs[j];
+    if(pick) u.voice = pick;
+  }catch(e){}
+}
+function readerPlay(){
+  var r = ui.reader;
+  if(!r) return;
+  var it = r.items[r.index];
+  if(!it){ readerStop(); return; }
+  r.paused = false; r.waiting = false;
+  var tok = ++readerToken; r.token = tok;
+  if(r.chunk >= it.chunks.length){ readerItemDone(); return; }
+  var u = new SpeechSynthesisUtterance(it.chunks[r.chunk]);
+  readerPickVoice(u);
+  u.rate = ui.readRate || 1;
+  u.onend = function(){
+    if(!ui.reader || ui.reader.token !== tok) return;
+    ui.reader.chunk++;
+    readerPlay();
+  };
+  u.onerror = function(ev){
+    if(!ui.reader || ui.reader.token !== tok) return;
+    if(ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return;
+    readerStop();
+  };
+  var go = function(){ try{ window.speechSynthesis.speak(u); }catch(e){ readerStop(); } };
+  var ss = window.speechSynthesis;
+  if(ss.speaking || ss.pending){ ss.cancel(); setTimeout(function(){ if(ui.reader && ui.reader.token === tok) go(); }, 90); }
+  else go();
+}
+function readerItemDone(){
+  var r = ui.reader;
+  if(!r) return;
+  var it = r.items[r.index], last = r.index >= r.items.length - 1;
+  if(last){ readerStop(); return; }
+  if(it.kind === 'step' && ui.readStopEach){ r.waiting = true; r.token = ++readerToken; render(); return; }
+  readerGo(r.index + 1);
+}
+function readerGo(i){
+  var r = ui.reader;
+  if(!r) return;
+  if(i < 0) i = 0;
+  if(i > r.items.length - 1){ readerStop(); return; }
+  r.index = i; r.chunk = 0; r.waiting = false; r.paused = false;
+  render(); readerReveal();
+  readerPlay();
+}
+function readerStart(which){
+  if(!speechSupported()){ alert("This browser can’t read text aloud."); return; }
+  var items = buildReaderItems(which);
+  if(!items.length){ alert("There’s nothing to read yet."); return; }
+  readerToken++; readerCancelSpeech();
+  ui.reader = { recipeId: ui.openRecipeId, items: items, index: 0, chunk: 0, paused: false, waiting: false, token: 0 };
+  readerPlay();
+  render(); readerReveal();
+}
+function renderReaderBar(){
+  var r = ui.reader;
+  if(!r || ui.tab !== 'recipes' || r.recipeId !== ui.openRecipeId) return '';
+  var it = r.items[r.index] || {};
+  var status = r.paused ? 'Paused' : (r.waiting ? 'Step finished — tap “Next step” when you’re ready' : 'Reading aloud…');
+  var html = '<div class="reader-bar no-print" id="reader-bar"><div class="rb-inner">';
+  html += '<div class="rb-now"><strong>' + esc(it.label || '') + '</strong><small>' + esc(status) + '</small></div>';
+  html += '<div>';
+  html += '<button class="btn btn-ghost btn-sm" id="rd-prev">⏮ Back</button>';
+  if(r.waiting) html += '<button class="btn btn-primary btn-sm" id="rd-next">Next step ▶</button>';
+  else {
+    html += '<button class="btn btn-primary btn-sm" id="rd-pause">' + (r.paused ? '▶ Resume' : '⏸ Pause') + '</button>';
+    html += '<button class="btn btn-ghost btn-sm" id="rd-next">Next ⏭</button>';
+  }
+  html += '<button class="btn btn-ghost btn-sm" id="rd-repeat" title="Say this again" aria-label="Repeat">↺</button>';
+  html += '<button class="btn btn-ghost btn-sm" id="rd-stop">■ Stop</button>';
+  html += '</div><div>';
+  html += '<label><input type="checkbox" id="rd-stopeach"' + (ui.readStopEach ? ' checked' : '') + '> Stop after each step</label>';
+  html += '<label>Speed <select id="rd-rate">';
+  [[0.8, 'Slower'], [1, 'Normal'], [1.2, 'Faster'], [1.4, 'Fastest']].forEach(function(o){ html += '<option value="' + o[0] + '"' + (Math.abs((ui.readRate || 1) - o[0]) < 0.01 ? ' selected' : '') + '>' + o[1] + '</option>'; });
+  html += '</select></label></div>';
+  html += '</div></div><div style="height:130px;" class="no-print"></div>';
+  return html;
+}
+function attachReaderHandlers(){
+  function on(id, fn){ var el = document.getElementById(id); if(el) el.onclick = fn; }
+  on('rd-stop', function(){ readerStop(); });
+  on('rd-prev', function(){ var r = ui.reader; if(r) readerGo(r.index - 1); });
+  on('rd-next', function(){ var r = ui.reader; if(r) readerGo(r.index + 1); });
+  on('rd-repeat', function(){ var r = ui.reader; if(r){ r.chunk = 0; r.waiting = false; render(); readerPlay(); } });
+  on('rd-pause', function(){
+    var r = ui.reader; if(!r) return;
+    if(r.paused){ render(); readerPlay(); }
+    else { r.paused = true; r.token = ++readerToken; readerCancelSpeech(); render(); }
+  });
+  var se = document.getElementById('rd-stopeach');
+  if(se) se.onchange = function(){ ui.readStopEach = se.checked; saveReadPrefs(); };
+  var rt = document.getElementById('rd-rate');
+  if(rt) rt.onchange = function(){ ui.readRate = parseFloat(rt.value) || 1; saveReadPrefs(); var r = ui.reader; if(r && !r.paused && !r.waiting){ render(); readerPlay(); } };
+}
+
 function renderRecipeDetail(r){
   var origMode = !!(r.original && ui.viewOriginalId === r.id);
   if(origMode){
@@ -2107,6 +2653,20 @@ function renderRecipeDetail(r){
   html += '<label class="btn btn-ghost btn-sm" style="cursor:pointer;">Upload photo of your make<input type="file" accept="image/*" id="make-photo-input" style="display:none;"></label>';
   html += '<button class="btn btn-ghost btn-sm" id="toggle-quantities">Quantities in method: ' + (showQty ? "on" : "off") + '</button>';
   if(!r.cover) html += '<button class="btn btn-ghost btn-sm" id="find-cover-btn">Find a picture</button>';
+  html += '<div class="menu-wrap"><button class="btn btn-ghost btn-sm" id="read-menu-btn" aria-haspopup="true" aria-expanded="' + (ui.readMenu ? 'true' : 'false') + '">\ud83d\udd0a Read aloud \u25be</button>';
+  if(ui.readMenu){
+    html += '<div class="menu" role="menu">';
+    if(speechSupported()){
+      html += '<button class="menu-item" role="menuitem" id="rd-start-ing">Ingredients<small>Reads each ingredient out</small></button>';
+      html += '<button class="menu-item" role="menuitem" id="rd-start-method">Method<small>Reads the steps one after another</small></button>';
+      html += '<button class="menu-item" role="menuitem" id="rd-start-all">Ingredients, then method</button>';
+      html += '<label class="menu-item" style="display:block;cursor:pointer;"><input type="checkbox" id="rd-stopeach-menu"' + (ui.readStopEach ? ' checked' : '') + '> Stop after each step<small>Waits for you to tap \u201cNext step\u201d</small></label>';
+    } else {
+      html += '<p style="font-size:12px;margin:8px 11px;">This browser can\u2019t read text aloud. Safari or Chrome can.</p>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
   html += '<button class="btn btn-ghost btn-sm" id="edit-recipe-btn">Edit recipe</button>';
   html += '</div>';
   }
@@ -2120,6 +2680,10 @@ function renderRecipeDetail(r){
     if(navigator.share) html += '<button class="menu-item" role="menuitem" id="share-native-btn">More apps\u2026<small>Messages, email, AirDrop and so on</small></button>';
     html += '<button class="menu-item" role="menuitem" id="share-print-btn">Print\u2026<small>This page, with dotted lines for handwritten notes</small></button>';
     html += '<button class="menu-item" role="menuitem" id="share-copy-btn">Copy as text<small>Plain text for an email or note</small></button>';
+    html += '<div class="menu-sep">Just the ingredients</div>';
+    html += '<button class="menu-item" role="menuitem" id="share-ing-wa-btn">Ingredients on WhatsApp<small>A tidy shopping list for this recipe</small></button>';
+    html += '<button class="menu-item" role="menuitem" id="share-ing-copy-btn">Copy ingredients<small>Plain text</small></button>';
+    if(navigator.share) html += '<button class="menu-item" role="menuitem" id="share-ing-native-btn">Ingredients via other apps\u2026</button>';
     html += '<button class="menu-item" role="menuitem" id="share-download-btn">Download recipe file<small>The full recipe with photos, as a file</small></button>';
     if(ui.shortLinkIssue) html += '<p style="font-size:11px;color:var(--ink-soft);margin:6px 11px 4px;line-height:1.4;">Links are long for now: short links need a one-off update to your Firestore rules (Settings \u2192 Account &amp; sync \u2192 setup notes).</p>';
     html += '</div>';
@@ -2131,15 +2695,19 @@ function renderRecipeDetail(r){
   html += '</div></div>';
 
   html += '<div class="card-block"><h4>Ingredients</h4>';
-  (r.ingredients||[]).forEach(function(ing){
-    html += '<div class="ing-row"><span>' + esc(ing.name) + '</span><span>' + esc(ing.amount) + ' ' + esc(ing.unit) + '</span></div>';
+  var dispIngs = displayIngredients(r.ingredients);
+  (r.ingredients||[]).forEach(function(ing, ingIdx){
+    var rdI = ui.reader && ui.reader.recipeId === r.id ? ui.reader.items[ui.reader.index] : null;
+    var di = dispIngs[ingIdx];
+    html += '<div class="ing-row' + (rdI && rdI.kind === 'ing' && rdI.ingIdx === ingIdx ? ' reading-now' : '') + '"><span>' + esc(di.name) + '</span><span>' + esc(di.amount) + ' ' + esc(di.unit) + '</span></div>';
   });
   html += '</div>';
 
   var hasQuick = !!(r.stepsQuick && r.stepsQuick.length), hasGuided = !!(r.stepsGuided && r.stepsGuided.length);
   var level = (detailLevel === "quick" && hasQuick) ? "quick" : ((detailLevel === "guided" && hasGuided) ? "guided" : "detailed");
   var baseSteps = level === "quick" ? r.stepsQuick : (level === "guided" ? r.stepsGuided : (r.steps || []));
-  var displaySteps = showQty ? annotateStepsWithQuantities(r, baseSteps) : baseSteps;
+  var convSteps = convertSteps(baseSteps);
+  var displaySteps = showQty ? annotateStepsWithQuantities({ ingredients: dispIngs }, convSteps) : convSteps.map(function(st){ return dedupeStepQuantities(st, dispIngs).text; });
   var hl = level !== "detailed";
 
   var captions = {
@@ -2172,7 +2740,8 @@ function renderRecipeDetail(r){
   displaySteps.forEach(function(st,i){
     var body = esc(st);
     if(hl) body = body.replace(TIME_RE, function(m){ return '<strong class="tm">' + m + '</strong>'; });
-    html += '<li><span class="step-num">' + (layout==="bullets" ? "" : (i+1)) + '</span><span>' + body + '</span></li>';
+    var rdS = ui.reader && ui.reader.recipeId === r.id ? ui.reader.items[ui.reader.index] : null;
+    html += '<li' + (rdS && rdS.kind === 'step' && rdS.stepIdx === i ? ' class="reading-now"' : '') + '><span class="step-num">' + (layout==="bullets" ? "" : (i+1)) + '</span><span>' + body + '</span></li>';
   });
   html += '</ol></div>';
   html += '<div class="print-only card-block"><h4>Notes</h4>' + new Array(7).join('<div class="nl-line"></div>') + '</div>';
@@ -2246,8 +2815,28 @@ function renderPantry(){
     html += '<button class="btn btn-ghost btn-sm to-pantry" data-shop-to-pantry="' + item.id + '" title="Move to pantry" aria-label="Move ' + esc(item.name) + ' to pantry">\u2192 Pantry</button>';
     html += '<button class="small-x" data-shop-remove="' + item.id + '">&times;</button></div>';
   });
-  if(state.shopping.some(function(i){ return i.checked; })){
+  var anyTicked = state.shopping.some(function(i){ return i.checked; });
+  if(anyTicked){
     html += '<div style="margin-top:10px;"><button class="btn btn-accent btn-sm" id="shop-ticked-to-pantry">Move ticked items to pantry</button></div>';
+  }
+  if(state.shopping.length){
+    html += '<div class="shop-tools">';
+    html += '<div class="menu-wrap"><button class="btn btn-primary btn-sm" id="shop-share-menu-btn" aria-haspopup="true" aria-expanded="' + (ui.shopMenu ? 'true' : 'false') + '">Share list \u25be</button>';
+    if(ui.shopMenu){
+      html += '<div class="menu" role="menu">';
+      html += '<button class="menu-item" role="menuitem" id="shop-share-wa">Send on WhatsApp<small>What\u2019s still to buy</small></button>';
+      if(navigator.share) html += '<button class="menu-item" role="menuitem" id="shop-share-native">More apps\u2026<small>Messages, email, notes and so on</small></button>';
+      html += '<button class="menu-item" role="menuitem" id="shop-share-copy">Copy as text</button>';
+      html += '</div>';
+    }
+    html += '</div>';
+    if(anyTicked) html += '<button class="btn btn-ghost btn-sm" id="shop-clear-ticked">Clear ticked</button>';
+    if(ui.confirmClearShop){
+      html += '<span style="font-size:12px;">Clear the whole list?</span><button class="btn btn-danger btn-sm" id="shop-clear-yes">Yes, clear it</button><button class="btn btn-ghost btn-sm" id="shop-clear-no">Cancel</button>';
+    } else {
+      html += '<button class="btn btn-ghost btn-sm" id="shop-clear-all">Clear all</button>';
+    }
+    html += '</div>';
   }
   html += '<div class="list-row" style="margin-top:12px;">';
   html += '<input type="text" id="shop-input" placeholder="Add an item...">';
@@ -2271,9 +2860,10 @@ function renderSettings(){
   var s = state.settings;
   var html = '<div class="card-block"><h4>Display preferences</h4>';
   html += '<div class="field-group"><label class="field">Preferred units</label><div class="chip-row">';
-  html += '<button class="chip' + (s.units==="metric"?" active":"") + '" data-set-units="metric">Metric (g, ml)</button>';
-  html += '<button class="chip' + (s.units==="imperial"?" active":"") + '" data-set-units="imperial">Imperial (oz, cups)</button>';
-  html += '</div></div>';
+  html += '<button class="chip' + (s.units==="metric"?" active":"") + '" data-set-units="metric">Metric (g, ml, \u00b0C)</button>';
+  html += '<button class="chip' + (s.units==="imperial"?" active":"") + '" data-set-units="imperial">Imperial (oz, cups, \u00b0F)</button>';
+  html += '<button class="chip' + (s.units==="asis"?" active":"") + '" data-set-units="asis">As written</button>';
+  html += '</div><div style="font-size:12px;color:var(--ink-soft);margin-top:6px;">Converts ingredient amounts, quantities in the method and oven temperatures when you view, share or add to the shopping list. Your saved recipes aren\u2019t changed \u2014 use Tidy up to convert them for good.</div></div>';
   html += '<div class="field-group"><label class="field">Default method layout</label><div class="chip-row">';
   html += '<button class="chip' + (s.layout==="detailed"?" active":"") + '" data-set-layout="detailed">Numbered steps</button>';
   html += '<button class="chip' + (s.layout==="bullets"?" active":"") + '" data-set-layout="bullets">Simple bullet points</button>';
@@ -2514,7 +3104,7 @@ function attachHandlers(){
 
   var tabBtns = document.querySelectorAll('.tab-btn');
   tabBtns.forEach(function(btn){
-    btn.onclick = function(){ ui.tab = btn.getAttribute('data-tab'); ui.openRecipeId = null; ui.pantryNote = ''; render(); };
+    btn.onclick = function(){ ui.tab = btn.getAttribute('data-tab'); ui.openRecipeId = null; ui.pantryNote = ''; ui.shopMenu = false; ui.confirmClearShop = false; render(); };
   });
 
   if(ui.tab === "recipes"){
@@ -2538,6 +3128,7 @@ function attachHandlers(){
 
 /* tidy-up preview and incoming-share prompt: shown over any tab, so wired up regardless of which tab is open */
 function attachOverlayHandlers(){
+  attachReaderHandlers();
   var coverOverlay = document.getElementById('cover-overlay');
   if(coverOverlay) coverOverlay.onclick = function(e){ if(e.target === coverOverlay && ui.coverPick && !ui.coverPick.saving){ ui.coverPick = null; render(); } };
   var coverCancel = document.getElementById('cover-cancel-btn');
@@ -2558,6 +3149,34 @@ function attachOverlayHandlers(){
   };
   var tidyOverlay = document.getElementById('tidy-overlay');
   if(tidyOverlay) tidyOverlay.onclick = function(e){ if(e.target === tidyOverlay && ui.tidy && !ui.tidy.loading){ ui.tidy = null; render(); } };
+  document.querySelectorAll('[data-tidy-tag]').forEach(function(cb){
+    cb.onchange = function(){ if(ui.tidy){ if(!ui.tidy.tagSel) ui.tidy.tagSel = {}; ui.tidy.tagSel[cb.getAttribute('data-tidy-tag')] = cb.checked; render(); } };
+  });
+  document.querySelectorAll('[data-tidy-untag]').forEach(function(cb){
+    cb.onchange = function(){ if(ui.tidy){ if(!ui.tidy.untagSel) ui.tidy.untagSel = {}; ui.tidy.untagSel[cb.getAttribute('data-tidy-untag')] = cb.checked; render(); } };
+  });
+  var dietAiBtn = document.getElementById('tidy-diet-ai-btn');
+  if(dietAiBtn) dietAiBtn.onclick = function(){
+    var t = ui.tidy; if(!t || !t.after) return;
+    var rr = state.recipes.filter(function(x){ return x.id === t.recipeId; })[0]; if(!rr) return;
+    var base = (t.after.tags || rr.tags || []);
+    var o = tagOptionsFor(t.after.title || rr.title, t.after.ingredients, base);
+    var labels = o.diets.map(function(d){ return d.tag; });
+    if(!labels.length) return;
+    t.aiCheck = { loading: true };
+    render();
+    checkDietAI(t.after.title || rr.title, t.after.ingredients, labels).then(function(res){
+      if(ui.tidy !== t) return;
+      var clean = {};
+      labels.forEach(function(l){ var v = res[l]; if(v && typeof v === 'object'){ clean[l] = { ok: v.ok !== false, concerns: (Array.isArray(v.concerns) ? v.concerns : []).map(String).filter(Boolean) }; if(clean[l].ok === false) t.tagSel[l] = false; } });
+      t.aiCheck = { res: clean };
+      render();
+    }).catch(function(err){
+      if(ui.tidy !== t) return;
+      t.aiCheck = { error: friendlyErrorMessage(err, "Couldn\u2019t reach the AI for a second opinion.") };
+      render();
+    });
+  };
   var tidyCancel = document.getElementById('tidy-cancel-btn');
   if(tidyCancel) tidyCancel.onclick = function(){ ui.tidy = null; render(); };
   var tidyApply = document.getElementById('tidy-apply-btn');
@@ -2569,7 +3188,12 @@ function attachOverlayHandlers(){
       rr.title = t.after.title || rr.title;
       rr.ingredients = t.after.ingredients;
       rr.steps = t.after.steps;
-      if(t.after.tags) rr.tags = t.after.tags;
+      var finalTags = (t.after.tags || rr.tags || []).slice();
+      var o2 = tagOptionsFor(t.after.title || rr.title, t.after.ingredients, finalTags);
+      o2.conflicts.forEach(function(c){ if(t.untagSel && t.untagSel[c.tag] !== false){ finalTags = finalTags.filter(function(x){ return x !== c.tag; }); } });
+      o2.cats.forEach(function(tag){ if(!t.tagSel || t.tagSel[tag] !== false){ if(finalTags.indexOf(tag) === -1) finalTags.push(tag); } });
+      o2.diets.forEach(function(d){ if(t.tagSel && t.tagSel[d.tag] === true){ if(finalTags.indexOf(d.tag) === -1) finalTags.push(d.tag); } });
+      rr.tags = finalTags;
       if(t.after.time && !rr.time) rr.time = t.after.time;
       if(t.after.servings && !rr.servings) rr.servings = t.after.servings;
       rr.stepsQuick = null; rr.stepsGuided = null;
@@ -2646,7 +3270,7 @@ function attachRecipeListHandlers(){
       ui.detailQuantitiesOverride = null;
       ui.detailLevelOverride = null;
       ui.detailNote = "";
-      ui.shareMenu = false;
+      ui.shareMenu = false; ui.readMenu = false;
       ui.confirmDeleteId = null; ui.viewOriginalId = null;
       render();
     };
@@ -2659,7 +3283,7 @@ function attachRecipeDetailHandlers(r){
 
   var addShopBtn = document.getElementById('add-to-shopping');
   if(addShopBtn) addShopBtn.onclick = function(){
-    var items = (r.ingredients||[]).map(function(i){ return (i.amount + " " + i.unit + " " + i.name).trim(); });
+    var items = displayIngredients(r.ingredients).map(function(i){ return [i.amount, i.unit, i.name].filter(Boolean).join(" ").trim(); });
     items.forEach(function(name){ state.shopping.push({id:uid(), name:name, checked:false}); });
     saveState();
   };
@@ -2698,9 +3322,16 @@ function attachRecipeDetailHandlers(r){
   if(editBtn) editBtn.onclick = function(){ openEditModal(r); };
 
   warmShareLink(r);
+  var readMenuBtn = document.getElementById('read-menu-btn');
+  if(readMenuBtn) readMenuBtn.onclick = function(e){ e.stopPropagation(); ui.readMenu = !ui.readMenu; ui.shareMenu = false; render(); };
+  function startRead(which){ ui.readMenu = false; readerStart(which); }
+  var rdi = document.getElementById('rd-start-ing'); if(rdi) rdi.onclick = function(){ startRead('ingredients'); };
+  var rdm = document.getElementById('rd-start-method'); if(rdm) rdm.onclick = function(){ startRead('method'); };
+  var rda = document.getElementById('rd-start-all'); if(rda) rda.onclick = function(){ startRead('all'); };
+  var rdsm = document.getElementById('rd-stopeach-menu'); if(rdsm) rdsm.onchange = function(){ ui.readStopEach = rdsm.checked; saveReadPrefs(); };
   var shareMenuBtn = document.getElementById('share-menu-btn');
   if(shareMenuBtn) shareMenuBtn.onclick = function(e){
-    e.stopPropagation(); ui.shareMenu = !ui.shareMenu;
+    e.stopPropagation(); ui.shareMenu = !ui.shareMenu; ui.readMenu = false;
     if(ui.shareMenu) warmShortLink(r);   /* made while the menu is open so the tap can use it instantly */
     render();
   };
@@ -2711,6 +3342,9 @@ function attachRecipeDetailHandlers(r){
   menuAction('share-whatsapp-btn', function(){ shareOnWhatsApp(r); });
   menuAction('share-link-btn', function(){ copyShareLink(r); });
   menuAction('share-copy-btn', function(){ copyRecipeAsText(r); });
+  menuAction('share-ing-wa-btn', function(){ sharePlainText('whatsapp', ingredientsShareText(r), r.title); });
+  menuAction('share-ing-copy-btn', function(){ sharePlainText('copy', ingredientsShareText(r), r.title, 'Ingredients copied \u2014 paste them anywhere.'); });
+  menuAction('share-ing-native-btn', function(){ sharePlainText('native', ingredientsShareText(r), r.title); });
   menuAction('share-print-btn', function(){ setTimeout(function(){ try{ window.print(); }catch(e){ alert("Couldn't open the print dialog from here \u2014 try your browser's own Print option."); } }, 60); });
   menuAction('share-download-btn', function(){ exportSingleRecipe(r); });
   menuAction('share-native-btn', function(){
@@ -2788,6 +3422,34 @@ function attachPantryHandlers(){
   if(shopInput) shopInput.onkeydown = function(e){ if(e.key==='Enter') addShop(); };
 
   var pantryAddBtn = document.getElementById('pantry-add-btn');
+  var shopMenuBtn = document.getElementById('shop-share-menu-btn');
+  if(shopMenuBtn) shopMenuBtn.onclick = function(e){ e.stopPropagation(); ui.shopMenu = !ui.shopMenu; ui.confirmClearShop = false; render(); };
+  function shopShare(how){
+    ui.shopMenu = false;
+    var text = shoppingListText();
+    if(!text){ alert("Nothing left to buy \u2014 everything on the list is ticked."); render(); return; }
+    sharePlainText(how, text, 'Shopping list', 'Shopping list copied \u2014 paste it anywhere.');
+    render();
+  }
+  var swa = document.getElementById('shop-share-wa'); if(swa) swa.onclick = function(){ shopShare('whatsapp'); };
+  var sna = document.getElementById('shop-share-native'); if(sna) sna.onclick = function(){ shopShare('native'); };
+  var scp = document.getElementById('shop-share-copy'); if(scp) scp.onclick = function(){ shopShare('copy'); };
+  var sct = document.getElementById('shop-clear-ticked');
+  if(sct) sct.onclick = function(){
+    var n = state.shopping.filter(function(i){ return i.checked; }).length;
+    state.shopping = state.shopping.filter(function(i){ return !i.checked; });
+    ui.pantryNote = 'Cleared ' + n + ' ticked item' + (n === 1 ? '' : 's') + '.';
+    saveState();
+  };
+  var sca = document.getElementById('shop-clear-all'); if(sca) sca.onclick = function(){ ui.confirmClearShop = true; render(); };
+  var scn = document.getElementById('shop-clear-no'); if(scn) scn.onclick = function(){ ui.confirmClearShop = false; render(); };
+  var scy = document.getElementById('shop-clear-yes');
+  if(scy) scy.onclick = function(){
+    var n = state.shopping.length;
+    state.shopping = []; ui.confirmClearShop = false;
+    ui.pantryNote = 'Cleared the shopping list (' + n + ' item' + (n === 1 ? '' : 's') + ').';
+    saveState();
+  };
   var mergeBtn = document.getElementById('pantry-merge-btn');
   if(mergeBtn) mergeBtn.onclick = function(){
     var seen = {}, kept = [], removed = [];
@@ -3540,10 +4202,10 @@ function checkIncomingShare(){
 }
 window.addEventListener('hashchange', checkIncomingShare);
 document.addEventListener('click', function(e){
-  if(ui.shareMenu && !(e.target.closest && e.target.closest('.menu-wrap'))){ ui.shareMenu = false; render(); }
+  if((ui.shareMenu || ui.readMenu || ui.shopMenu) && !(e.target.closest && e.target.closest('.menu-wrap'))){ ui.shareMenu = false; ui.readMenu = false; ui.shopMenu = false; render(); }
 });
 document.addEventListener('keydown', function(e){
-  if(e.key === 'Escape' && ui.shareMenu){ ui.shareMenu = false; render(); }
+  if(e.key === 'Escape' && (ui.shareMenu || ui.readMenu || ui.shopMenu)){ ui.shareMenu = false; ui.readMenu = false; ui.shopMenu = false; render(); }
 });
 
 function exportSingleRecipe(r){
@@ -3560,14 +4222,60 @@ function recipeToPlainText(r){
   var mt = [metaText(r.time) ? "Time: " + metaText(r.time) : "", servingsLabel(r.servings)].filter(Boolean).join(" \u00b7 ");
   if(mt){ lines.push(mt); lines.push(""); }
   lines.push("Ingredients:");
-  (r.ingredients||[]).forEach(function(i){
+  displayIngredients(r.ingredients).forEach(function(i){
     lines.push("- " + [i.amount, i.unit, i.name].filter(function(x){ return x; }).join(" "));
   });
   lines.push("");
   lines.push("Method:");
-  (r.steps||[]).forEach(function(s, idx){ lines.push((idx+1) + ". " + s); });
+  convertSteps(r.steps).forEach(function(s, idx){ lines.push((idx+1) + ". " + s); });
   if(r.originalUrl){ lines.push(""); lines.push("Source: " + r.originalUrl); }
   return lines.join("\n");
+}
+/* ---------- sharing plain text (shopping list, ingredients) ---------- */
+function copyPlainText(text, doneMsg){
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand('copy'); alert(doneMsg); }
+    catch(e){ alert("Couldn't copy automatically. Here's the text to copy manually:\n\n" + text); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ alert(doneMsg); }).catch(fallbackCopy);
+  } else fallbackCopy();
+}
+function sharePlainText(how, text, title, doneMsg){
+  if(how === 'whatsapp'){
+    var url = 'https://wa.me/?text=' + encodeURIComponent(text), w = null;
+    try{ w = window.open(url, '_blank'); }catch(e){}
+    if(!w) location.href = url;
+  } else if(how === 'native'){
+    if(navigator.share) navigator.share({ title: title, text: text }).catch(function(){});
+  } else {
+    copyPlainText(text, doneMsg);
+  }
+}
+function shoppingListText(){
+  var left = state.shopping.filter(function(i){ return !i.checked; });
+  if(!left.length) return '';
+  return 'Shopping list\n' + left.map(function(i){ return '\u2022 ' + i.name; }).join('\n');
+}
+function ingredientsShareText(r){
+  var rows = document.querySelectorAll('.ing-row'), lines = [];
+  Array.prototype.forEach.call(rows, function(row){
+    var sp = row.querySelectorAll('span');
+    var name = sp[0] ? sp[0].textContent.replace(/\s+/g, ' ').trim() : '';
+    var amt = sp[1] ? sp[1].textContent.replace(/\s+/g, ' ').trim() : '';
+    if(name || amt) lines.push('\u2022 ' + (amt ? amt + ' ' : '') + name);
+  });
+  if(!lines.length){
+    displayIngredients(r.ingredients).forEach(function(i){ lines.push('\u2022 ' + [i.amount, i.unit, i.name].filter(Boolean).join(' ')); });
+  }
+  var head = 'Ingredients for \u201c' + (r.title || 'this recipe') + '\u201d';
+  var sv = servingsLabel(r.servings);
+  if(sv) head += ' (' + sv + ')';
+  return head + '\n' + lines.join('\n');
 }
 function copyRecipeAsText(r){
   var text = recipeToPlainText(r);
@@ -3829,6 +4537,7 @@ function importBackup(e){
 }
 
 loadState();
+loadReadPrefs();
 (function(){
   try{
     var box = document.createElement('div');
