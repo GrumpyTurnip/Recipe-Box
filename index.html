@@ -243,6 +243,81 @@
     .tm{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     @page{margin:12mm;}
   }
+  /* ---- recipe book ---- */
+  .bk-pick{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card);}
+  .bk-pick .tag-opt{display:block;margin:3px 0;}
+  .bk-row{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;background:var(--paper);}
+  .bk-rowtop{display:flex;align-items:center;margin-bottom:6px;}
+  .bk-rowtop .mv{margin-left:6px;width:30px;height:26px;}
+  .bk-rowtop .small-x{margin-left:6px;}
+  .bk-rtitle{flex:1;font-weight:600;font-size:14px;min-width:0;word-break:break-word;}
+  .bk-sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;margin:3px 8px 3px 0;padding:0;}
+  .bk-sw.on{box-shadow:0 0 0 3px var(--ink);}
+  .bk-overlay{background:#d9d3c4;display:block;overflow:auto;padding:0;}
+  .bk-vbar{display:flex;align-items:center;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;}
+  .bk-vlabel{font-size:13px;font-weight:600;margin-left:12px;}
+  .bk-stage{display:flex;align-items:center;justify-content:center;padding:14px 4px 30px;}
+  .bk-frame{position:relative;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.3);background:#fff;flex:none;}
+  .bk-scale{-webkit-transform-origin:0 0;transform-origin:0 0;}
+  .bk-nav{flex:none;width:40px;height:60px;border:none;background:transparent;font-size:38px;cursor:pointer;color:var(--ink);padding:0;}
+  .bk-nav:disabled{opacity:.2;cursor:default;}
+  .bk-page-wrap{max-width:900px;margin:0 auto;}
+  #bk-print{display:none;}
+  .bk-page{position:relative;overflow:hidden;box-sizing:border-box;background:#fff;color:#2b2a26;font-family:Georgia,'Times New Roman',serif;line-height:1.38;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .bk-inner{position:absolute;top:0;left:0;right:0;bottom:0;box-sizing:border-box;overflow:hidden;}
+  .bk-num{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:8pt;color:#777;}
+  .bk-page .bk-title{font-size:1.9em;line-height:1.15;margin:0 0 .25em;font-weight:700;}
+  .bk-page .bk-title small{font-size:.5em;font-weight:400;opacity:.7;}
+  .bk-meta{font-size:.85em;color:#666;margin-bottom:.6em;}
+  .bk-tags{font-size:.72em;text-transform:uppercase;letter-spacing:.08em;color:var(--bk-accent);margin:.3em 0 .6em;}
+  .bk-h{font-size:.78em;text-transform:uppercase;letter-spacing:.12em;color:var(--bk-accent);margin:.9em 0 .45em;border-bottom:1px solid var(--bk-accent);padding-bottom:.2em;font-weight:700;}
+  .bk-ings{list-style:none;margin:0;padding:0;}
+  .bk-ings li{padding:.12em 0;}
+  .bk-ings.two{-webkit-column-count:2;column-count:2;-webkit-column-gap:1.4em;column-gap:1.4em;}
+  .bk-ings.two li{-webkit-column-break-inside:avoid;break-inside:avoid;}
+  .bk-steps{margin:0;padding-left:1.5em;}
+  .bk-steps li{margin:0 0 .5em;padding-left:.2em;}
+  .bk-note{margin-top:.9em;padding:.6em .8em;border-left:3px solid var(--bk-accent);background:rgba(0,0,0,.04);font-size:.9em;font-style:italic;}
+  .bk-photo{display:block;width:100%;object-fit:cover;margin:0 0 .9em;border-radius:2px;}
+  .bk-titlepage .bk-fit{position:absolute;top:50%;left:0;right:0;padding:0 10mm;text-align:center;-webkit-transform:translateY(-50%);transform:translateY(-50%);}
+  .bk-booktitle{font-size:2.9em;line-height:1.1;margin:.2em 0;font-weight:700;}
+  .bk-sub{font-size:1.2em;font-style:italic;opacity:.85;margin:.4em 0;}
+  .bk-by{font-size:1em;letter-spacing:.12em;text-transform:uppercase;margin-top:1.6em;}
+  .bk-cover-mark{width:3em;height:3px;background:var(--bk-accent);margin:0 auto 1em;}
+  .bk-dedpage .bk-fit{text-align:center;padding-top:22%;}
+  .bk-ded{font-style:italic;font-size:1.15em;margin-bottom:1.6em;}
+  .bk-ded.small{font-size:.9em;opacity:.6;}
+  .bk-intro{text-align:left;}
+  .bk-toc{list-style:none;padding:0;margin:0;}
+  .bk-toc li{display:flex;align-items:baseline;padding:.28em 0;}
+  .bk-toc li span{max-width:80%;}
+  .bk-toc li i{flex:1;border-bottom:1px dotted #999;margin:0 .4em;min-width:1em;}
+  .bk-lines{height:280mm;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 8.2mm,#c9c4b8 8.2mm,#c9c4b8 8.5mm);}
+  .bk-frontcover,.bk-backcover{background:var(--bk-accent) !important;color:#fff;}
+  .bk-frontcover .bk-inner,.bk-backcover .bk-inner{padding:0 !important;}
+  .bk-covertext{position:absolute;left:0;right:0;top:50%;padding:0 10mm;text-align:center;-webkit-transform:translateY(-50%);transform:translateY(-50%);}
+  .bk-frontcover.withphoto .bk-covertext{top:58%;bottom:0;-webkit-transform:none;transform:none;padding-top:9mm;}
+  .bk-coverphoto{position:absolute;top:0;left:0;width:100%;height:58%;object-fit:cover;}
+  .bk-backtext{position:absolute;left:0;right:0;bottom:16mm;text-align:center;font-size:1.1em;}
+  .bk-backtext small{opacity:.8;}
+  .bk-classic{background:#fffdf7;}
+  .bk-classic .bk-title,.bk-classic .bk-meta,.bk-classic .bk-tags{text-align:center;}
+  .bk-classic .bk-title{font-weight:400;}
+  .bk-classic .bk-title:after{content:'';display:block;width:2.5em;height:2px;background:var(--bk-accent);margin:.35em auto 0;}
+  .bk-modern{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#fff;}
+  .bk-modern .bk-inner{border-top:7mm solid var(--bk-accent);}
+  .bk-modern .bk-title{font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:1.6em;}
+  .bk-modern.bk-frontcover .bk-inner,.bk-modern.bk-backcover .bk-inner{border-top:none;}
+  .bk-rustic{background:#f4e9d3;color:#3b2d1f;font-family:'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;}
+  .bk-rustic:before{content:'';position:absolute;top:5mm;left:5mm;right:5mm;bottom:5mm;border:1px solid var(--bk-accent);pointer-events:none;}
+  .bk-rustic .bk-title{font-style:italic;font-weight:400;}
+  .bk-rustic.bk-frontcover:before,.bk-rustic.bk-backcover:before{border-color:rgba(255,255,255,.6);}
+  @media print{
+    body.bk-printing > *{display:none !important;}
+    body.bk-printing > #bk-print{display:block !important;}
+    #bk-print .bk-page{margin:0;page-break-after:always;break-after:page;}
+    #bk-print .bk-page:last-child{page-break-after:auto;break-after:auto;}
+  }
   .menu-wrap{position:relative;display:inline-block;}
   .menu{position:absolute;left:0;top:calc(100% + 6px);min-width:250px;max-width:min(320px,calc(100vw - 28px));background:var(--card);border:1.5px solid var(--ink);border-radius:9px;box-shadow:var(--shadow);z-index:30;padding:5px;}
   .menu-item{display:block;width:100%;text-align:left;background:none;border:none;padding:9px 11px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;border-radius:6px;}
@@ -905,6 +980,115 @@ function ingredientCoreName(name){
   return String(name || "").replace(/\([^)]*\)/g, ' ').split(/[,;]/)[0].replace(/\s+/g, ' ').trim()
     .replace(/^(?:a|an|the|some|fresh|freshly|large|small|medium|big)\s+/i, '').trim();
 }
+/* ---------- unit conversion (metric <-> imperial) ---------- */
+function unitSystem(r){ var lock = r && r.unitsLock; if(lock === 'metric' || lock === 'imperial' || lock === 'asis') return lock; var u = state && state.settings ? state.settings.units : ''; return (u === 'metric' || u === 'imperial') ? u : 'asis'; }
+function unitKey(unit){
+  var k = String(unit == null ? '' : unit).trim().toLowerCase().replace(/\.$/, '').replace(/\s+/g, ' ');
+  if(k === 'cups') return 'cup';
+  if(k === 'fl oz' || k === 'fl. oz' || k === 'floz' || k === 'fluid ounce' || k === 'fluid ounces' || k === 'fl oz.') return 'fl oz';
+  if(k === 'ounce' || k === 'ounces') return 'oz';
+  if(k === 'pound' || k === 'pounds' || k === 'lbs') return 'lb';
+  if(k === 'gram' || k === 'grams' || k === 'gm' || k === 'gms') return 'g';
+  if(k === 'kilogram' || k === 'kilograms' || k === 'kilo' || k === 'kilos') return 'kg';
+  if(k === 'millilitre' || k === 'millilitres' || k === 'milliliter' || k === 'milliliters' || k === 'mls') return 'ml';
+  if(k === 'litre' || k === 'litres' || k === 'liter' || k === 'liters') return 'l';
+  if(k === 'inches' || k === 'inch' || k === 'in.') return 'inch';
+  if(k === 'centimetre' || k === 'centimetres' || k === 'centimeter' || k === 'centimeters') return 'cm';
+  return k;
+}
+function roundTo(n, step){ return Math.round(n / step) * step; }
+function trimNum(n){ return String(Math.round(n * 100) / 100); }
+/* amount + unit -> {amount, unit} in the other system, or null when there is nothing to convert */
+function convertAmountUnit(amount, unit, system){
+  if(system !== 'metric' && system !== 'imperial') return null;
+  var rg = String(amount == null ? '' : amount).trim().match(new RegExp('^(' + TXT_NUM + ')\\s*[-\u2013]\\s*(' + TXT_NUM + ')$'));
+  if(rg){
+    var ra = convertAmountUnit(rg[1].replace(/\s+/g, ''), unit, system), rb = convertAmountUnit(rg[2].replace(/\s+/g, ''), unit, system);
+    if(!ra || !rb) return null;
+    if(ra.unit === rb.unit) return { amount: ra.amount === rb.amount ? ra.amount : ra.amount + '-' + rb.amount, unit: ra.unit };
+    return { amount: ra.amount + ' ' + ra.unit + ' - ' + rb.amount + ' ' + rb.unit, unit: '' };
+  }
+  var k = unitKey(unit), n = parseAmountNum(amount);
+  if(n === null || !(n > 0)) return null;
+  var metricW = { g: 1, kg: 1000 }, metricV = { ml: 1, cl: 10, dl: 100, l: 1000 };
+  var impW = { oz: 28.35, lb: 453.6 }, impV = { 'fl oz': 29.57, cup: 240 };
+  var g, ml, v;
+  if(system === 'metric' && k === 'inch'){ v = Math.round(n * 2.54); return { amount: String(v < 1 ? 1 : v), unit: 'cm' }; }
+  if(system === 'imperial' && k === 'cm'){ v = n / 2.54; v = v < 2 ? roundTo(v, 0.5) : Math.round(v); return { amount: formatAmountNum(v < 0.5 ? 0.5 : v), unit: 'inch' }; }
+  if(system === 'metric'){
+    if(impW[k]){
+      g = n * impW[k];
+      if(g >= 1000) return { amount: trimNum(roundTo(g / 1000, 0.05)), unit: 'kg' };
+      v = g < 30 ? roundTo(g, 1) : (g < 400 ? roundTo(g, 5) : roundTo(g, 25));
+      return { amount: String(v < 1 ? 1 : v), unit: 'g' };
+    }
+    if(impV[k]){
+      ml = n * impV[k];
+      if(ml >= 1000) return { amount: trimNum(roundTo(ml / 1000, 0.05)), unit: 'l' };
+      v = ml < 30 ? roundTo(ml, 1) : (ml < 200 ? roundTo(ml, 5) : roundTo(ml, 10));
+      return { amount: String(v < 1 ? 1 : v), unit: 'ml' };
+    }
+    return null;
+  }
+  if(metricW[k]){
+    var oz = n * metricW[k] / 28.35;
+    if(oz >= 16){ var lb = roundTo(oz / 16, 0.25); return { amount: formatAmountNum(lb), unit: 'lb' }; }
+    var step = oz < 2 ? 0.25 : (oz < 8 ? 0.5 : 1), o2 = roundTo(oz, step);
+    return { amount: formatAmountNum(o2 < step ? step : o2), unit: 'oz' };
+  }
+  if(metricV[k]){
+    ml = n * metricV[k];
+    if(ml < 120){ var f = roundTo(ml / 29.57, 0.5); return { amount: formatAmountNum(f < 0.5 ? 0.5 : f), unit: 'fl oz' }; }
+    return { amount: formatAmountNum(roundTo(ml / 240, 0.25)), unit: 'cup' + (roundTo(ml / 240, 0.25) > 1 ? 's' : '') };
+  }
+  return null;
+}
+function convertIngredient(ing, system){
+  if(!ing || system === 'asis') return ing;
+  var amount = ing.amount, unit = ing.unit, name = ing.name, changed = false, m;
+  /* "400g" or "8 oz" typed all in the amount box */
+  if(!String(unit == null ? '' : unit).trim() && (m = String(amount == null ? '' : amount).trim().match(new RegExp('^(' + TXT_NUM + ')\\s?(' + TXT_UNITS + ')$', 'i')))){ amount = m[1]; unit = m[2]; }
+  var c = convertAmountUnit(amount, unit, system);
+  if(c){ amount = c.amount; unit = c.unit; changed = true; }
+  /* sizes written into the name, e.g. "butter beans (400g), drained" */
+  var n2 = convertStepText(name, system);
+  if(n2 !== name){ name = n2; changed = true; }
+  return changed ? { name: name, amount: amount, unit: unit } : ing;
+}
+function displayIngredients(list, r){ var sys = unitSystem(r); return (list || []).map(function(i){ return convertIngredient(i, sys); }); }
+var TXT_NUM = '(?:\\d+\\s*[\\u00bc\\u00bd\\u00be\\u2153\\u2154]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|[\\u00bc\\u00bd\\u00be\\u2153\\u2154])';
+var TXT_UNITS = '(?:kg|g|ml|cl|dl|l|cm|inch(?:es)?|ozs?|lbs?|fl\\.?\\s?oz|cups?|ounces?|pounds?|grams?|kilograms?|millilitres?|milliliters?|litres?|liters?)';
+/* "200g flour", "1 1/2 cups milk" and "180\u00b0C" written inside method text (ranges like 200-250g are left alone) */
+function convertStepText(text, system){
+  var t = String(text == null ? '' : text);
+  if(system !== 'metric' && system !== 'imperial') return t;
+  var fmt = function(c){ return [c.amount, c.unit].filter(Boolean).join(' '); };
+  /* 1 lb 2 oz */
+  t = t.replace(new RegExp('(^|[^\\w.\\/\\-\\u2013])(' + TXT_NUM + ')\\s?(?:lbs?|pounds?)\\s+(?:and\\s+)?(' + TXT_NUM + ')\\s?(?:oz|ounces?)(?![\\w])', 'ig'), function(m, pre, a, b){
+    var na = parseAmountNum(a.replace(/\s+/g, '')), nb = parseAmountNum(b.replace(/\s+/g, ''));
+    var c = (na === null || nb === null) ? null : convertAmountUnit(String(Math.round((na * 16 + nb) * 100) / 100), 'oz', system);
+    return c ? pre + fmt(c) : m;
+  });
+  /* 1-2 lb */
+  t = t.replace(new RegExp('(^|[^\\w.\\/\\-\\u2013])(' + TXT_NUM + ')\\s?[-\\u2013]\\s?(' + TXT_NUM + ')\\s?(' + TXT_UNITS + ')(?![\\w])', 'ig'), function(m, pre, a, b, unit){
+    var c = convertAmountUnit(a.replace(/\s+/g, '') + '-' + b.replace(/\s+/g, ''), unit, system);
+    return c ? pre + fmt(c) : m;
+  });
+  var re = new RegExp('(^|[^\\w.\\/\\-\\u2013])(' + TXT_NUM + ')[\\s-]?(' + TXT_UNITS + ')(?![\\w])', 'ig');
+  t = t.replace(re, function(m, pre, num, unit){
+    var c = convertAmountUnit(num.replace(/\s+/g, ' ').replace(/^(\d+) ([\u00bc\u00bd\u00be\u2153\u2154])$/, '$1$2'), unit, system);
+    return c ? pre + c.amount + ' ' + c.unit : m;
+  });
+  t = t.replace(/(^|[^\w.\/\-\u2013])(\d{2,3})\s?[\u00b0\u00ba\u02da]\s?([CcFf])(?![\w])/g, function(m, pre, num, sc){
+    var n = parseInt(num, 10), isC = sc.toUpperCase() === 'C';
+    if(system === 'imperial' && isC){ var f = n * 9 / 5 + 32; return pre + (f >= 300 ? roundTo(f, 25) : roundTo(f, 5)) + '\u00b0F'; }
+    if(system === 'metric' && !isC){ return pre + roundTo((n - 32) * 5 / 9, 5) + '\u00b0C'; }
+    return m;
+  });
+  return t;
+}
+function convertSteps(steps, r){ var sys = unitSystem(r); return (steps || []).map(function(st){ return convertStepText(st, sys); }); }
+function qtyBracketRe(){ return new RegExp('^(?:' + QTY_WORD + '\\s*' + QTY_UNIT + '{0,2}|(?:a\\s+)?(?:pinch|handful|dash|knob)(?:es)?(?:\\s+of)?)\\s*$', 'i'); }
 function ingredientQtyText(ing){ return [ing.amount, ing.unit].map(function(x){ return String(x == null ? "" : x).trim(); }).filter(Boolean).join(' '); }
 function ingredientCandidates(ing, all){
   var out = [], full = String(ing.name || "").trim(), core = ingredientCoreName(full);
@@ -927,7 +1111,7 @@ function nameRegex(name, tailAfter){
 }
 /* Is the text just before position idx already giving an amount ("1 finely chopped", "2 tbsp", "a couple of")? */
 var QTY_WORD = '(?:\\d+(?:[.,]\\d+)?(?:\\s*[\\/\\-\\u2013]\\s*\\d+(?:[.,]\\d+)?)?|[\\u00bc\\u00bd\\u00be\\u2153\\u2154]|\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|half|couple)\\b)';
-var QTY_UNIT = '(?:(?:kg|g|ml|l|cl|dl|tbsp|tsp|oz|lbs?|cups?|tablespoons?|teaspoons?|grams?|kilograms?|litres?|liters?|millilitres?|ounces?|pounds?|pinch(?:es)?|handfuls?|bunch(?:es)?|cloves?|sprigs?|tins?|cans?|slices?|sticks?|knobs?)\\b\\.?\\s*)';
+var QTY_UNIT = '(?:(?:kg|g|ml|l|cl|dl|tbsp|tsp|fl\\.?\\s?oz|oz|lbs?|cups?|tablespoons?|teaspoons?|grams?|kilograms?|litres?|liters?|millilitres?|ounces?|pounds?|pinch(?:es)?|handfuls?|bunch(?:es)?|cloves?|sprigs?|tins?|cans?|slices?|sticks?|knobs?)\\b\\.?\\s*)';
 var QTY_FILLER = '(?:(?:of|a|an|the|large|small|medium|big|ripe|fresh|dried|frozen|whole|red|white|brown|yellow|green|purple|golden|new|baby|sweet|extra|good|thick|thin|hot|cold|cooked|raw|tinned|canned|boneless|skinless|[a-z]+ly|[a-z]+ed)\\s+)';
 var PRECEDED_BY_QTY_RE = new RegExp(QTY_WORD + '\\s*' + QTY_UNIT + '{0,2}' + QTY_FILLER + '{0,3}$', 'i');
 function precededByQuantity(text, idx){
@@ -952,26 +1136,48 @@ function dedupeStepQuantities(step, ings){
   });
   return { text: res, removed: removed };
 }
+/* does this mention of an ingredient actually belong to a longer ingredient ("peanut butter" when looking for "butter")? */
+function belongsToLongerIngredient(text, idx, cand, ing, ings){
+  var before = String(text).slice(Math.max(0, idx - 48), idx).toLowerCase(), cl = cand.toLowerCase();
+  var tailRe = new RegExp('(?:^|\\s)' + escapeRegex(cl) + '(?:s|es)?$');
+  return ings.some(function(o){
+    if(o === ing) return false;
+    var oc = ingredientCoreName(o.name).toLowerCase();
+    if(oc.length <= cl.length || !tailRe.test(oc)) return false;
+    var prefix = oc.replace(tailRe, '').trim();
+    return !!prefix && new RegExp(escapeRegex(prefix) + '\\s+$').test(before);
+  });
+}
+/* Puts "(amount)" after the first mention of each ingredient. Safe to run again on its own output:
+   an amount already written in the step (before the name, or in brackets after it) is never doubled,
+   and a bracketed amount that is out of date is refreshed to the current one. */
 function annotateStepsWithQuantities(recipe, steps){
   var ings = (recipe.ingredients || []).filter(function(i){ return i.name && String(i.name).trim() && ingredientQtyText(i); });
   var cands = ings.map(function(ing){ return ingredientCandidates(ing, ings); });
-  var seen = {};
+  var qtyOnly = qtyBracketRe(), seen = {};
   return steps.map(function(step){
     var result = dedupeStepQuantities(step, ings).text;
     ings.forEach(function(ing, idx){
       if(seen[idx]) return;
       var qty = ingredientQtyText(ing);
-      for(var c = 0; c < cands[idx].length; c++){
-        var re = nameRegex(cands[idx][c], '(?!\\s*\\()');   /* skip if a bracket already follows */
-        var m = re.exec(result);
-        if(m && precededByQuantity(result, m.index)){ seen[idx] = true; return; }   /* the step already says how much */
-        if(m){
+      for(var c = 0; c < cands[idx].length && !seen[idx]; c++){
+        var re = nameRegex(cands[idx][c], ''), m;
+        while((m = re.exec(result))){
+          if(belongsToLongerIngredient(result, m.index, cands[idx][c], ing, ings)) continue;
+          var end = m.index + m[0].length, after = result.slice(end);
+          var br = /^\s*\(([^()]*)\)/.exec(after);
           seen[idx] = true;
-          result = result.slice(0, m.index + m[0].length) + ' (' + qty + ')' + result.slice(m.index + m[0].length);
-          return;
+          if(br){
+            var inner = br[1].trim();
+            if(qtyOnly.test(inner) || inner.toLowerCase() === qty.toLowerCase()){
+              if(precededByQuantity(result, m.index)) result = result.slice(0, end) + after.slice(br[0].length);
+              else result = result.slice(0, end) + ' (' + qty + ')' + after.slice(br[0].length);
+            }
+            break;   /* some other bracket, e.g. (finely chopped): leave it alone */
+          }
+          if(!precededByQuantity(result, m.index)) result = result.slice(0, end) + ' (' + qty + ')' + after;
+          break;
         }
-        /* already written in by hand or by an earlier tool? count it as done so it isn't doubled up later */
-        if(nameRegex(cands[idx][c], '\\s*\\(').test(result)){ seen[idx] = true; return; }
       }
     });
     return result;
@@ -1232,7 +1438,7 @@ function tidyRecipeLocal(rec){
   if(t2 && t2 !== title){ changes.push('Title: \u201c' + title + '\u201d \u2192 \u201c' + t2 + '\u201d'); title = t2; }
 
   /* ingredients */
-  var unitFixes = 0, nameFixes = 0, merged = [], dropped = 0;
+  var unitFixes = 0, nameFixes = 0, merged = [], dropped = 0, convN = 0, convEx = [];
   var out = [], index = {};
   (rec.ingredients || []).forEach(function(ing){
     var name = tidyText(ing.name).replace(/[,;.]+$/, '').replace(/^of\s+/i, '');
@@ -1240,6 +1446,11 @@ function tidyRecipeLocal(rec){
     var unit = normUnitStr(unitRaw);
     if(!name){ if(amount || unit) dropped++; return; }
     if(unit !== unitRaw) unitFixes++;
+    var cvIng = convertIngredient({ name: name, amount: amount, unit: unit }, unitSystem(rec));
+    if(cvIng.name !== name || cvIng.amount !== amount || cvIng.unit !== unit){
+      if(convEx.length < 2) convEx.push([amount, unit].filter(Boolean).join(' ') + ' \u2192 ' + [cvIng.amount, cvIng.unit].filter(Boolean).join(' '));
+      convN++; name = cvIng.name; amount = cvIng.amount; unit = cvIng.unit;
+    }
     var name2 = (name === name.toUpperCase() && name.length > 3) ? name.toLowerCase() : name;
     if(name2 !== tidyText(ing.name)) nameFixes++;
     name = name2;
@@ -1257,6 +1468,7 @@ function tidyRecipeLocal(rec){
     index[key] = item; out.push(item);
   });
   if(merged.length) changes.push('Merged duplicate ingredients: ' + merged.join('; '));
+  if(convN) changes.push('Converted ' + convN + ' ingredient' + (convN === 1 ? '' : 's') + ' to ' + unitSystem(rec) + ' (e.g. ' + convEx.join(', ') + ')');
   if(unitFixes) changes.push('Standardised units on ' + unitFixes + ' ingredient' + (unitFixes === 1 ? '' : 's') + ' (e.g. tablespoons \u2192 tbsp)');
   if(nameFixes) changes.push('Fixed capitals on ' + nameFixes + ' ingredient' + (nameFixes === 1 ? '' : 's'));
   if(dropped) changes.push('Removed ' + dropped + ' empty ingredient row' + (dropped === 1 ? '' : 's'));
@@ -1303,6 +1515,9 @@ function tidyRecipeLocal(rec){
   var dq = 0;
   var allIngs = (rec.ingredients || []).concat(out);
   finalSteps = finalSteps.map(function(st){ var d = dedupeStepQuantities(st, allIngs); dq += d.removed; return d.text; });
+  var stepConv = 0;
+  finalSteps = finalSteps.map(function(st){ var c2 = convertStepText(st, unitSystem(rec)); if(c2 !== st) stepConv++; return c2; });
+  if(stepConv) changes.push('Converted amounts or temperatures to ' + unitSystem(rec) + ' in ' + stepConv + ' method step' + (stepConv === 1 ? '' : 's'));
   if(dq) changes.push('Removed ' + dq + ' doubled-up quantit' + (dq === 1 ? 'y' : 'ies') + ' in the method (where the amount was already written in the step)');
   if(sb.removed) changes.push('Took ' + sb.removed + ' quantit' + (sb.removed === 1 ? 'y' : 'ies') + ' out of the method text \u2014 they show automatically when \u201cQuantities in method\u201d is on');
   if(numStripped) changes.push('Removed step numbering from ' + numStripped + ' step' + (numStripped === 1 ? '' : 's'));
@@ -1329,7 +1544,7 @@ function generateTidyAI(rec){
   var ing = (rec.ingredients||[]).map(function(i){ return [i.amount, i.unit, i.name].filter(Boolean).join(' '); }).join("\n");
   var prompt = "Tidy up and consolidate this recipe.\n" +
     "- Fix spelling and typos; make wording consistent and clear.\n" +
-    "- Use metric-style abbreviations for units (g, kg, ml, l, tbsp, tsp).\n" +
+    "- " + (unitSystem(rec) === 'imperial' ? "Use imperial units (oz, lb, cups, fl oz, tbsp, tsp) and \u00b0F: convert any grams, kilograms, millilitres, litres and \u00b0C, in the ingredients and in the steps." : (unitSystem(rec) === 'metric' ? "Use metric units (g, kg, ml, l, tbsp, tsp) and \u00b0C: convert any ounces, pounds, cups, fluid ounces and \u00b0F, in the ingredients and in the steps." : "Use standard abbreviations for units (g, kg, ml, l, oz, lb, tbsp, tsp) but do not convert between metric and imperial.")) + "\n" +
     "- Merge duplicate ingredients (add the amounts if the units match).\n" +
     "- Merge fragmentary steps and split any overlong step; remove numbering and filler; keep every timing and temperature.\n" +
     "- Do NOT invent ingredients, quantities or steps, and do not change the dish.\n" +
@@ -1340,8 +1555,8 @@ function generateTidyAI(rec){
     '{"title": "...", "time": "total time e.g. 45 min (use what the recipe says, otherwise a sensible estimate; empty if unknowable)", "servings": "number of portions e.g. 4 (use what the recipe says, otherwise a sensible estimate; empty if unknowable)", "ingredients": [{"name":"...","amount":"...","unit":"..."}], "steps": ["...","..."]}';
   return runAI({ prompt: prompt, images: [], useWebSearch: false, maxTokens: 3500 }).then(function(text){
     var p = parseJsonLoose(text);
-    var ings = ((p && p.ingredients) || []).map(toIngredientObj).filter(Boolean);
-    var steps = stripBakedQuantities(toStepStrings(p && p.steps), ings.length ? ings : rec.ingredients).steps;
+    var ings = ((p && p.ingredients) || []).map(toIngredientObj).filter(Boolean).map(function(i){ return convertIngredient(i, unitSystem(rec)); });
+    var steps = stripBakedQuantities(toStepStrings(p && p.steps), ings.length ? ings : rec.ingredients).steps.map(function(st){ return convertStepText(st, unitSystem(rec)); });
     if(!ings.length && !steps.length) throw new Error("The tidy-up came back empty \u2014 please try again.");
     return { title: (p.title || rec.title || "").toString(), ingredients: ings, steps: steps, tags: rec.tags || [],
       time: metaText(rec.time) || isoToTime(p.time), servings: metaText(rec.servings) || yieldText(p.servings) };
@@ -1517,6 +1732,15 @@ var FIRESTORE_RULES = [
   "    match /users/{userId}/{document=**} {",
   "      allow read, write: if request.auth != null && request.auth.uid == userId;",
   "    }",
+  "    match /books/{bookId} {",
+  "      allow get: if true;",
+  "      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;",
+  "      allow update, delete: if request.auth != null && resource.data.owner == request.auth.uid;",
+  "      match /img/{imgId} {",
+  "        allow get: if true;",
+  "        allow write: if request.auth != null && get(/databases/$(database)/documents/books/$(bookId)).data.owner == request.auth.uid;",
+  "      }",
+  "    }",
   "    match /shares/{shareId} {",
   "      allow get: if request.auth != null;",
   "      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;",
@@ -1549,6 +1773,7 @@ function normalizeState(){
   Object.keys(defaults).forEach(function(k){ if(state.settings[k] === undefined) state.settings[k] = defaults[k]; });
   if(!state.settings.apiConfig) state.settings.apiConfig = { enabled: false, provider: "anthropic", apiKey: "", model: "" };
   if(state.settings.firebaseConfig === undefined) state.settings.firebaseConfig = null;
+  bookCfg();
   var m = state.syncMeta;
   if(!m || typeof m !== 'object'){ state.syncMeta = freshSyncMeta(); m = state.syncMeta; }
   if(!m.hashes) m.hashes = {};
@@ -2089,6 +2314,7 @@ function renderApp(){
   if(!ui.loaded){
     return '<div style="padding:40px;font-family:monospace;">Opening the recipe box...</div>';
   }
+  if(ui.bookView) return renderBookViewerPage();
   /* nothing but the sign-in screen until someone is signed in */
   if(!sync.user){
     return renderLoginScreen();
@@ -2107,6 +2333,7 @@ function renderApp(){
   html += '<nav class="tabs">';
   html += '<button class="tab-btn' + (ui.tab==="recipes"?" active":"") + '" data-tab="recipes">Recipes</button>';
   html += '<button class="tab-btn' + (ui.tab==="pantry"?" active":"") + '" data-tab="pantry">Pantry &amp; Shopping</button>';
+  html += '<button class="tab-btn' + (ui.tab==="book"?" active":"") + '" data-tab="book">Book</button>';
   html += '<button class="tab-btn' + (ui.tab==="settings"?" active":"") + '" data-tab="settings">Settings</button>';
   html += '</nav>';
 
@@ -2116,6 +2343,8 @@ function renderApp(){
     html += openRecipe ? renderRecipeDetail(openRecipe) : renderRecipeList();
   } else if(ui.tab === "pantry"){
     html += renderPantry();
+  } else if(ui.tab === "book"){
+    html += renderBookTab();
   } else if(ui.tab === "settings"){
     html += renderSettings();
   }
@@ -2134,6 +2363,9 @@ function renderApp(){
   }
   if(ui.pendingShare && (sync.ready || !syncIsActive())){
     html += renderShareModal();
+  }
+  if(ui.bookPreview && ui.tab === "book"){
+    html += renderBookPreviewOverlay();
   }
   return html;
 }
@@ -2586,17 +2818,20 @@ function renderRecipeDetail(r){
   html += '<div class="print-only"><div class="nl-label">My changes</div><div class="nl-line"></div><div class="nl-line"></div><div class="nl-line"></div></div>';
   html += '</div></div>';
 
-  html += '<div class="card-block"><h4>Ingredients</h4>';
-  (r.ingredients||[]).forEach(function(ing){
+  html += '<div class="card-block"><h4>Ingredients' + (r.unitsLock ? ' <span style="font-size:11px;font-weight:400;color:var(--ink-soft);">(kept in ' + (r.unitsLock === 'asis' ? 'original' : r.unitsLock) + ' units)</span>' : '') + '</h4>';
+  var dispIngs = displayIngredients(r.ingredients, r);
+  (r.ingredients||[]).forEach(function(ing, ingIdx){
     var rdI = ui.reader && ui.reader.recipeId === r.id ? ui.reader.items[ui.reader.index] : null;
-    html += '<div class="ing-row' + (rdI && rdI.kind === 'ing' && rdI.ingIdx === r.ingredients.indexOf(ing) ? ' reading-now' : '') + '"><span>' + esc(ing.name) + '</span><span>' + esc(ing.amount) + ' ' + esc(ing.unit) + '</span></div>';
+    var di = dispIngs[ingIdx];
+    html += '<div class="ing-row' + (rdI && rdI.kind === 'ing' && rdI.ingIdx === ingIdx ? ' reading-now' : '') + '"><span>' + esc(di.name) + '</span><span>' + esc(di.amount) + ' ' + esc(di.unit) + '</span></div>';
   });
   html += '</div>';
 
   var hasQuick = !!(r.stepsQuick && r.stepsQuick.length), hasGuided = !!(r.stepsGuided && r.stepsGuided.length);
   var level = (detailLevel === "quick" && hasQuick) ? "quick" : ((detailLevel === "guided" && hasGuided) ? "guided" : "detailed");
   var baseSteps = level === "quick" ? r.stepsQuick : (level === "guided" ? r.stepsGuided : (r.steps || []));
-  var displaySteps = showQty ? annotateStepsWithQuantities(r, baseSteps) : baseSteps.map(function(st){ return dedupeStepQuantities(st, r.ingredients).text; });
+  var convSteps = convertSteps(baseSteps, r);
+  var displaySteps = showQty ? annotateStepsWithQuantities({ ingredients: dispIngs }, convSteps) : convSteps.map(function(st){ return dedupeStepQuantities(st, dispIngs).text; });
   var hl = level !== "detailed";
 
   var captions = {
@@ -2749,9 +2984,10 @@ function renderSettings(){
   var s = state.settings;
   var html = '<div class="card-block"><h4>Display preferences</h4>';
   html += '<div class="field-group"><label class="field">Preferred units</label><div class="chip-row">';
-  html += '<button class="chip' + (s.units==="metric"?" active":"") + '" data-set-units="metric">Metric (g, ml)</button>';
-  html += '<button class="chip' + (s.units==="imperial"?" active":"") + '" data-set-units="imperial">Imperial (oz, cups)</button>';
-  html += '</div></div>';
+  html += '<button class="chip' + (s.units==="metric"?" active":"") + '" data-set-units="metric">Metric (g, ml, \u00b0C)</button>';
+  html += '<button class="chip' + (s.units==="imperial"?" active":"") + '" data-set-units="imperial">Imperial (oz, cups, \u00b0F)</button>';
+  html += '<button class="chip' + (s.units==="asis"?" active":"") + '" data-set-units="asis">As written</button>';
+  html += '</div><div style="font-size:12px;color:var(--ink-soft);margin-top:6px;">Converts ingredient amounts, quantities in the method and oven temperatures when you view, share or add to the shopping list. Your saved recipes aren\u2019t changed \u2014 use Tidy up to convert them for good.</div></div>';
   html += '<div class="field-group"><label class="field">Default method layout</label><div class="chip-row">';
   html += '<button class="chip' + (s.layout==="detailed"?" active":"") + '" data-set-layout="detailed">Numbered steps</button>';
   html += '<button class="chip' + (s.layout==="bullets"?" active":"") + '" data-set-layout="bullets">Simple bullet points</button>';
@@ -2942,6 +3178,16 @@ function renderAddModal(){
         html += '<div class="seg" role="group" aria-label="Version to show"><button type="button" id="ver-current-btn" class="' + (viewingO ? '' : 'on') + '">Current</button><button type="button" id="ver-original-btn" class="' + (viewingO ? 'on' : '') + '">Original</button></div>';
       }
       html += '</div>';
+      var lockV = er && (er.unitsLock === 'metric' || er.unitsLock === 'imperial' || er.unitsLock === 'asis') ? er.unitsLock : '';
+      html += '<div style="margin-top:12px;"><label class="tag-opt"><input type="checkbox" id="units-lock-cb"' + (lockV ? ' checked' : '') + '> Keep this recipe in its own units (ignore the Settings choice)</label>';
+      if(lockV){
+        html += '<div class="seg" role="group" aria-label="Units for this recipe" style="margin-top:6px;">';
+        [['metric', 'Metric'], ['imperial', 'Imperial'], ['asis', 'As written']].forEach(function(u){
+          html += '<button type="button" class="' + (lockV === u[0] ? 'on' : '') + '" data-units-lock="' + u[0] + '">' + u[1] + '</button>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
       html += '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">';
       if(ui.confirmDeleteId === ui.editingRecipeId){
         html += '<span style="font-size:12px;">Delete for good?</span><button class="btn btn-danger btn-sm" id="edit-confirm-delete" type="button">Yes, delete</button><button class="btn btn-ghost btn-sm" id="edit-cancel-delete" type="button">Cancel</button>';
@@ -2982,6 +3228,7 @@ function syncDraftFromDom(){
 
 /* ---------- event wiring ---------- */
 function attachHandlers(){
+  if(ui.loaded && ui.bookView){ attachBookViewerHandlers(); return; }
   if(ui.loaded && !sync.user){ attachSyncHandlers(); return; }
   var settingsExportBtn = document.getElementById('settings-export-btn');
   if(settingsExportBtn) settingsExportBtn.onclick = exportBackup;
@@ -2992,7 +3239,7 @@ function attachHandlers(){
 
   var tabBtns = document.querySelectorAll('.tab-btn');
   tabBtns.forEach(function(btn){
-    btn.onclick = function(){ ui.tab = btn.getAttribute('data-tab'); ui.openRecipeId = null; ui.pantryNote = ''; ui.shopMenu = false; ui.confirmClearShop = false; render(); };
+    btn.onclick = function(){ bkPrintCleanup(); ui.bookPreview = null; ui.tab = btn.getAttribute('data-tab'); ui.openRecipeId = null; ui.pantryNote = ''; ui.shopMenu = false; ui.confirmClearShop = false; render(); };
   });
 
   if(ui.tab === "recipes"){
@@ -3004,9 +3251,12 @@ function attachHandlers(){
     }
   } else if(ui.tab === "pantry"){
     attachPantryHandlers();
+  } else if(ui.tab === "book"){
+    attachBookHandlers();
   } else if(ui.tab === "settings"){
     attachSettingsHandlers();
   }
+  if(ui.bookPreview && ui.tab === "book") attachBookPreviewHandlers();
 
   if(ui.showAdd){
     attachModalHandlers();
@@ -3171,7 +3421,7 @@ function attachRecipeDetailHandlers(r){
 
   var addShopBtn = document.getElementById('add-to-shopping');
   if(addShopBtn) addShopBtn.onclick = function(){
-    var items = (r.ingredients||[]).map(function(i){ return (i.amount + " " + i.unit + " " + i.name).trim(); });
+    var items = displayIngredients(r.ingredients, r).map(function(i){ return [i.amount, i.unit, i.name].filter(Boolean).join(" ").trim(); });
     items.forEach(function(name){ state.shopping.push({id:uid(), name:name, checked:false}); });
     saveState();
   };
@@ -3643,6 +3893,17 @@ function attachModalHandlers(){
       sb.onclick();
       after(id);
     }
+    function setUnitsLock(v){
+      syncDraftFromDom();
+      var rl = state.recipes.filter(function(x){ return x.id === ui.editingRecipeId; })[0];
+      if(!rl) return;
+      if(v) rl.unitsLock = v; else delete rl.unitsLock;
+      rl.updatedAt = Date.now();
+      saveState();
+    }
+    var ulc = document.getElementById('units-lock-cb');
+    if(ulc) ulc.onchange = function(){ setUnitsLock(ulc.checked ? unitSystem() === 'asis' ? 'asis' : unitSystem() : ''); };
+    document.querySelectorAll('[data-units-lock]').forEach(function(b){ b.onclick = function(){ setUnitsLock(b.getAttribute('data-units-lock')); }; });
     var etb = document.getElementById('edit-tidy-open-btn');
     if(etb) etb.onclick = function(){
       saveThen(function(id){
@@ -4075,6 +4336,7 @@ function resolveShareId(){
   });
 }
 function checkIncomingShare(){
+  if(checkBookRoute()) return;
   var sm = String(location.hash || "").match(/^#s=([a-z0-9]{6,24})$/);
   if(sm){ ui.pendingShareId = sm[1]; render(); resolveShareId(); return; }
   var m = String(location.hash || "").match(/^#share=([A-Za-z0-9_\-]+)$/);
@@ -4110,12 +4372,12 @@ function recipeToPlainText(r){
   var mt = [metaText(r.time) ? "Time: " + metaText(r.time) : "", servingsLabel(r.servings)].filter(Boolean).join(" \u00b7 ");
   if(mt){ lines.push(mt); lines.push(""); }
   lines.push("Ingredients:");
-  (r.ingredients||[]).forEach(function(i){
+  displayIngredients(r.ingredients, r).forEach(function(i){
     lines.push("- " + [i.amount, i.unit, i.name].filter(function(x){ return x; }).join(" "));
   });
   lines.push("");
   lines.push("Method:");
-  (r.steps||[]).forEach(function(s, idx){ lines.push((idx+1) + ". " + s); });
+  convertSteps(r.steps, r).forEach(function(s, idx){ lines.push((idx+1) + ". " + s); });
   if(r.originalUrl){ lines.push(""); lines.push("Source: " + r.originalUrl); }
   return lines.join("\n");
 }
@@ -4158,7 +4420,7 @@ function ingredientsShareText(r){
     if(name || amt) lines.push('\u2022 ' + (amt ? amt + ' ' : '') + name);
   });
   if(!lines.length){
-    (r.ingredients || []).forEach(function(i){ lines.push('\u2022 ' + [i.amount, i.unit, i.name].filter(Boolean).join(' ')); });
+    displayIngredients(r.ingredients, r).forEach(function(i){ lines.push('\u2022 ' + [i.amount, i.unit, i.name].filter(Boolean).join(' ')); });
   }
   var head = 'Ingredients for \u201c' + (r.title || 'this recipe') + '\u201d';
   var sv = servingsLabel(r.servings);
@@ -4422,6 +4684,559 @@ function importBackup(e){
   if(!file) return;
   readJsonFile(file, false);
   e.target.value = "";
+}
+
+/* ================= RECIPE BOOK ================= */
+var BOOK_SIZES = {
+  a5: { w: 148, h: 210, fs: 10, per: 20, label: 'A5 (148 × 210 mm)' },
+  us: { w: 152.4, h: 228.6, fs: 10.5, per: 22, label: '6 × 9 in' },
+  sq: { w: 203.2, h: 203.2, fs: 11, per: 16, label: 'Square 8 × 8 in' },
+  a4: { w: 210, h: 297, fs: 12, per: 32, label: 'A4 (210 × 297 mm)' }
+};
+var BOOK_STYLES = { classic: 'Classic', modern: 'Modern', rustic: 'Rustic' };
+var BOOK_ACCENTS = ['#2f6b3a', '#b83a2b', '#1f3a5f', '#6b3a5b', '#b7791f', '#3a3a3a'];
+var BOOK_MIN_PAGES = 24;
+var MM_PX = 96 / 25.4;
+
+function defaultBook(){
+  return { title: 'My Recipe Book', subtitle: '', author: '', dedication: '', intro: '', style: 'classic', accent: '#2f6b3a',
+    size: 'a5', photos: true, contents: true, qty: false, pad: true, coverId: '', sel: [], notes: {}, publishedId: null, publishedAt: 0 };
+}
+function bookCfg(){
+  if(!state.book || typeof state.book !== 'object') state.book = defaultBook();
+  var d = defaultBook();
+  Object.keys(d).forEach(function(k){ if(state.book[k] === undefined) state.book[k] = d[k]; });
+  if(!Array.isArray(state.book.sel)) state.book.sel = [];
+  if(!state.book.notes || typeof state.book.notes !== 'object') state.book.notes = {};
+  if(!BOOK_SIZES[state.book.size]) state.book.size = 'a5';
+  if(!BOOK_STYLES[state.book.style]) state.book.style = 'classic';
+  return state.book;
+}
+function bookSelectedRecipes(cfg){
+  return cfg.sel.map(function(id){ return state.recipes.filter(function(r){ return r.id === id; })[0]; }).filter(Boolean);
+}
+/* what goes in the book: amounts/steps in the units chosen for each recipe, ready to print */
+function prepareBookRecipes(cfg){
+  return bookSelectedRecipes(cfg).map(function(r){
+    var ings = displayIngredients(r.ingredients, r);
+    var steps = convertSteps(r.steps, r);
+    steps = cfg.qty ? annotateStepsWithQuantities({ ingredients: ings }, steps) : steps.map(function(st){ return dedupeStepQuantities(st, ings).text; });
+    return {
+      id: r.id, title: r.title || 'Untitled', time: metaText(r.time), servings: servingsLabel(r.servings), tags: (r.tags || []).slice(0, 4),
+      ings: ings.filter(function(i){ return i.name; }).map(function(i){ return { name: i.name, qty: [i.amount, i.unit].map(function(x){ return String(x == null ? '' : x).trim(); }).filter(Boolean).join(' ') }; }),
+      steps: steps.filter(function(s){ return String(s).trim(); }), note: String(cfg.notes[r.id] || '').trim(), img: (cfg.photos && r.cover) ? r.cover : ''
+    };
+  });
+}
+
+/* ---- page pieces (all sizes in em so a page can be shrunk to fit) ---- */
+function bkMeta(rec){
+  var bits = [];
+  if(rec.time) bits.push('⏱ ' + esc(rec.time));
+  if(rec.servings) bits.push(esc(rec.servings));
+  return bits.length ? '<div class="bk-meta">' + bits.join(' &nbsp;·&nbsp; ') + '</div>' : '';
+}
+function bkIngList(rec){
+  var h = '<h4 class="bk-h">Ingredients</h4><ul class="bk-ings' + (rec.ings.length > 9 ? ' two' : '') + '">';
+  rec.ings.forEach(function(i){ h += '<li>' + (i.qty ? '<b>' + esc(i.qty) + '</b> ' : '') + esc(i.name) + '</li>'; });
+  return h + '</ul>';
+}
+function bkStepList(steps, startAt){
+  var h = '<h4 class="bk-h">Method</h4><ol class="bk-steps" start="' + (startAt || 1) + '">';
+  steps.forEach(function(s){ h += '<li>' + esc(s) + '</li>'; });
+  return h + '</ol>';
+}
+function bkNoteBox(rec){ return rec.note ? '<div class="bk-note"><b>Notes</b><br>' + esc(rec.note).replace(/\n/g, '<br>') + '</div>' : ''; }
+function bkPhotoInner(rec, hmm){
+  return '<img class="bk-photo" alt="" style="height:' + hmm + 'mm;" src="' + esc(rec.img) + '"><h2 class="bk-title">' + esc(rec.title) + '</h2>' + bkMeta(rec) +
+    (rec.tags.length ? '<div class="bk-tags">' + rec.tags.map(esc).join(' · ') + '</div>' : '') + bkNoteBox(rec);
+}
+function bkTextInner(rec, o){
+  var h = '';
+  if(o.title) h += '<h2 class="bk-title">' + esc(rec.title) + (o.cont ? ' <small>(continued)</small>' : '') + '</h2>' + (o.cont ? '' : bkMeta(rec));
+  if(o.ings) h += bkIngList(rec);
+  if(o.steps && o.steps.length) h += bkStepList(o.steps, o.startAt);
+  if(o.note) h += bkNoteBox(rec);
+  return h;
+}
+
+/* shrink the text until a page's content fits; returns the font size used, or null if even the smallest is too big */
+function bkFit(pageEl, maxPt, minPt){
+  var inner = pageEl.querySelector('.bk-inner'), body = pageEl.querySelector('.bk-fit');
+  var pt = maxPt;
+  body.style.fontSize = pt + 'pt';
+  while(inner.scrollHeight > inner.clientHeight + 1 && pt > minPt){ pt -= 0.5; body.style.fontSize = pt + 'pt'; }
+  return inner.scrollHeight <= inner.clientHeight + 1 ? pt : null;
+}
+function bkPageShell(cfg, cls, innerHtml, num, pt){
+  var S = BOOK_SIZES[cfg.size], pad = Math.round(S.w * 0.085 * 10) / 10;
+  return '<div class="bk-page bk-' + cfg.style + ' ' + cls + '" style="width:' + S.w + 'mm;height:' + S.h + 'mm;--bk-accent:' + cfg.accent + ';">' +
+    '<div class="bk-inner" style="padding:' + pad + 'mm ' + pad + 'mm ' + (pad + 4) + 'mm;"><div class="bk-fit" style="font-size:' + (pt || S.fs) + 'pt;">' + innerHtml + '</div></div>' +
+    (num ? '<div class="bk-num">' + num + '</div>' : '') + '</div>';
+}
+function bkMeasurer(cfg){
+  var host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;';
+  document.body.appendChild(host);
+  var S = BOOK_SIZES[cfg.size];
+  return {
+    /* returns the font size (pt) the content fits at, or null */
+    fit: function(cls, inner, minPt){
+      host.innerHTML = bkPageShell(cfg, cls, inner, 0);
+      return bkFit(host.firstChild, S.fs, minPt || Math.max(6.5, S.fs - 3));
+    },
+    done: function(){ if(host.parentNode) host.parentNode.removeChild(host); }
+  };
+}
+
+/* lays out a whole book: returns { interior: [page], cover: [front, back] }; a page is { cls, inner, pt, num } */
+function bkBuild(cfg, recs){
+  var M = bkMeasurer(cfg), S = BOOK_SIZES[cfg.size];
+  var interior = [];
+  try{
+    var perPage = S.per, nC = cfg.contents && recs.length ? Math.ceil(recs.length / perPage) : 0;
+    var offset = 2 + nC, body = [], starts = [];
+    function fitPage(cls, inner, minPt){
+      var pt = M.fit(cls, inner, minPt);
+      return { cls: cls, inner: inner, pt: pt === null ? Math.max(6.5, S.fs - 3) : pt, num: true };
+    }
+    recs.forEach(function(rec){
+      var pages = [], hasPhoto = !!rec.img;
+      if(hasPhoto) pages.push(fitPage('bk-photopage', bkPhotoInner(rec, Math.round(S.h * 0.5))));
+      var readable = Math.max(7.5, S.fs - 2);
+      var single = bkTextInner(rec, { title: !hasPhoto, ings: true, steps: rec.steps, note: !hasPhoto });
+      var pt = M.fit('bk-textpage', single, readable);
+      if(pt !== null){ pages.push({ cls: 'bk-textpage', inner: single, pt: pt, num: true }); }
+      else {
+        /* too long for one page: first page has the ingredients and as many steps as fit, then continuation pages */
+        var i = 0, first = true;
+        while(i < rec.steps.length || first){
+          var take = rec.steps.length - i, chunkInner = null, ok = false, last = false;
+          while(take >= (first ? 0 : 1)){
+            last = (i + take >= rec.steps.length);
+            chunkInner = bkTextInner(rec, { title: first ? !hasPhoto : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && !hasPhoto });
+            if(M.fit('bk-textpage', chunkInner, readable) !== null){ ok = true; break; }
+            take--;
+          }
+          if(!ok){ take = first ? 0 : 1; last = (i + take >= rec.steps.length); chunkInner = bkTextInner(rec, { title: first ? !hasPhoto : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && !hasPhoto }); }
+          pages.push(fitPage('bk-textpage', chunkInner, readable));
+          i += take; first = false;
+        }
+      }
+      var startNo = offset + body.length + 1;
+      if(pages.length >= 2 && startNo % 2 === 1){ body.push({ cls: 'bk-notespage', inner: '<h2 class="bk-title">Notes</h2><div class="bk-lines"></div>', pt: S.fs, num: true }); startNo++; }
+      starts.push(startNo);
+      pages.forEach(function(p){ body.push(p); });
+    });
+
+    var title = '<div class="bk-cover-mark"></div><h1 class="bk-booktitle">' + esc(cfg.title || 'My Recipe Book') + '</h1>' +
+      (cfg.subtitle ? '<div class="bk-sub">' + esc(cfg.subtitle) + '</div>' : '') + (cfg.author ? '<div class="bk-by">' + esc(cfg.author) + '</div>' : '');
+    interior.push({ cls: 'bk-titlepage', inner: title, pt: S.fs, num: false });
+    var ded = '';
+    if(cfg.dedication) ded += '<div class="bk-ded">' + esc(cfg.dedication).replace(/\n/g, '<br>') + '</div>';
+    if(cfg.intro) ded += '<div class="bk-intro">' + esc(cfg.intro).replace(/\n/g, '<br>') + '</div>';
+    if(!ded) ded = '<div class="bk-ded small">' + recs.length + ' recipe' + (recs.length === 1 ? '' : 's') + '</div>';
+    var dp = M.fit('bk-dedpage', ded);
+    interior.push({ cls: 'bk-dedpage', inner: ded, pt: dp === null ? Math.max(6.5, S.fs - 3) : dp, num: false });
+    for(var c = 0; c < nC; c++){
+      var ch = '<h2 class="bk-title">Contents</h2><ol class="bk-toc">';
+      recs.slice(c * perPage, (c + 1) * perPage).forEach(function(rec, k){
+        var n = c * perPage + k;
+        ch += '<li><span>' + esc(rec.title) + '</span><i></i><b>' + starts[n] + '</b></li>';
+      });
+      ch += '</ol>';
+      var cp = M.fit('bk-tocpage', ch);
+      interior.push({ cls: 'bk-tocpage', inner: ch, pt: cp === null ? Math.max(6.5, S.fs - 3) : cp, num: true });
+    }
+    body.forEach(function(p){ interior.push(p); });
+    var minTotal = cfg.pad ? BOOK_MIN_PAGES : 0;
+    while(interior.length < minTotal || interior.length % 2 === 1){
+      interior.push({ cls: 'bk-notespage', inner: '<h2 class="bk-title">Notes</h2><div class="bk-lines"></div>', pt: S.fs, num: true });
+    }
+  } finally { M.done(); }
+
+  var coverRec = null;
+  if(cfg.coverId) coverRec = recs.filter(function(r){ return r.id === cfg.coverId && r.img; })[0] || null;
+  if(!coverRec && cfg.photos) coverRec = recs.filter(function(r){ return r.img; })[0] || null;
+  var front = (coverRec ? '<img class="bk-coverphoto" alt="" src="' + esc(coverRec.img) + '">' : '') +
+    '<div class="bk-covertext"><h1 class="bk-booktitle">' + esc(cfg.title || 'My Recipe Book') + '</h1>' +
+    (cfg.subtitle ? '<div class="bk-sub">' + esc(cfg.subtitle) + '</div>' : '') + (cfg.author ? '<div class="bk-by">' + esc(cfg.author) + '</div>' : '') + '</div>';
+  var back = '<div class="bk-backtext">' + recs.length + ' recipe' + (recs.length === 1 ? '' : 's') + '<br><small>Made with Recipe Box</small></div>';
+  return { interior: interior, cover: [ { cls: 'bk-frontcover' + (coverRec ? ' withphoto' : ''), inner: front, pt: S.fs, num: false }, { cls: 'bk-backcover', inner: back, pt: S.fs, num: false } ] };
+}
+function bkRenderPages(cfg, pages, startNum){
+  return pages.map(function(p, i){ return bkPageShell(cfg, p.cls, p.inner, p.num ? (startNum + i) : 0, p.pt); }).join('');
+}
+function bkAllPages(cfg, built){
+  return built.cover.slice(0, 1).concat(built.interior, built.cover.slice(1));
+}
+function bkAllHtml(cfg, built){
+  var html = [];
+  html.push(bkPageShell(cfg, built.cover[0].cls, built.cover[0].inner, 0, built.cover[0].pt));
+  built.interior.forEach(function(p, i){ html.push(bkPageShell(cfg, p.cls, p.inner, p.num ? (i + 1) : 0, p.pt)); });
+  html.push(bkPageShell(cfg, built.cover[1].cls, built.cover[1].inner, 0, built.cover[1].pt));
+  return html;
+}
+
+/* ---- printing / saving as PDF through the browser's print dialog ---- */
+function bkPrintCleanup(){ try{ document.body.className = document.body.className.replace(/\bbk-printing\b/g, '').replace(/\s+$/, ''); }catch(e){} }
+function bkPrint(cfg, pagesHtml){
+  var S = BOOK_SIZES[cfg.size];
+  var host = document.getElementById('bk-print');
+  if(!host){ host = document.createElement('div'); host.id = 'bk-print'; document.body.appendChild(host); }
+  host.innerHTML = pagesHtml;
+  var st = document.getElementById('bk-print-style');
+  if(!st){ st = document.createElement('style'); st.id = 'bk-print-style'; document.head.appendChild(st); }
+  st.textContent = '@media print{@page{size:' + S.w + 'mm ' + S.h + 'mm;margin:0;}}';
+  bkPrintCleanup();
+  document.body.className += ' bk-printing';
+  setTimeout(function(){ try{ window.print(); }catch(e){} }, 250);
+}
+window.addEventListener('afterprint', bkPrintCleanup);
+
+/* ---- viewer (preview and shared copy) ---- */
+function bkFitFrames(){
+  var frames = document.querySelectorAll('.bk-frame');
+  Array.prototype.forEach.call(frames, function(f){
+    var pw = parseFloat(f.getAttribute('data-w')) * MM_PX, ph = parseFloat(f.getAttribute('data-h')) * MM_PX;
+    var avail = (f.parentNode ? f.parentNode.clientWidth : 320) - 96;
+    var availH = Math.max(240, (window.innerHeight || 700) - 150);
+    var s = Math.min(avail / pw, availH / ph, 1.6);
+    if(!(s > 0)) s = 1;
+    f.style.width = Math.round(pw * s) + 'px'; f.style.height = Math.round(ph * s) + 'px';
+    var inner = f.firstChild;
+    if(inner){ inner.style.webkitTransform = inner.style.transform = 'scale(' + s + ')'; }
+  });
+}
+window.addEventListener('resize', function(){ bkFitFrames(); });
+function bkViewerHtml(cfg, pageHtmls, idx, closeId, closeLabel, extraBtns){
+  var S = BOOK_SIZES[cfg.size], n = pageHtmls.length;
+  if(idx < 0) idx = 0; if(idx > n - 1) idx = n - 1;
+  var label = idx === 0 ? 'Front cover' : (idx === n - 1 ? 'Back cover' : 'Page ' + idx + ' of ' + (n - 2));
+  var html = '<div class="bk-viewer"><div class="bk-vbar">';
+  html += '<button class="btn btn-ghost btn-sm" id="' + closeId + '" type="button">' + closeLabel + '</button>';
+  html += '<span class="bk-vlabel">' + label + '</span>' + (extraBtns || '') + '</div>';
+  html += '<div class="bk-stage"><button class="bk-nav prev" id="bk-prev" type="button" aria-label="Previous page"' + (idx === 0 ? ' disabled' : '') + '>‹</button>';
+  html += '<div class="bk-frame" data-w="' + S.w + '" data-h="' + S.h + '"><div class="bk-scale">' + pageHtmls[idx] + '</div></div>';
+  html += '<button class="bk-nav next" id="bk-next" type="button" aria-label="Next page"' + (idx === n - 1 ? ' disabled' : '') + '>›</button></div></div>';
+  return html;
+}
+function bkAttachNav(getState, rerender){
+  var prev = document.getElementById('bk-prev'), next = document.getElementById('bk-next');
+  if(prev) prev.onclick = function(){ var s = getState(); s.idx = Math.max(0, s.idx - 1); rerender(); };
+  if(next) next.onclick = function(){ var s = getState(); s.idx += 1; rerender(); };
+  var stage = document.querySelector('.bk-stage');
+  if(stage){
+    var x0 = null;
+    stage.ontouchstart = function(e){ x0 = e.touches && e.touches[0] ? e.touches[0].clientX : null; };
+    stage.ontouchend = function(e){
+      if(x0 === null) return;
+      var x1 = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : x0, dx = x1 - x0; x0 = null;
+      if(Math.abs(dx) > 50){ var s = getState(); s.idx = Math.max(0, s.idx + (dx < 0 ? 1 : -1)); rerender(); }
+    };
+  }
+}
+document.addEventListener('keydown', function(e){
+  var s = ui.bookPreview || ui.bookView;
+  if(!s || !s.pages) return;
+  if(e.key === 'ArrowRight'){ s.idx = Math.min(s.pages.length - 1, s.idx + 1); render(); }
+  else if(e.key === 'ArrowLeft'){ s.idx = Math.max(0, s.idx - 1); render(); }
+  else if(e.key === 'Escape' && ui.bookPreview){ ui.bookPreview = null; render(); }
+});
+
+/* ---- the Book tab ---- */
+function bkSig(cfg){
+  return JSON.stringify([cfg.title, cfg.subtitle, cfg.author, cfg.dedication, cfg.intro, cfg.style, cfg.accent, cfg.size, cfg.photos, cfg.contents, cfg.qty, cfg.pad, cfg.coverId, cfg.sel, cfg.notes,
+    bookSelectedRecipes(cfg).map(function(r){ return [r.title, r.time, r.servings, r.ingredients, r.steps, r.cover ? r.cover.length : 0, r.unitsLock]; }), state.settings.units]);
+}
+function bkGetBuilt(cfg){
+  var sig = bkSig(cfg);
+  if(ui.bookBuilt && ui.bookBuilt.sig === sig) return ui.bookBuilt;
+  var recs = prepareBookRecipes(cfg);
+  var built = bkBuild(cfg, recs);
+  ui.bookBuilt = { sig: sig, built: built, pages: bkAllHtml(cfg, built), recs: recs };
+  return ui.bookBuilt;
+}
+function renderBookTab(){
+  var cfg = bookCfg(), html = '';
+  var all = state.recipes.slice().sort(function(a, b){ return String(a.title).toLowerCase() < String(b.title).toLowerCase() ? -1 : 1; });
+  var q = String(ui.bookSearch || '').toLowerCase();
+  var shown = q ? all.filter(function(r){ return String(r.title).toLowerCase().indexOf(q) > -1; }) : all;
+  var sel = bookSelectedRecipes(cfg);
+  html += '<div class="card-block"><h4>Make a recipe book</h4><p style="font-size:13px;margin:0;color:var(--ink-soft);">Choose recipes, pick a look, add notes, then save a print-ready PDF and share an online copy with friends and family.</p></div>';
+
+  html += '<div class="card-block"><h4>1. Choose recipes (' + sel.length + ' picked)</h4>';
+  html += '<input type="text" id="bk-search" placeholder="Search recipes..." value="' + esc(ui.bookSearch || '') + '">';
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"><button class="btn btn-ghost btn-sm" id="bk-select-all" type="button">Pick all' + (q ? ' shown' : '') + '</button><button class="btn btn-ghost btn-sm" id="bk-select-none" type="button">Clear</button></div>';
+  if(!all.length) html += '<p style="font-size:13px;color:var(--ink-soft);">Add some recipes first.</p>';
+  html += '<div class="bk-pick">';
+  shown.forEach(function(r){
+    html += '<label class="tag-opt"><input type="checkbox" data-bk-pick="' + esc(r.id) + '"' + (cfg.sel.indexOf(r.id) > -1 ? ' checked' : '') + '> ' + esc(r.title) + '</label>';
+  });
+  html += '</div></div>';
+
+  if(sel.length){
+    html += '<div class="card-block"><h4>2. Order &amp; extra notes</h4><p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;">Notes print on the recipe’s page (a family story, a tip, who it’s from).</p>';
+    sel.forEach(function(r, i){
+      html += '<div class="bk-row"><div class="bk-rowtop"><span class="bk-rtitle">' + (i + 1) + '. ' + esc(r.title) + '</span>';
+      html += '<button class="mv" type="button" data-bk-up="' + esc(r.id) + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">▲</button>';
+      html += '<button class="mv" type="button" data-bk-down="' + esc(r.id) + '"' + (i === sel.length - 1 ? ' disabled' : '') + ' aria-label="Move down">▼</button>';
+      html += '<button class="small-x" type="button" data-bk-remove="' + esc(r.id) + '" aria-label="Remove">&times;</button></div>';
+      html += '<textarea rows="2" data-bk-note="' + esc(r.id) + '" placeholder="Extra note (optional)">' + esc(cfg.notes[r.id] || '') + '</textarea></div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div class="card-block"><h4>3. Title &amp; words</h4>';
+  [['title', 'Book title', 'text'], ['subtitle', 'Subtitle (optional)', 'text'], ['author', 'By (optional)', 'text']].forEach(function(f){
+    html += '<div class="field-group"><label class="field">' + f[1] + '</label><input type="text" data-bk-field="' + f[0] + '" value="' + esc(cfg[f[0]]) + '"></div>';
+  });
+  html += '<div class="field-group"><label class="field">Dedication (optional)</label><textarea rows="2" data-bk-field="dedication" placeholder="For Mum, who taught us all to cook.">' + esc(cfg.dedication) + '</textarea></div>';
+  html += '<div class="field-group"><label class="field">Introduction (optional)</label><textarea rows="3" data-bk-field="intro">' + esc(cfg.intro) + '</textarea></div></div>';
+
+  html += '<div class="card-block"><h4>4. Look &amp; size</h4>';
+  html += '<div class="field-group"><label class="field">Style</label><div class="chip-row">';
+  Object.keys(BOOK_STYLES).forEach(function(k){ html += '<button type="button" class="chip' + (cfg.style === k ? ' active' : '') + '" data-bk-style="' + k + '">' + BOOK_STYLES[k] + '</button>'; });
+  html += '</div></div><div class="field-group"><label class="field">Colour</label><div class="chip-row">';
+  BOOK_ACCENTS.forEach(function(c){ html += '<button type="button" class="bk-sw' + (cfg.accent === c ? ' on' : '') + '" data-bk-accent="' + c + '" style="background:' + c + ';" aria-label="Colour ' + c + '"></button>'; });
+  html += '</div></div><div class="field-group"><label class="field">Page size</label><div class="chip-row">';
+  Object.keys(BOOK_SIZES).forEach(function(k){ html += '<button type="button" class="chip' + (cfg.size === k ? ' active' : '') + '" data-bk-size="' + k + '">' + BOOK_SIZES[k].label + '</button>'; });
+  html += '</div></div>';
+  [['photos', 'Include recipe photos'], ['contents', 'Contents page with page numbers'], ['qty', 'Show quantities inside the method steps'], ['pad', 'Add blank “Notes” pages to reach a printable length (' + BOOK_MIN_PAGES + ' pages)']].forEach(function(t){
+    html += '<label class="tag-opt"><input type="checkbox" data-bk-toggle="' + t[0] + '"' + (cfg[t[0]] ? ' checked' : '') + '> ' + t[1] + '</label>';
+  });
+  var withPhotos = sel.filter(function(r){ return r.cover; });
+  if(cfg.photos && withPhotos.length){
+    html += '<div class="field-group" style="margin-top:8px;"><label class="field">Cover photo</label><select id="bk-cover-select"><option value="">First recipe photo</option>';
+    withPhotos.forEach(function(r){ html += '<option value="' + esc(r.id) + '"' + (cfg.coverId === r.id ? ' selected' : '') + '>' + esc(r.title) + '</option>'; });
+    html += '</select></div>';
+  }
+  html += '<p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0;">Amounts use each recipe’s own units (Settings, or the recipe’s override).</p></div>';
+
+  var pub = ui.bookPub || {};
+  html += '<div class="card-block"><h4>5. Preview, save &amp; share</h4>';
+  if(!sel.length) html += '<p style="font-size:13px;color:var(--ink-soft);">Pick at least one recipe above.</p>';
+  else {
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" id="bk-preview-btn" type="button">Preview the book</button>';
+    html += '<button class="btn btn-accent" id="bk-print-btn" type="button">Save pages as PDF…</button>';
+    html += '<button class="btn btn-ghost" id="bk-print-cover-btn" type="button">Save cover as PDF…</button></div>';
+    html += '<p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0;">In the print window choose “Save as PDF” (on iPad: the share icon, then Save to Files). Set margins to none and turn off headers and footers.</p>';
+    html += '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;"><strong style="font-size:14px;">Online copy</strong>';
+    if(!syncIsActive()) html += '<p style="font-size:13px;color:var(--ink-soft);">Sign in to publish an online copy.</p>';
+    else {
+      html += '<p style="font-size:12px;color:var(--ink-soft);margin:4px 0 8px;">Anyone with the link can read the book and print it. It stays online until you stop sharing, and updates to the same link when you publish again.</p>';
+      html += '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" id="bk-publish-btn" type="button"' + (pub.busy ? ' disabled' : '') + '>' + (pub.busy ? 'Publishing…' : (cfg.publishedId ? 'Update online copy' : 'Publish online copy')) + '</button>';
+      if(cfg.publishedId) html += '<button class="btn btn-ghost btn-sm" id="bk-unpublish-btn" type="button"' + (pub.busy ? ' disabled' : '') + '>Stop sharing</button>';
+      html += '</div>';
+      if(pub.msg) html += '<div class="status-line">' + esc(pub.msg) + '</div>';
+      if(pub.error) html += '<div class="error-line">' + esc(pub.error) + '</div>';
+      if(cfg.publishedId){
+        var link = shareBase() + '#book=' + cfg.publishedId;
+        html += '<div style="margin-top:8px;font-size:12px;word-break:break-all;"><a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(link) + '</a></div>';
+        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button class="btn btn-ghost btn-sm" id="bk-copy-link" type="button">Copy link</button><button class="btn btn-ghost btn-sm" id="bk-wa-link" type="button">Send on WhatsApp</button></div>';
+      }
+    }
+    html += '</div>';
+    html += '<p style="font-size:12px;color:var(--ink-soft);margin:12px 0 0;">Ordering a printed hardcover directly from here is the next step. For now you can take the PDF to any print-on-demand service (for example Lulu) to have it printed.</p>';
+  }
+  html += '</div>';
+  return html;
+}
+function renderBookPreviewOverlay(){
+  var cfg = bookCfg(), b = bkGetBuilt(cfg), p = ui.bookPreview;
+  p.pages = b.pages;
+  if(p.idx > b.pages.length - 1) p.idx = b.pages.length - 1;
+  var extra = '<span style="flex:1"></span><span class="bk-vlabel" style="font-weight:400;">' + (b.pages.length - 2) + ' pages inside</span>';
+  return '<div class="overlay bk-overlay" id="bk-preview-overlay">' + bkViewerHtml(cfg, b.pages, p.idx, 'bk-preview-close', 'Close preview', extra) + '</div>';
+}
+function renderBookViewerPage(){
+  var v = ui.bookView, html = '<div class="bk-page-wrap">';
+  if(v.status === 'loading') return html + '<div class="card-block"><div class="status-line"><span class="spinner"></span> Opening the book…</div></div></div>';
+  if(v.status === 'error') return html + '<div class="card-block"><h4>Couldn’t open this book</h4><p style="font-size:13px;">' + esc(v.error || '') + '</p><button class="btn btn-ghost" id="bk-view-close" type="button">Close</button></div></div>';
+  var extra = '<span style="flex:1"></span><button class="btn btn-accent btn-sm" id="bk-view-print" type="button">Print / save PDF</button>';
+  return html + bkViewerHtml(v.cfg, v.pages, v.idx, 'bk-view-close', sync.user ? 'Back to Recipe Box' : 'Close', extra) + '</div>';
+}
+function closeBookView(){
+  ui.bookView = null;
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){ try{ location.hash = ''; }catch(e2){} }
+  render();
+}
+function attachBookViewerHandlers(){
+  var v = ui.bookView;
+  var cl = document.getElementById('bk-view-close'); if(cl) cl.onclick = closeBookView;
+  if(v && v.status === 'ready'){
+    bkAttachNav(function(){ return v; }, function(){ if(v.idx > v.pages.length - 1) v.idx = v.pages.length - 1; render(); });
+    var pr = document.getElementById('bk-view-print');
+    if(pr) pr.onclick = function(){ bkPrint(v.cfg, v.print.join('')); };
+  }
+  bkFitFrames();
+}
+function checkBookRoute(){
+  var m = String(location.hash || '').match(/^#book=([a-z0-9]{6,24})$/);
+  if(!m){
+    if(ui.bookView){ ui.bookView = null; render(); }
+    return false;
+  }
+  if(ui.bookView && ui.bookView.id === m[1]) return true;
+  ui.bookView = { id: m[1], status: 'loading', idx: 0 };
+  render();
+  loadBookView(m[1]);
+  return true;
+}
+function bkWhenDb(cb, tries){
+  if(sync.db) return cb(null, sync.db);
+  if((tries || 0) > 75) return cb(new Error('The online library couldn’t start. Check your connection and try again.'));
+  setTimeout(function(){ bkWhenDb(cb, (tries || 0) + 1); }, 200);
+}
+function loadBookView(id){
+  function fail(msg){ if(ui.bookView && ui.bookView.id === id){ ui.bookView.status = 'error'; ui.bookView.error = msg; render(); } }
+  bkWhenDb(function(err, db){
+    if(err) return fail(err.message);
+    db.collection('books').doc(id).get().then(function(snap){
+      if(!snap.exists) return fail('This book link is no longer available — it may have been removed by its owner.');
+      var d = snap.data(), data = JSON.parse(d.data);
+      var recs = data.recs || [], jobs = [];
+      recs.forEach(function(r, i){
+        if(r.imgDoc !== undefined && r.imgDoc !== null){
+          jobs.push(db.collection('books').doc(id).collection('img').doc(String(r.imgDoc)).get().then(function(s){ if(s.exists) r.img = s.data().d; }).catch(function(){}));
+        }
+        r.ings = r.ings || []; r.steps = r.steps || []; r.tags = r.tags || []; r.note = r.note || ''; r.img = r.img || '';
+      });
+      return Promise.all(jobs).then(function(){
+        if(!ui.bookView || ui.bookView.id !== id) return;
+        var cfg = data.cfg;
+        if(!BOOK_SIZES[cfg.size]) cfg.size = 'a5';
+        if(!BOOK_STYLES[cfg.style]) cfg.style = 'classic';
+        var built = bkBuild(cfg, recs);
+        var pages = bkAllHtml(cfg, built);
+        ui.bookView = { id: id, status: 'ready', idx: 0, cfg: cfg, pages: pages, print: pages };
+        render();
+      });
+    }).catch(function(){ fail('Couldn’t open this book. Check your connection and try again. (If it keeps failing, the owner may need to update their Firestore rules — see Settings.)'); });
+  });
+}
+
+/* ---- publishing the online copy ---- */
+function bkShrinkImage(src, maxPx, q){
+  return new Promise(function(resolve){
+    if(!/^data:image/.test(src)) return resolve(src);
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var s = Math.min(1, maxPx / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * s)); cv.height = Math.max(1, Math.round(img.height * s));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL('image/jpeg', q));
+      }catch(e){ resolve(src); }
+    };
+    img.onerror = function(){ resolve(''); };
+    img.src = src;
+  });
+}
+function bkSetPub(o){ ui.bookPub = o; render(); }
+function publishBook(){
+  var cfg = bookCfg();
+  if(!syncIsActive() || !cfg.sel.length) return;
+  var recs = prepareBookRecipes(cfg), id = cfg.publishedId || randomShareId(), db = sync.db, uidv = sync.user.uid;
+  bkSetPub({ busy: true, msg: 'Preparing pictures…' });
+  var imgJobs = recs.map(function(r){
+    if(!r.img) return Promise.resolve('');
+    if(!/^data:image/.test(r.img)) return Promise.resolve(r.img);   /* a web link stays a link */
+    return bkShrinkImage(r.img, 900, 0.72).then(function(d){
+      return d.length > 700000 ? bkShrinkImage(d, 600, 0.6) : d;
+    });
+  });
+  Promise.all(imgJobs).then(function(imgs){
+    var docs = [], outRecs = recs.map(function(r, i){
+      var o = { id: r.id, title: r.title, time: r.time, servings: r.servings, tags: r.tags, ings: r.ings, steps: r.steps, note: r.note };
+      if(imgs[i]){ if(/^data:image/.test(imgs[i])){ o.imgDoc = docs.length; docs.push(imgs[i]); } else o.img = imgs[i]; }
+      return o;
+    });
+    var pubCfg = { title: cfg.title, subtitle: cfg.subtitle, author: cfg.author, dedication: cfg.dedication, intro: cfg.intro, style: cfg.style, accent: cfg.accent,
+      size: cfg.size, photos: cfg.photos, contents: cfg.contents, pad: cfg.pad, coverId: cfg.coverId, qty: cfg.qty };
+    var json = JSON.stringify({ cfg: pubCfg, recs: outRecs });
+    if(json.length > 900000) throw new Error('This book is too big for an online copy — try fewer recipes.');
+    bkSetPub({ busy: true, msg: 'Publishing…' });
+    var base = db.collection('books').doc(id), prevN = cfg.publishedN || 0;
+    return base.set({ owner: uidv, updatedAt: Date.now(), title: cfg.title, data: json, nImgs: docs.length }).then(function(){
+      var writes = docs.map(function(d, i){ return base.collection('img').doc(String(i)).set({ d: d }); });
+      for(var k = docs.length; k < prevN; k++) writes.push(base.collection('img').doc(String(k)).delete().catch(function(){}));
+      return Promise.all(writes);
+    }).then(function(){
+      cfg.publishedId = id; cfg.publishedAt = Date.now(); cfg.publishedN = docs.length;
+      saveState();
+      bkSetPub({ busy: false, msg: 'Published. The link below now shows your latest version.' });
+    });
+  }).catch(function(err){
+    var perm = err && (err.code === 'permission-denied' || /permission/i.test(String(err.message || '')));
+    bkSetPub({ busy: false, error: perm ? 'Firebase said no. Your Firestore rules need updating for books: open Settings, copy the rules shown under sync, paste them into Firebase → Firestore → Rules and publish.' : ((err && err.message) || 'Couldn’t publish. Try again.') });
+  });
+}
+function unpublishBook(){
+  var cfg = bookCfg();
+  if(!cfg.publishedId || !syncIsActive()) return;
+  if(!confirm('Stop sharing? The link will stop working for everyone.')) return;
+  var base = sync.db.collection('books').doc(cfg.publishedId), n = cfg.publishedN || 0, dels = [];
+  bkSetPub({ busy: true, msg: 'Removing…' });
+  for(var k = 0; k < n; k++) dels.push(base.collection('img').doc(String(k)).delete().catch(function(){}));
+  Promise.all(dels).then(function(){ return base.delete(); }).then(function(){
+    cfg.publishedId = null; cfg.publishedAt = 0; cfg.publishedN = 0; saveState(); bkSetPub({ busy: false, msg: 'This book is no longer shared.' });
+  }).catch(function(){ bkSetPub({ busy: false, error: 'Couldn’t remove it just now. Try again.' }); });
+}
+
+function attachBookHandlers(){
+  var cfg = bookCfg();
+  var s = document.getElementById('bk-search');
+  if(s) s.oninput = function(){ ui.bookSearch = s.value; render(); };
+  function setSel(ids){ cfg.sel = ids; saveState(); }
+  var all = document.getElementById('bk-select-all');
+  if(all) all.onclick = function(){
+    var q = String(ui.bookSearch || '').toLowerCase(), add = [];
+    state.recipes.slice().sort(function(a, b){ return String(a.title).toLowerCase() < String(b.title).toLowerCase() ? -1 : 1; }).forEach(function(r){
+      if((!q || String(r.title).toLowerCase().indexOf(q) > -1) && cfg.sel.indexOf(r.id) === -1) add.push(r.id);
+    });
+    setSel(cfg.sel.concat(add));
+  };
+  var none = document.getElementById('bk-select-none'); if(none) none.onclick = function(){ setSel([]); };
+  document.querySelectorAll('[data-bk-pick]').forEach(function(cb){
+    cb.onchange = function(){
+      var id = cb.getAttribute('data-bk-pick'), i = cfg.sel.indexOf(id);
+      if(cb.checked && i === -1) setSel(cfg.sel.concat([id])); else if(!cb.checked && i > -1) setSel(cfg.sel.filter(function(x){ return x !== id; }));
+    };
+  });
+  function move(id, d){
+    var i = cfg.sel.indexOf(id), j = i + d;
+    if(i < 0 || j < 0 || j >= cfg.sel.length) return;
+    var a = cfg.sel.slice(); var t = a[i]; a[i] = a[j]; a[j] = t; setSel(a);
+  }
+  document.querySelectorAll('[data-bk-up]').forEach(function(b){ b.onclick = function(){ move(b.getAttribute('data-bk-up'), -1); }; });
+  document.querySelectorAll('[data-bk-down]').forEach(function(b){ b.onclick = function(){ move(b.getAttribute('data-bk-down'), 1); }; });
+  document.querySelectorAll('[data-bk-remove]').forEach(function(b){ b.onclick = function(){ var id = b.getAttribute('data-bk-remove'); setSel(cfg.sel.filter(function(x){ return x !== id; })); }; });
+  document.querySelectorAll('[data-bk-note]').forEach(function(t){ t.onchange = function(){ cfg.notes[t.getAttribute('data-bk-note')] = t.value; saveState(); }; });
+  document.querySelectorAll('[data-bk-field]').forEach(function(t){ t.onchange = function(){ cfg[t.getAttribute('data-bk-field')] = t.value; saveState(); }; });
+  document.querySelectorAll('[data-bk-style]').forEach(function(b){ b.onclick = function(){ cfg.style = b.getAttribute('data-bk-style'); saveState(); }; });
+  document.querySelectorAll('[data-bk-accent]').forEach(function(b){ b.onclick = function(){ cfg.accent = b.getAttribute('data-bk-accent'); saveState(); }; });
+  document.querySelectorAll('[data-bk-size]').forEach(function(b){ b.onclick = function(){ cfg.size = b.getAttribute('data-bk-size'); saveState(); }; });
+  document.querySelectorAll('[data-bk-toggle]').forEach(function(c){ c.onchange = function(){ cfg[c.getAttribute('data-bk-toggle')] = c.checked; saveState(); }; });
+  var cs = document.getElementById('bk-cover-select'); if(cs) cs.onchange = function(){ cfg.coverId = cs.value; saveState(); };
+  var pv = document.getElementById('bk-preview-btn');
+  if(pv) pv.onclick = function(){ ui.bookPreview = { idx: 0 }; render(); };
+  var pb = document.getElementById('bk-print-btn');
+  if(pb) pb.onclick = function(){ var b = bkGetBuilt(cfg); bkPrint(cfg, b.pages.slice(1, b.pages.length - 1).join('')); };
+  var pc = document.getElementById('bk-print-cover-btn');
+  if(pc) pc.onclick = function(){ var b = bkGetBuilt(cfg); bkPrint(cfg, b.pages[0] + b.pages[b.pages.length - 1]); };
+  var pu = document.getElementById('bk-publish-btn'); if(pu) pu.onclick = publishBook;
+  var un = document.getElementById('bk-unpublish-btn'); if(un) un.onclick = unpublishBook;
+  var cp = document.getElementById('bk-copy-link');
+  if(cp) cp.onclick = function(){ copyPlainText(shareBase() + '#book=' + cfg.publishedId, 'Link copied.'); };
+  var wa = document.getElementById('bk-wa-link');
+  if(wa) wa.onclick = function(){ sharePlainText('whatsapp', 'Have a look at our recipe book “' + cfg.title + '”: ' + shareBase() + '#book=' + cfg.publishedId, cfg.title, ''); };
+}
+function attachBookPreviewHandlers(){
+  var p = ui.bookPreview;
+  var cl = document.getElementById('bk-preview-close'); if(cl) cl.onclick = function(){ ui.bookPreview = null; render(); };
+  bkAttachNav(function(){ return p; }, function(){ render(); });
+  bkFitFrames();
 }
 
 loadState();
