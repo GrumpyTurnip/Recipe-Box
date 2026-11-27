@@ -98,6 +98,8 @@
     background:var(--card);border-radius:8px;box-shadow:var(--shadow);cursor:pointer;
     overflow:hidden;position:relative;border:1px solid var(--line);
   }
+  .rep-star{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.88);color:#8a7a62;font-size:19px;line-height:34px;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);}
+  .rep-star.on{color:#c98a00;}
   .rcard .cover{height:130px;background:var(--basil);background-size:cover;background-position:center;
     display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-mono);font-size:12px;text-align:center;padding:8px;}
   .rcard .body{padding:12px 14px 14px;}
@@ -1773,6 +1775,7 @@ function normalizeState(){
   Object.keys(defaults).forEach(function(k){ if(state.settings[k] === undefined) state.settings[k] = defaults[k]; });
   if(!state.settings.apiConfig) state.settings.apiConfig = { enabled: false, provider: "anthropic", apiKey: "", model: "" };
   if(state.settings.firebaseConfig === undefined) state.settings.firebaseConfig = null;
+  if(state.settings.recipeView !== 'repertoire' && state.settings.recipeView !== 'box') state.settings.recipeView = 'all';
   bookCfg();
   var m = state.syncMeta;
   if(!m || typeof m !== 'object'){ state.syncMeta = freshSyncMeta(); m = state.syncMeta; }
@@ -2529,8 +2532,16 @@ function getFilteredRecipes(){
     var matchesSearch = !q || r.title.toLowerCase().indexOf(q) > -1 ||
       (r.ingredients||[]).some(function(i){ return i.name.toLowerCase().indexOf(q) > -1; });
     var matchesFilters = ui.activeFilters.length === 0 || ui.activeFilters.every(function(f){ return (r.tags||[]).indexOf(f) > -1; });
-    return matchesSearch && matchesFilters;
+    var v = state.settings.recipeView;
+    var matchesView = v === 'all' || (v === 'repertoire' ? !!r.repertoire : !r.repertoire);
+    return matchesSearch && matchesFilters && matchesView;
   });
+}
+function setRepertoire(id, on){
+  var r = state.recipes.filter(function(x){ return x.id === id; })[0];
+  if(!r) return;
+  if(on) r.repertoire = true; else delete r.repertoire;
+  saveState();
 }
 
 function renderRecipeList(){
@@ -2541,6 +2552,12 @@ function renderRecipeList(){
   html += '<button class="btn btn-primary" id="add-recipe-btn">+ Add recipe</button>';
   html += '</div>';
 
+  var nRep = state.recipes.filter(function(r){ return !!r.repertoire; }).length, nAll = state.recipes.length;
+  html += '<div class="chip-row" style="margin-bottom:12px;" role="group" aria-label="Show">';
+  [['all', 'All (' + nAll + ')'], ['repertoire', '\u2605 Repertoire (' + nRep + ')'], ['box', 'Recipe box (' + (nAll - nRep) + ')']].forEach(function(v){
+    html += '<button class="chip view-chip' + (state.settings.recipeView === v[0] ? ' active' : '') + '" data-view="' + v[0] + '">' + v[1] + '</button>';
+  });
+  html += '</div>';
   if(tags.length){
     html += '<div class="chip-row" style="margin-bottom:18px;">';
     tags.forEach(function(t){
@@ -2550,7 +2567,10 @@ function renderRecipeList(){
   }
 
   if(recipes.length === 0){
-    html += '<div class="empty"><h3>No recipes here yet</h3><p>Add one by photo, link, or typing it in yourself.</p></div>';
+    var vv = state.settings.recipeView;
+    if(vv === 'repertoire' && state.recipes.length && !ui.search && !ui.activeFilters.length) html += '<div class="empty"><h3>Your repertoire is empty</h3><p>Tap the \u2606 on a recipe you cook and love to add it here. You can move it back to the recipe box any time.</p></div>';
+    else if(vv === 'box' && state.recipes.length && !ui.search && !ui.activeFilters.length) html += '<div class="empty"><h3>Nothing in the recipe box</h3><p>Everything is in your repertoire at the moment.</p></div>';
+    else html += '<div class="empty"><h3>No recipes here yet</h3><p>Add one by photo, link, or typing it in yourself.</p></div>';
   } else {
     html += '<div class="grid">';
     recipes.forEach(function(r){
@@ -2560,6 +2580,7 @@ function renderRecipeList(){
       } else {
         html += '<div class="cover">' + esc(r.title || "untitled") + '</div>';
       }
+      html += '<button type="button" class="rep-star' + (r.repertoire ? ' on' : '') + '" data-rep="' + r.id + '" aria-pressed="' + (r.repertoire ? 'true' : 'false') + '" aria-label="' + (r.repertoire ? 'In repertoire \u2014 tap to move back to the recipe box' : 'Add to repertoire') + '">' + (r.repertoire ? '\u2605' : '\u2606') + '</button>';
       html += '<div class="body"><h3>' + esc(r.title) + '</h3><div class="meta">';
       (r.tags||[]).slice(0,3).forEach(function(t){ html += '<span class="tagpill">' + esc(t) + '</span>'; });
       html += '</div>' + (metaChips(r) ? '<div class="meta" style="margin-top:4px;">' + metaChips(r) + '</div>' : '') + '</div></div>';
@@ -2791,6 +2812,7 @@ function renderRecipeDetail(r){
     html += '</div>';
   }
   html += '</div>';
+  html += '<button class="btn btn-ghost btn-sm" id="rep-toggle-btn" aria-pressed="' + (r.repertoire ? 'true' : 'false') + '">' + (r.repertoire ? '\u2605 In repertoire' : '\u2606 Add to repertoire') + '</button>';
   html += '<button class="btn btn-ghost btn-sm" id="edit-recipe-btn">Edit recipe</button>';
   html += '</div>';
   }
@@ -3402,6 +3424,17 @@ function attachRecipeListHandlers(){
     };
   });
 
+  document.querySelectorAll('.view-chip').forEach(function(chip){
+    chip.onclick = function(){ state.settings.recipeView = chip.getAttribute('data-view'); saveState(); };
+  });
+  document.querySelectorAll('[data-rep]').forEach(function(btn){
+    btn.onclick = function(e){
+      if(e && e.stopPropagation) e.stopPropagation();
+      var id = btn.getAttribute('data-rep'), cur = state.recipes.filter(function(x){ return x.id === id; })[0];
+      setRepertoire(id, !(cur && cur.repertoire));
+    };
+  });
+
   document.querySelectorAll('[data-open]').forEach(function(card){
     card.onclick = function(){
       ui.openRecipeId = card.getAttribute('data-open');
@@ -3416,6 +3449,8 @@ function attachRecipeListHandlers(){
 }
 
 function attachRecipeDetailHandlers(r){
+  var repBtn = document.getElementById('rep-toggle-btn');
+  if(repBtn) repBtn.onclick = function(){ setRepertoire(r.id, !r.repertoire); };
   var backBtn = document.getElementById('back-to-list');
   if(backBtn) backBtn.onclick = function(){ ui.openRecipeId = null; render(); };
 
@@ -4967,7 +5002,7 @@ function renderBookTab(){
 
   html += '<div class="card-block"><h4>1. Choose recipes (' + sel.length + ' picked)</h4>';
   html += '<input type="text" id="bk-search" placeholder="Search recipes..." value="' + esc(ui.bookSearch || '') + '">';
-  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"><button class="btn btn-ghost btn-sm" id="bk-select-all" type="button">Pick all' + (q ? ' shown' : '') + '</button><button class="btn btn-ghost btn-sm" id="bk-select-none" type="button">Clear</button></div>';
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"><button class="btn btn-ghost btn-sm" id="bk-select-all" type="button">Pick all' + (q ? ' shown' : '') + '</button><button class="btn btn-ghost btn-sm" id="bk-select-rep" type="button">Pick my repertoire</button><button class="btn btn-ghost btn-sm" id="bk-select-none" type="button">Clear</button></div>';
   if(!all.length) html += '<p style="font-size:13px;color:var(--ink-soft);">Add some recipes first.</p>';
   html += '<div class="bk-pick">';
   shown.forEach(function(r){
@@ -5195,6 +5230,11 @@ function attachBookHandlers(){
     state.recipes.slice().sort(function(a, b){ return String(a.title).toLowerCase() < String(b.title).toLowerCase() ? -1 : 1; }).forEach(function(r){
       if((!q || String(r.title).toLowerCase().indexOf(q) > -1) && cfg.sel.indexOf(r.id) === -1) add.push(r.id);
     });
+    setSel(cfg.sel.concat(add));
+  };
+  var selRep = document.getElementById('bk-select-rep');
+  if(selRep) selRep.onclick = function(){
+    var add = state.recipes.filter(function(r){ return r.repertoire && cfg.sel.indexOf(r.id) === -1; }).sort(function(a, b){ return String(a.title).toLowerCase() < String(b.title).toLowerCase() ? -1 : 1; }).map(function(r){ return r.id; });
     setSel(cfg.sel.concat(add));
   };
   var none = document.getElementById('bk-select-none'); if(none) none.onclick = function(){ setSel([]); };
