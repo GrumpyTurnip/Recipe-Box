@@ -100,6 +100,7 @@
   }
   .rep-star{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.88);color:#8a7a62;font-size:19px;line-height:34px;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);}
   .rep-star.on{color:#c98a00;}
+  .new-badge{position:absolute;top:8px;left:8px;z-index:2;background:var(--tomato,#b83a2b);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:10px;}
   .rcard .cover{height:130px;background:var(--basil);background-size:cover;background-position:center;
     display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-mono);font-size:12px;text-align:center;padding:8px;}
   .rcard .body{padding:12px 14px 14px;}
@@ -1775,7 +1776,12 @@ function normalizeState(){
   Object.keys(defaults).forEach(function(k){ if(state.settings[k] === undefined) state.settings[k] = defaults[k]; });
   if(!state.settings.apiConfig) state.settings.apiConfig = { enabled: false, provider: "anthropic", apiKey: "", model: "" };
   if(state.settings.firebaseConfig === undefined) state.settings.firebaseConfig = null;
-  if(state.settings.recipeView !== 'repertoire' && state.settings.recipeView !== 'box') state.settings.recipeView = 'all';
+  if(!Array.isArray(state.settings.collections)) state.settings.collections = [];
+  (function(){
+    var v = state.settings.recipeView, ok = v === 'all' || v === 'new' || v === 'repertoire' || v === 'box' ||
+      (typeof v === 'string' && v.indexOf('c:') === 0 && state.settings.collections.some(function(c){ return c.id === v.slice(2); }));
+    if(!ok) state.settings.recipeView = 'all';
+  })();
   bookCfg();
   var m = state.syncMeta;
   if(!m || typeof m !== 'object'){ state.syncMeta = freshSyncMeta(); m = state.syncMeta; }
@@ -2533,15 +2539,39 @@ function getFilteredRecipes(){
       (r.ingredients||[]).some(function(i){ return i.name.toLowerCase().indexOf(q) > -1; });
     var matchesFilters = ui.activeFilters.length === 0 || ui.activeFilters.every(function(f){ return (r.tags||[]).indexOf(f) > -1; });
     var v = state.settings.recipeView;
-    var matchesView = v === 'all' || (v === 'repertoire' ? !!r.repertoire : !r.repertoire);
+    var matchesView = v === 'all' || ((v === 'new' || v === 'repertoire' || v === 'box') ? shelfOf(r) === v : (String(v).indexOf('c:') === 0 && inCollection(r, String(v).slice(2))));
     return matchesSearch && matchesFilters && matchesView;
   });
 }
-function setRepertoire(id, on){
+/* shelves: new (to try) / repertoire (cooking now) / box (liked, not in rotation) */
+function shelfOf(r){ return (r.shelf === 'new' || r.shelf === 'repertoire' || r.shelf === 'box') ? r.shelf : (r.repertoire ? 'repertoire' : 'box'); }
+function setShelf(id, shelf){
   var r = state.recipes.filter(function(x){ return x.id === id; })[0];
   if(!r) return;
-  if(on) r.repertoire = true; else delete r.repertoire;
+  r.shelf = shelf; delete r.repertoire;
   saveState();
+}
+function collectionsList(){ if(!Array.isArray(state.settings.collections)) state.settings.collections = []; return state.settings.collections; }
+function createCollection(name){
+  name = String(name || '').trim().slice(0, 40);
+  if(!name) return null;
+  var ex = collectionsList().filter(function(c){ return c.name.toLowerCase() === name.toLowerCase(); })[0];
+  if(ex) return ex;
+  var c = { id: uid(), name: name };
+  collectionsList().push(c);
+  return c;
+}
+function inCollection(r, cid){ return (r.cols || []).indexOf(cid) > -1; }
+function setInCollection(r, cid, on){
+  var cols = (r.cols || []).filter(function(x){ return x !== cid; });
+  if(on) cols.push(cid);
+  if(cols.length) r.cols = cols; else delete r.cols;
+}
+function todayIso(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function prettyDate(iso){
+  var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return '';
+  return parseInt(m[3], 10) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m[2], 10) - 1] + ' ' + m[1];
 }
 
 function renderRecipeList(){
@@ -2552,12 +2582,20 @@ function renderRecipeList(){
   html += '<button class="btn btn-primary" id="add-recipe-btn">+ Add recipe</button>';
   html += '</div>';
 
-  var nRep = state.recipes.filter(function(r){ return !!r.repertoire; }).length, nAll = state.recipes.length;
+  var cnt = { all: state.recipes.length, 'new': 0, repertoire: 0, box: 0 };
+  state.recipes.forEach(function(r){ cnt[shelfOf(r)]++; });
   html += '<div class="chip-row" style="margin-bottom:12px;" role="group" aria-label="Show">';
-  [['all', 'All (' + nAll + ')'], ['repertoire', '\u2605 Repertoire (' + nRep + ')'], ['box', 'Recipe box (' + (nAll - nRep) + ')']].forEach(function(v){
+  [['all', 'All (' + cnt.all + ')'], ['new', 'New (' + cnt['new'] + ')'], ['repertoire', '★ Repertoire (' + cnt.repertoire + ')'], ['box', 'Recipe box (' + cnt.box + ')']].forEach(function(v){
     html += '<button class="chip view-chip' + (state.settings.recipeView === v[0] ? ' active' : '') + '" data-view="' + v[0] + '">' + v[1] + '</button>';
   });
+  collectionsList().forEach(function(c){
+    var n = state.recipes.filter(function(r){ return inCollection(r, c.id); }).length;
+    html += '<button class="chip view-chip' + (state.settings.recipeView === 'c:' + c.id ? ' active' : '') + '" data-view="c:' + esc(c.id) + '">📚 ' + esc(c.name) + ' (' + n + ')</button>';
+  });
+  html += '<button class="chip" id="new-collection-btn" type="button">+ Collection</button>';
   html += '</div>';
+  var curCol = String(state.settings.recipeView).indexOf('c:') === 0 ? collectionsList().filter(function(c){ return c.id === String(state.settings.recipeView).slice(2); })[0] : null;
+  if(curCol) html += '<div style="display:flex;gap:8px;margin:-4px 0 12px;"><button class="btn btn-ghost btn-sm" id="rename-collection-btn" type="button">Rename collection</button><button class="btn btn-ghost btn-sm" id="delete-collection-btn" type="button">Delete collection</button></div>';
   if(tags.length){
     html += '<div class="chip-row" style="margin-bottom:18px;">';
     tags.forEach(function(t){
@@ -2568,8 +2606,10 @@ function renderRecipeList(){
 
   if(recipes.length === 0){
     var vv = state.settings.recipeView;
-    if(vv === 'repertoire' && state.recipes.length && !ui.search && !ui.activeFilters.length) html += '<div class="empty"><h3>Your repertoire is empty</h3><p>Tap the \u2606 on a recipe you cook and love to add it here. You can move it back to the recipe box any time.</p></div>';
-    else if(vv === 'box' && state.recipes.length && !ui.search && !ui.activeFilters.length) html += '<div class="empty"><h3>Nothing in the recipe box</h3><p>Everything is in your repertoire at the moment.</p></div>';
+    if(vv === 'new' && state.recipes.length && !ui.search && !ui.activeFilters.length) html += '<div class="empty"><h3>Nothing new to try</h3><p>Recipes you add or import land here until you decide where they belong.</p></div>';
+    else if(String(vv).indexOf('c:') === 0 && !ui.search && !ui.activeFilters.length) html += '<div class="empty"><h3>This collection is empty</h3><p>Open a recipe and tick this collection to add it.</p></div>';
+    else if(vv === 'repertoire' && state.recipes.length && !ui.search && !ui.activeFilters.length) html += '<div class="empty"><h3>Your repertoire is empty</h3><p>Tap the \u2606 on a recipe you cook and love to add it here. You can move it back to the recipe box any time.</p></div>';
+    else if(vv === 'box' && state.recipes.length && !ui.search && !ui.activeFilters.length) html += '<div class="empty"><h3>Nothing in the recipe box</h3><p>Everything is either new or in your repertoire at the moment.</p></div>';
     else html += '<div class="empty"><h3>No recipes here yet</h3><p>Add one by photo, link, or typing it in yourself.</p></div>';
   } else {
     html += '<div class="grid">';
@@ -2580,10 +2620,12 @@ function renderRecipeList(){
       } else {
         html += '<div class="cover">' + esc(r.title || "untitled") + '</div>';
       }
-      html += '<button type="button" class="rep-star' + (r.repertoire ? ' on' : '') + '" data-rep="' + r.id + '" aria-pressed="' + (r.repertoire ? 'true' : 'false') + '" aria-label="' + (r.repertoire ? 'In repertoire \u2014 tap to move back to the recipe box' : 'Add to repertoire') + '">' + (r.repertoire ? '\u2605' : '\u2606') + '</button>';
+      var inRep = shelfOf(r) === 'repertoire';
+      html += '<button type="button" class="rep-star' + (inRep ? ' on' : '') + '" data-rep="' + r.id + '" aria-pressed="' + (inRep ? 'true' : 'false') + '" aria-label="' + (inRep ? 'In repertoire \u2014 tap to move back to the recipe box' : 'Add to repertoire') + '">' + (inRep ? '\u2605' : '\u2606') + '</button>';
+      if(shelfOf(r) === 'new') html += '<span class="new-badge">New</span>';
       html += '<div class="body"><h3>' + esc(r.title) + '</h3><div class="meta">';
       (r.tags||[]).slice(0,3).forEach(function(t){ html += '<span class="tagpill">' + esc(t) + '</span>'; });
-      html += '</div>' + (metaChips(r) ? '<div class="meta" style="margin-top:4px;">' + metaChips(r) + '</div>' : '') + '</div></div>';
+      html += '</div>' + (metaChips(r) ? '<div class="meta" style="margin-top:4px;">' + metaChips(r) + '</div>' : '') + (r.lastMade ? '<div class="meta" style="margin-top:4px;font-size:11px;">Made ' + esc(prettyDate(r.lastMade)) + '</div>' : '') + '</div></div>';
     });
     html += '</div>';
   }
@@ -2812,9 +2854,23 @@ function renderRecipeDetail(r){
     html += '</div>';
   }
   html += '</div>';
-  html += '<button class="btn btn-ghost btn-sm" id="rep-toggle-btn" aria-pressed="' + (r.repertoire ? 'true' : 'false') + '">' + (r.repertoire ? '\u2605 In repertoire' : '\u2606 Add to repertoire') + '</button>';
   html += '<button class="btn btn-ghost btn-sm" id="edit-recipe-btn">Edit recipe</button>';
   html += '</div>';
+  }
+  if(!origMode){
+  var shelfNow = shelfOf(r);
+  html += '<div class="no-print card-block" style="margin-top:10px;padding:10px 12px;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Where it lives</div><div class="chip-row">';
+  [['new', 'New'], ['repertoire', '\u2605 Repertoire'], ['box', 'Recipe box']].forEach(function(sh){
+    html += '<button type="button" class="chip' + (shelfNow === sh[0] ? ' active' : '') + '" data-shelf="' + sh[0] + '">' + sh[1] + '</button>';
+  });
+  html += '</div>';
+  html += '<div style="font-size:12px;font-weight:700;margin:10px 0 6px;">Collections</div><div class="chip-row">';
+  collectionsList().forEach(function(c){
+    html += '<button type="button" class="chip' + (inCollection(r, c.id) ? ' active' : '') + '" data-col-toggle="' + esc(c.id) + '">' + esc(c.name) + '</button>';
+  });
+  html += '<button type="button" class="chip" id="detail-new-collection">+ New collection</button></div>';
+  html += '<div style="margin-top:10px;font-size:13px;">' + (r.lastMade ? 'Last made: <strong>' + esc(prettyDate(r.lastMade)) + '</strong> ' : 'Not marked as made yet. ') +
+    '<button type="button" class="btn btn-ghost btn-sm" id="made-today-btn">Made it today</button>' + (r.lastMade ? ' <button type="button" class="btn btn-ghost btn-sm" id="made-clear-btn">Clear</button>' : '') + '</div></div>';
   }
   if(!origMode){
   html += '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">';
@@ -3424,6 +3480,28 @@ function attachRecipeListHandlers(){
     };
   });
 
+  var ncb = document.getElementById('new-collection-btn');
+  if(ncb) ncb.onclick = function(){
+    var nm = prompt('Name your collection (e.g. Sunday roasts, Christmas, Quick weeknights):');
+    var c = createCollection(nm);
+    if(c){ state.settings.recipeView = 'c:' + c.id; saveState(); }
+  };
+  var rnb = document.getElementById('rename-collection-btn');
+  if(rnb) rnb.onclick = function(){
+    var cid = String(state.settings.recipeView).slice(2), c = collectionsList().filter(function(x){ return x.id === cid; })[0];
+    if(!c) return;
+    var nm = String(prompt('Rename collection:', c.name) || '').trim().slice(0, 40);
+    if(nm){ c.name = nm; saveState(); }
+  };
+  var dlb = document.getElementById('delete-collection-btn');
+  if(dlb) dlb.onclick = function(){
+    var cid = String(state.settings.recipeView).slice(2), c = collectionsList().filter(function(x){ return x.id === cid; })[0];
+    if(!c || !confirm('Delete the collection \u201c' + c.name + '\u201d? The recipes stay in your recipe box.')) return;
+    state.settings.collections = collectionsList().filter(function(x){ return x.id !== cid; });
+    state.recipes.forEach(function(r){ if(inCollection(r, cid)) setInCollection(r, cid, false); });
+    state.settings.recipeView = 'all';
+    saveState();
+  };
   document.querySelectorAll('.view-chip').forEach(function(chip){
     chip.onclick = function(){ state.settings.recipeView = chip.getAttribute('data-view'); saveState(); };
   });
@@ -3431,7 +3509,7 @@ function attachRecipeListHandlers(){
     btn.onclick = function(e){
       if(e && e.stopPropagation) e.stopPropagation();
       var id = btn.getAttribute('data-rep'), cur = state.recipes.filter(function(x){ return x.id === id; })[0];
-      setRepertoire(id, !(cur && cur.repertoire));
+      setShelf(id, cur && shelfOf(cur) === 'repertoire' ? 'box' : 'repertoire');
     };
   });
 
@@ -3449,8 +3527,19 @@ function attachRecipeListHandlers(){
 }
 
 function attachRecipeDetailHandlers(r){
-  var repBtn = document.getElementById('rep-toggle-btn');
-  if(repBtn) repBtn.onclick = function(){ setRepertoire(r.id, !r.repertoire); };
+  document.querySelectorAll('[data-shelf]').forEach(function(b){ b.onclick = function(){ setShelf(r.id, b.getAttribute('data-shelf')); }; });
+  document.querySelectorAll('[data-col-toggle]').forEach(function(b){
+    b.onclick = function(){ var cid = b.getAttribute('data-col-toggle'); setInCollection(r, cid, !inCollection(r, cid)); saveState(); };
+  });
+  var ncd = document.getElementById('detail-new-collection');
+  if(ncd) ncd.onclick = function(){
+    var c = createCollection(prompt('Name your collection (e.g. Sunday roasts, Christmas):'));
+    if(c){ setInCollection(r, c.id, true); saveState(); }
+  };
+  var mt = document.getElementById('made-today-btn');
+  if(mt) mt.onclick = function(){ r.lastMade = todayIso(); saveState(); };
+  var mc = document.getElementById('made-clear-btn');
+  if(mc) mc.onclick = function(){ delete r.lastMade; saveState(); };
   var backBtn = document.getElementById('back-to-list');
   if(backBtn) backBtn.onclick = function(){ ui.openRecipeId = null; render(); };
 
@@ -4005,7 +4094,8 @@ function attachModalHandlers(){
         tags: d.tags,
         makePhotos: [],
         coverIsWebLink: !!d.coverIsWebLink,
-        originalUrl: d.url || undefined
+        originalUrl: d.url || undefined,
+        shelf: 'new'
       };
       state.recipes.unshift(newRecipe);
       ui.showAdd = false;
@@ -4662,7 +4752,7 @@ function addImportedRecipes(list){
     have[key] = true; added++;
     state.recipes.unshift({
       id: uid(), createdAt: Date.now(), title: g.title, time: g.time || "", servings: g.servings || "", cover: g.cover, coverIsWebLink: !!g.coverIsWebLink,
-      ingredients: g.ingredients, steps: g.steps, tags: g.tags || [], makePhotos: [], originalUrl: g.originalUrl
+      ingredients: g.ingredients, steps: g.steps, tags: g.tags || [], makePhotos: [], originalUrl: g.originalUrl, shelf: 'new'
     });
   });
   return { added: added, skipped: skipped };
@@ -5003,6 +5093,11 @@ function renderBookTab(){
   html += '<div class="card-block"><h4>1. Choose recipes (' + sel.length + ' picked)</h4>';
   html += '<input type="text" id="bk-search" placeholder="Search recipes..." value="' + esc(ui.bookSearch || '') + '">';
   html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"><button class="btn btn-ghost btn-sm" id="bk-select-all" type="button">Pick all' + (q ? ' shown' : '') + '</button><button class="btn btn-ghost btn-sm" id="bk-select-rep" type="button">Pick my repertoire</button><button class="btn btn-ghost btn-sm" id="bk-select-none" type="button">Clear</button></div>';
+  if(collectionsList().length){
+    html += '<div class="field-group"><label class="field">Add everything from a collection</label><select id="bk-pick-col"><option value="">Choose\u2026</option>';
+    collectionsList().forEach(function(c){ html += '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; });
+    html += '</select></div>';
+  }
   if(!all.length) html += '<p style="font-size:13px;color:var(--ink-soft);">Add some recipes first.</p>';
   html += '<div class="bk-pick">';
   shown.forEach(function(r){
@@ -5054,7 +5149,8 @@ function renderBookTab(){
   else {
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" id="bk-preview-btn" type="button">Preview the book</button>';
     html += '<button class="btn btn-accent" id="bk-print-btn" type="button">Save pages as PDF…</button>';
-    html += '<button class="btn btn-ghost" id="bk-print-cover-btn" type="button">Save cover as PDF…</button></div>';
+    html += '<button class="btn btn-ghost" id="bk-print-cover-btn" type="button">Save cover as PDF…</button>';
+    html += '<button class="btn btn-ghost" id="bk-save-collection" type="button">Save these recipes as a collection</button></div>';
     html += '<p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0;">In the print window choose “Save as PDF” (on iPad: the share icon, then Save to Files). Set margins to none and turn off headers and footers.</p>';
     html += '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;"><strong style="font-size:14px;">Online copy</strong>';
     if(!syncIsActive()) html += '<p style="font-size:13px;color:var(--ink-soft);">Sign in to publish an online copy.</p>';
@@ -5232,9 +5328,23 @@ function attachBookHandlers(){
     });
     setSel(cfg.sel.concat(add));
   };
+  var pcol = document.getElementById('bk-pick-col');
+  if(pcol) pcol.onchange = function(){
+    var cid = pcol.value; if(!cid) return;
+    var add = state.recipes.filter(function(r){ return inCollection(r, cid) && cfg.sel.indexOf(r.id) === -1; }).map(function(r){ return r.id; });
+    setSel(cfg.sel.concat(add));
+  };
+  var saveCol = document.getElementById('bk-save-collection');
+  if(saveCol) saveCol.onclick = function(){
+    var c = createCollection(cfg.title || 'My Recipe Book');
+    if(!c) return;
+    bookSelectedRecipes(cfg).forEach(function(r){ setInCollection(r, c.id, true); });
+    saveState();
+    alert('Saved as the collection \u201c' + c.name + '\u201d. Find it on the Recipes tab.');
+  };
   var selRep = document.getElementById('bk-select-rep');
   if(selRep) selRep.onclick = function(){
-    var add = state.recipes.filter(function(r){ return r.repertoire && cfg.sel.indexOf(r.id) === -1; }).sort(function(a, b){ return String(a.title).toLowerCase() < String(b.title).toLowerCase() ? -1 : 1; }).map(function(r){ return r.id; });
+    var add = state.recipes.filter(function(r){ return shelfOf(r) === 'repertoire' && cfg.sel.indexOf(r.id) === -1; }).sort(function(a, b){ return String(a.title).toLowerCase() < String(b.title).toLowerCase() ? -1 : 1; }).map(function(r){ return r.id; });
     setSel(cfg.sel.concat(add));
   };
   var none = document.getElementById('bk-select-none'); if(none) none.onclick = function(){ setSel([]); };
