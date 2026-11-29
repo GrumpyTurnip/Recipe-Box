@@ -1331,12 +1331,15 @@ function runAI(opts){
     return { type: "image_url", image_url: { url: "data:" + img.mediaType + ";base64," + img.base64 } };
   }).concat([{ type: "text", text: prompt }]);
   var oMessages = [{ role: "user", content: images.length ? oContent : prompt }];
-  var oModel = useWebSearch ? "gpt-4o-search-preview" : (active.model || "gpt-4o");
+  var isOR = active.provider === "openrouter";
+  var oModel = isOR ? (active.model || "openrouter/free") : (useWebSearch ? "gpt-4o-search-preview" : (active.model || "gpt-4o"));
   var oBody = { model: oModel, max_tokens: maxTokens, messages: oMessages };
-  if(useWebSearch) oBody.web_search_options = {};
-  return fetch("https://api.openai.com/v1/chat/completions", {
+  if(useWebSearch && !isOR) oBody.web_search_options = {};
+  var oHeaders = { "Content-Type": "application/json", "Authorization": "Bearer " + active.apiKey };
+  if(isOR){ oHeaders["X-Title"] = "Recipe Box"; try{ if(/^https?:/.test(location.href)) oHeaders["HTTP-Referer"] = location.origin; }catch(e){} }
+  return fetch(isOR ? "https://openrouter.ai/api/v1/chat/completions" : "https://api.openai.com/v1/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + active.apiKey },
+    headers: oHeaders,
     body: JSON.stringify(oBody)
   }).catch(function(err){ var e = new Error("NO_API_ACCESS"); e.cause = err; throw e; })
     .then(function(res){
@@ -1348,16 +1351,19 @@ function runAI(opts){
       }
       return res.json();
     }).then(function(data){
-      return (data.choices && data.choices[0] && data.choices[0].message) ? data.choices[0].message.content : "";
+      if(data && data.error && !data.choices) throw new Error(data.error.message || "The model returned an error");
+      var oc = (data.choices && data.choices[0] && data.choices[0].message) ? data.choices[0].message.content : "";
+      if(Array.isArray(oc)) oc = oc.map(function(x){ return x && x.text ? x.text : ""; }).join("\n");
+      return oc || "";
     });
 }
 
-var NO_API_MESSAGE = "AI-powered import needs API access. That happens automatically while this file is open inside Claude's chat interface \u2014 outside of it, add your own Claude, OpenAI or Gemini API key in Settings to keep using this, or use \u201cType it in\u201d instead.";
+var NO_API_MESSAGE = "AI-powered import needs API access. That happens automatically while this file is open inside Claude's chat interface \u2014 outside of it, add your own Claude, OpenAI, Gemini or OpenRouter API key in Settings to keep using this, or use \u201cType it in\u201d instead.";
 
 function friendlyErrorMessage(err, fallback){
   if(!err) return fallback;
   if(err.message === "NO_API_ACCESS") return NO_API_MESSAGE;
-  if(/exceeded your current quota|RESOURCE_EXHAUSTED|rate.?limit/i.test(err.message || "")) return fallback + " (Google says this key is out of free quota right now \u2014 wait a minute and try again, or try another model name in Settings.)";
+  if(/exceeded your current quota|RESOURCE_EXHAUSTED|rate.?limit|too many requests/i.test(err.message || "")) return fallback + " (The AI service says this key is out of free quota or busy right now \u2014 wait a minute and try again, or try another model name in Settings.)";
   return fallback + " (" + err.message + ")";
 }
 
@@ -1993,7 +1999,7 @@ function generateTidyAI(rec){
 }
 
 /* Gemini's free tier has no Google Search allowance, so for Gemini we read pages ourselves and never use its search tool */
-function usingGemini(){ var a = getActiveProvider(); return a.mode === "custom" && a.provider === "gemini"; }
+function usingGemini(){ var a = getActiveProvider(); return a.mode === "custom" && (a.provider === "gemini" || a.provider === "openrouter"); }
 function pageTextForAi(url){
   var isYT = /youtube\.com|youtu\.be/i.test(url);
   return fetchRawHtml(url).then(function(html){
@@ -3554,21 +3560,25 @@ function renderApiSettingsBlock(){
     html += '<button class="chip' + (ad.provider==="anthropic"?" active":"") + '" data-api-provider="anthropic">Claude (Anthropic)</button>';
     html += '<button class="chip' + (ad.provider==="openai"?" active":"") + '" data-api-provider="openai">OpenAI</button>';
     html += '<button class="chip' + (ad.provider==="gemini"?" active":"") + '" data-api-provider="gemini">Google Gemini</button>';
+    html += '<button class="chip' + (ad.provider==="openrouter"?" active":"") + '" data-api-provider="openrouter">OpenRouter (free models)</button>';
     html += '</div></div>';
 
     html += '<div class="field-group"><label class="field">API key</label>';
-    html += '<input type="password" id="api-key-input" placeholder="' + (ad.provider==="anthropic" ? "sk-ant-..." : ad.provider==="gemini" ? "AIza..." : "sk-...") + '" value="' + esc(ad.apiKey) + '"></div>';
+    html += '<input type="password" id="api-key-input" placeholder="' + (ad.provider==="anthropic" ? "sk-ant-..." : ad.provider==="gemini" ? "AIza..." : ad.provider==="openrouter" ? "sk-or-..." : "sk-...") + '" value="' + esc(ad.apiKey) + '"></div>';
 
     html += '<div class="field-group"><label class="field">Model (optional)</label>';
-    html += '<input type="text" id="api-model-input" placeholder="' + (ad.provider==="anthropic" ? "claude-sonnet-5 (default)" : ad.provider==="gemini" ? "gemini-3.8-flash (default)" : "gpt-4o (default)") + '" value="' + esc(ad.model) + '"></div>';
+    html += '<input type="text" id="api-model-input" placeholder="' + (ad.provider==="anthropic" ? "claude-sonnet-5 (default)" : ad.provider==="gemini" ? "gemini-3.8-flash (default)" : ad.provider==="openrouter" ? "openrouter/free (default)" : "gpt-4o (default)") + '" value="' + esc(ad.model) + '"></div>';
 
     if(ad.provider === "openai"){
       html += '<p style="font-size:11px;color:var(--ink-soft);">Note: for link/YouTube import and finding cover photos, this automatically uses OpenAI\u2019s web-search-capable model (gpt-4o-search-preview) regardless of the model set above \u2014 that\u2019s required for it to browse the web, and OpenAI bills web searches separately. Some browsers may also block direct calls to OpenAI\u2019s API.</p>';
     }
+    if(ad.provider === "openrouter"){
+      html += '<p style="font-size:11px;color:var(--ink-soft);">Get a free key at openrouter.ai/keys (no card needed). The default, \u201copenrouter/free\u201d, picks a free model for you, including ones that can read photos. For steadier results, type a specific free model whose name ends in \u201c:free\u201d (browse them at openrouter.ai/collections/free-models). Free models have rate limits, so if you see a busy message, wait a minute. Link import reads the page itself and sends only its text.</p>';
+    }
     if(ad.provider === "gemini"){
       html += '<p style="font-size:11px;color:var(--ink-soft);">Get a free key at aistudio.google.com/apikey. Free keys work: link import reads the page itself and sends only its text to Gemini (Google Search isn\u2019t used, since the free tier doesn\u2019t include it), and covers come from the page\u2019s own photo. If you see a quota message, wait a minute or try a different model name.</p>';
     }
-    html += '<p style="font-size:11px;color:var(--ink-soft);">Your key is stored only in this browser and sent directly from your browser to ' + (ad.provider==="anthropic"?"Anthropic":ad.provider==="gemini"?"Google":"OpenAI") + '\u2019s API when you use import features. It\u2019s never sent to us or stored anywhere else. Avoid saving a key here on a shared or public computer.</p>';
+    html += '<p style="font-size:11px;color:var(--ink-soft);">Your key is stored only in this browser and sent directly from your browser to ' + (ad.provider==="anthropic"?"Anthropic":ad.provider==="gemini"?"Google":ad.provider==="openrouter"?"OpenRouter":"OpenAI") + '\u2019s API when you use import features. It\u2019s never sent to us or stored anywhere else. Avoid saving a key here on a shared or public computer.</p>';
 
     html += '<div style="display:flex;gap:8px;margin-top:10px;">';
     html += '<button class="btn btn-primary btn-sm" id="save-api-settings-btn">Save API settings</button>';
