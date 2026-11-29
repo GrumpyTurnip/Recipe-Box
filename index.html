@@ -2002,7 +2002,11 @@ function generateTidyAI(rec){
 function usingGemini(){ var a = getActiveProvider(); return a.mode === "custom" && (a.provider === "gemini" || a.provider === "openrouter"); }
 function pageTextForAi(url){
   var isYT = /youtube\.com|youtu\.be/i.test(url);
-  return fetchRawHtml(url).then(function(html){
+  return fetchRawHtml(url).catch(function(){
+    /* every direct route was blocked - the reader service often still gets through */
+    return fetchReadableText(url).then(function(t){ return { __readerOnly: true, text: String(t) }; });
+  }).then(function(html){
+    if(html && html.__readerOnly) return { text: html.text.slice(0, 20000), image: null };
     var rec = isYT ? null : extractRecipeFromHtml(html), img = null, text = "";
     var im = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["']/i);
     if(im) img = decodeEntities(im[1]);
@@ -2145,7 +2149,59 @@ function loadState(){
   });
 }
 /* skipSync: true when the change came from the cloud itself (or is bookkeeping), so it isn't pushed straight back */
+/* ---------- safety copies: a rolling copy on this device, plus one taken before an account switch clears things ---------- */
+var snapLastAt = 0, snapLastCount = -1;
+function slimRecipeForSnapshot(r){
+  var c = JSON.parse(JSON.stringify(r));
+  if(c.cover && String(c.cover).indexOf('data:') === 0) c.cover = null;
+  c.makePhotos = (c.makePhotos || []).filter(function(x){ return String(x).indexOf('data:') !== 0; });
+  return c;
+}
+function takeSnapshot(key, reason, force){
+  try{
+    if(!state.recipes.length) return;
+    var now = Date.now();
+    if(!force && key === 'recipe-box-snapshot' && now - snapLastAt < 120000 && snapLastCount === state.recipes.length) return;
+    var snap = { at: now, reason: reason || '', recipes: state.recipes.map(slimRecipeForSnapshot), pantry: state.pantry, shopping: state.shopping, collections: (state.settings && state.settings.collections) || [] };
+    localStorage.setItem(key, JSON.stringify(snap));
+    if(key === 'recipe-box-snapshot'){ snapLastAt = now; snapLastCount = state.recipes.length; }
+  }catch(e){ /* storage full or blocked - the safety copy is a bonus */ }
+}
+function readSnapshots(){
+  var out = [];
+  ['recipe-box-rescue', 'recipe-box-snapshot'].forEach(function(k){
+    try{ var j = JSON.parse(localStorage.getItem(k) || 'null'); if(j && j.recipes && j.recipes.length) out.push(j); }catch(e){}
+  });
+  return out;
+}
+function missingFromSnapshots(){
+  var have = {}, miss = {}, list = [];
+  state.recipes.forEach(function(r){ have[r.id] = true; });
+  readSnapshots().forEach(function(sn){ sn.recipes.forEach(function(r){ if(r && r.id && !have[r.id] && !miss[r.id]){ miss[r.id] = true; list.push(r); } }); });
+  return list;
+}
+function restoreFromSnapshots(){
+  var list = missingFromSnapshots();
+  list.forEach(function(r){ r.makePhotos = r.makePhotos || []; r.tags = r.tags || []; delete r.deleted; });
+  state.recipes = list.concat(state.recipes);
+  var cols = (state.settings.collections = state.settings.collections || []), haveC = {};
+  cols.forEach(function(c){ haveC[c.id] = true; });
+  readSnapshots().forEach(function(sn){ (sn.collections || []).forEach(function(c){ if(c && !haveC[c.id]){ cols.push(c); haveC[c.id] = true; } }); });
+  /* tell the sync that these are new again so they upload afresh, even if another device had marked them deleted */
+  list.forEach(function(r){ if(state.syncMeta){ delete state.syncMeta.hashes[r.id]; delete state.syncMeta.deleted[r.id]; r.updatedAt = Date.now(); } });
+  saveState();
+  return list.length;
+}
+function renderRecoverBlock(){
+  var miss = missingFromSnapshots();
+  if(!miss.length) return '';
+  var snaps = readSnapshots(), when = snaps.length ? new Date(Math.max.apply(null, snaps.map(function(x){ return x.at; }))).toLocaleString() : '';
+  return '<div class="card-block"><h4>Recover recipes</h4><p style="font-size:13px;margin-top:-4px;">This device kept a safety copy (' + esc(when) + ') that has <strong>' + miss.length + '</strong> recipe' + (miss.length === 1 ? '' : 's') + ' your book doesn\u2019t have now. Restore them and they\u2019ll sync back to your account.</p>' +
+    '<button class="btn btn-primary" id="recover-btn">Restore ' + miss.length + ' recipe' + (miss.length === 1 ? '' : 's') + '</button></div>';
+}
+
 function saveState(skipSync){
+  takeSnapshot('recipe-box-snapshot', 'auto', false);
   if(hasCloudStorage()){
     Promise.race([
       window.storage.set('app-state', JSON.stringify(state), false).then(function(r){ return !!r; }),
@@ -2228,9 +2284,11 @@ function normalizeState(){
   if(state.settings.firebaseConfig === undefined) state.settings.firebaseConfig = null;
   if(!Array.isArray(state.settings.collections)) state.settings.collections = [];
   (function(){
+    /* every fresh open starts on the chosen start view (All unless changed in Settings) */
+    state.settings.recipeView = state.settings.startView || 'all';
     var v = state.settings.recipeView, ok = v === 'all' || v === 'new' || v === 'repertoire' || v === 'box' ||
       (typeof v === 'string' && v.indexOf('c:') === 0 && state.settings.collections.some(function(c){ return c.id === v.slice(2); }));
-    if(!ok) state.settings.recipeView = 'all';
+    if(!ok){ state.settings.recipeView = 'all'; if(state.settings.startView) state.settings.startView = 'all'; }
   })();
   bookCfg();
   var m = state.syncMeta;
@@ -2270,7 +2328,7 @@ function recipeHash(r){
 function syncableSettings(){
   var s = {};
   Object.keys(state.settings).forEach(function(k){
-    if(k !== 'apiConfig' && k !== 'firebaseConfig') s[k] = state.settings[k];
+    if(k !== 'apiConfig' && k !== 'firebaseConfig' && k !== 'recipeView') s[k] = state.settings[k];   /* the view you're looking at stays on this device */
   });
   return s;
 }
@@ -2383,7 +2441,8 @@ function initSync(){
       if(user){
         if(state.syncMeta.uid !== user.uid){
           if(state.syncMeta.uid){
-            /* a different account is signing in on this device: don't mix the previous account's data in */
+            /* a different account is signing in on this device: don't mix the previous account's data in - but keep a copy first */
+            takeSnapshot('recipe-box-rescue', 'before account switch', true);
             var keepApi = state.settings.apiConfig;
             state.recipes = []; state.shopping = [];
             state.pantry = PANTRY_STAPLES.map(function(name){ return { id: uid(), name: name }; });
@@ -2500,7 +2559,7 @@ function applyRemoteMeta(doc){
     state.shopping.forEach(function(s){ ids[s.id] = true; });
     (data.shopping || []).forEach(function(s){ if(!ids[s.id]){ state.shopping.push(s); ids[s.id] = true; } });
     Object.keys(data.settings || {}).forEach(function(k){
-      if(k !== 'apiConfig' && k !== 'firebaseConfig') state.settings[k] = data.settings[k];
+      if(k !== 'apiConfig' && k !== 'firebaseConfig' && k !== 'recipeView') state.settings[k] = data.settings[k];
     });
     meta.metaSynced = true;
     meta.metaHash = null;               /* forces the merged result to be pushed */
@@ -2512,7 +2571,7 @@ function applyRemoteMeta(doc){
   state.pantry = data.pantry || [];
   state.shopping = data.shopping || [];
   Object.keys(data.settings || {}).forEach(function(k){
-    if(k !== 'apiConfig' && k !== 'firebaseConfig') state.settings[k] = data.settings[k];
+    if(k !== 'apiConfig' && k !== 'firebaseConfig' && k !== 'recipeView') state.settings[k] = data.settings[k];
   });
   meta.metaUpdatedAt = remoteTs;
   meta.metaHash = currentMetaHash();
@@ -3524,6 +3583,11 @@ function renderSettings(){
   html += '<button class="chip' + (s.showQuantities?" active":"") + '" data-set-qty="on">On \u2014 show amount next to first mention</button>';
   html += '<button class="chip' + (!s.showQuantities?" active":"") + '" data-set-qty="off">Off</button>';
   html += '</div></div>';
+  html += '<div class="field-group"><label class="field">Open my recipes on</label><div class="chip-row">';
+  [['all', 'All'], ['new', 'New'], ['repertoire', '\u2605 Repertoire'], ['box', 'Recipe box']].concat(collectionsList().map(function(c){ return ['c:' + c.id, '\ud83d\udcda ' + c.name]; })).forEach(function(v){
+    html += '<button class="chip' + ((s.startView || 'all') === v[0] ? ' active' : '') + '" data-set-start="' + esc(v[0]) + '">' + esc(v[1]) + '</button>';
+  });
+  html += '</div></div>';
   html += '<div class="field-group"><label class="field">Default method detail</label><div class="chip-row">';
   html += '<button class="chip' + (s.detailLevel==="quick"?" active":"") + '" data-set-detail="quick">Quick \u2014 short on time</button>';
   html += '<button class="chip' + (s.detailLevel==="detailed"?" active":"") + '" data-set-detail="detailed">Full \u2014 as written</button>';
@@ -3532,6 +3596,7 @@ function renderSettings(){
   html += '<p style="font-size:12px;color:var(--ink-soft);">Quantities in method and Method detail can also be switched for a single recipe from its page. Quick and Guided versions are created the first time you switch a recipe to them, then remembered.</p></div>';
 
   html += renderSyncSettingsBlock();
+  html += renderRecoverBlock();
   html += renderApiSettingsBlock();
 
   html += '<div class="card-block"><h4>Your recipe book</h4><p style="font-size:13px;margin-top:-4px;">Download your whole book (recipes, photos, pantry and shopping list) as a backup file for safe keeping, or bring one back in. Importing adds to what you have and skips anything already there. It also accepts a single recipe file or recipe data from other sites.</p>';
@@ -3768,6 +3833,8 @@ function attachHandlers(){
   if(ui.loaded && !sync.user){ attachSyncHandlers(); return; }
   var settingsExportBtn = document.getElementById('settings-export-btn');
   if(settingsExportBtn) settingsExportBtn.onclick = exportBackup;
+  var recoverBtn = document.getElementById('recover-btn');
+  if(recoverBtn) recoverBtn.onclick = function(){ var n = restoreFromSnapshots(); alert(n + " recipe" + (n === 1 ? "" : "s") + " restored."); };
   var importInput = document.getElementById('import-input');
   if(importInput) importInput.onchange = importBackup;
   var syncChipBtn = document.getElementById('sync-chip-btn');
@@ -4206,6 +4273,9 @@ function attachSettingsHandlers(){
   });
   document.querySelectorAll('[data-set-qty]').forEach(function(btn){
     btn.onclick = function(){ state.settings.showQuantities = btn.getAttribute('data-set-qty') === 'on'; saveState(); };
+  });
+  document.querySelectorAll('[data-set-start]').forEach(function(btn){
+    btn.onclick = function(){ state.settings.startView = btn.getAttribute('data-set-start'); saveState(); };
   });
   document.querySelectorAll('[data-set-detail]').forEach(function(btn){
     btn.onclick = function(){ state.settings.detailLevel = btn.getAttribute('data-set-detail'); saveState(); };
