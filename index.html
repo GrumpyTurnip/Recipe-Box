@@ -538,7 +538,9 @@ function loadTesseract(){
 function fetchRawHtml(url){
   var attempts = [
     function(){ return fetch(url, { mode: "cors" }); },
-    function(){ return fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(url)); }
+    function(){ return fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(url)); },
+    function(){ return fetch("https://corsproxy.io/?" + encodeURIComponent(url)); },
+    function(){ return fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url)); }
   ];
   function tryAttempt(i){
     if(i >= attempts.length) return Promise.reject(new Error("RAW_FETCH_FAILED"));
@@ -590,26 +592,90 @@ var NOISE_LINE_RE = new RegExp(
   ')|all rights reserved|privacy policy|^terms of (?:service|use)|^cookies?\\s*(?:policy|settings|notice|consent)', 'i');
 
 var FRAC = '\u00bc\u00bd\u00be\u2150-\u215e';
-var UNIT_WORDS = "cups?|tbsps?|tablespoons?|tsps?|teaspoons?|g|grams?|kg|kilograms?|ml|millilitres?|milliliters?|l|litres?|liters?|oz|ounces?|lbs?|pounds?|cloves?|slices?|pinch(?:es)?|cans?|tins?|packets?|sprigs?|bunch(?:es)?|handfuls?|dash(?:es)?|knobs?|sticks?|stalks?|rashers?|fillets?|squeezes?|splash(?:es)?|drizzles?|glugs?";
-var INGREDIENT_RE = new RegExp(
-  '^(?:((?:\\d|[' + FRAC + '])[\\d' + FRAC + '\\s./]*(?:\\s*(?:-|\u2013|to)\\s*[\\d' + FRAC + '][\\d' + FRAC + '\\s./]*)?)\\s*)?' +
-  '(?:(' + UNIT_WORDS + ')(?![A-Za-z])\\.?\\s*)?(?:of\\s+)?(.*)$', 'i');
+var UNIT_WORDS = "cups?|tbsps?|tablespoons?|tbs|tbl|tblsp|tsps?|teaspoons?|tspn|dessertspoons?|dsp|g|grams?|gr|kg|kilograms?|ml|millilitres?|milliliters?|cl|dl|l|litres?|liters?|fl\\.?\\s?oz|oz|ounces?|lbs?|pounds?|pints?|quarts?|gallons?|cm|mm|inch(?:es)?|cloves?|slices?|pinch(?:es)?|cans?|tins?|packets?|pkts?|packs?|sachets?|pots?|jars?|bottles?|bags?|tubs?|cartons?|punnets?|sprigs?|bunch(?:es)?|handfuls?|dash(?:es)?|knobs?|sticks?|stalks?|rashers?|fillets?|squeezes?|splash(?:es)?|drizzles?|glugs?|heads?|pieces?|cubes?|leaves|leaf|sheets?|blocks?|bars?|wedges?|florets?|bulbs?|ears?";
+var UNIT_MODS = "(?:(?:level|heaped|heaping|rounded|scant|generous|small|large|medium|big|good|thick|thin)\\s+)?";
+var AMT_NUM = '(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?\\s*[' + FRAC + ']?|[' + FRAC + '])';
+var AMT_RE = new RegExp('^(' + AMT_NUM + '(?:\\s*(?:-|–|—|to)\\s*' + AMT_NUM + ')?)(?![\\d])\\s*', 'i');
+var UNIT_RE = new RegExp('^(' + UNIT_MODS + '(?:' + UNIT_WORDS + '))(?![A-Za-z])\\.?\\s*(?:of\\s+)?', 'i');
+var MEASURE = '\\d[\\d.,\\/\\s' + FRAC + ']*\\s*(?:-\\s*\\d[\\d.,\\s]*)?\\s*[-\\s]*(?:kg|g|ml|cl|dl|l|oz|ounces?|lbs?|pounds?|cups?|fl\\.?\\s?oz|pints?|tbsp|tsp|grams?|litres?|liters?|millilitres?)\\b\\.?';
+var ALT_MEASURE_RE = new RegExp('^(?:\\/|\\(|or\\s)\\s*(' + MEASURE + ')\\s*\\)?\\s*', 'i');
+var SIZE_PAREN_RE = new RegExp('^\\(\\s*(' + MEASURE + ')\\s*\\)\\s*', 'i');
+var TIMES_RE = new RegExp('^[x×]\\s*(' + MEASURE + ')\\s*', 'i');
+var CONTAINER_RE = /^(?:cans?|tins?|jars?|packets?|pkts?|packs?|bottles?|bags?|tubs?|cartons?|pots?|sachets?)$/i;
+var LOOSE_UNIT_RE = /^(?:pinch(?:es)?|handfuls?|bunch(?:es)?|dash(?:es)?|splash(?:es)?|knobs?|sprigs?|drizzles?|glugs?|squeezes?)$/i;
+
+function decodeEntities(s){
+  s = String(s == null ? '' : s);
+  if(s.indexOf('&') === -1) return s.replace(/ /g, ' ');
+  var named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', frac12: '½', frac14: '¼', frac34: '¾', frac13: '⅓', frac23: '⅔', frac18: '⅛',
+    deg: '°', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…', times: '×', eacute: 'é',
+    egrave: 'è', agrave: 'à', ccedil: 'ç', ntilde: 'ñ', ouml: 'ö', uuml: 'ü', auml: 'ä', acirc: 'â', ecirc: 'ê', icirc: 'î', ocirc: 'ô', uacute: 'ú', iacute: 'í', oacute: 'ó', aacute: 'á', reg: '®', copy: '©' };
+  for(var pass = 0; pass < 2; pass++){
+    s = s.replace(/&(#x[0-9a-f]+|#\d+|[a-z0-9]+);/gi, function(m, e){
+      if(e.charAt(0) === '#'){
+        var code = e.charAt(1).toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        if(!code) return m;
+        if(code > 0xffff){ code -= 0x10000; return String.fromCharCode(0xd800 + (code >> 10), 0xdc00 + (code & 0x3ff)); }
+        return String.fromCharCode(code);
+      }
+      var k = e.toLowerCase();
+      return named.hasOwnProperty(k) ? named[k] : m;
+    });
+  }
+  return s.replace(/ /g, ' ');
+}
 
 function parseIngredientLine(line){
-  line = String(line).replace(/^[\s\-*\u2022\u25a1\u2610\u25aa]+/, '').trim();
-  line = line.replace(/^(?:an?|some)\s+(?=(?:pinch|handful|squeeze|dash|knob|splash|drizzle|glug)\b)/i, '');
-  var m = line.match(INGREDIENT_RE);
-  if(!m || !m[3]) return { name: line, amount: "", unit: "" };
-  return { name: m[3].trim(), amount: (m[1]||"").replace(/\s+/g, ' ').trim(), unit: (m[2]||"").trim() };
+  line = decodeEntities(line).replace(/<[^>]+>/g, ' ').replace(/^[\s\-*•□☐▪◦–—·●○✓✔■]+/, '').replace(/\s+/g, ' ').trim();
+  line = line.replace(/(\d)\s*-\s*(\d+\/\d+)/, '$1 $2');
+  var amount = '', unit = '', work = line, m, sizeNote = '';
+  /* spoken amounts: "a pinch of", "a few sprigs", "some" */
+  if((m = work.match(/^(a\s+few|a\s+couple\s+of|a\s+couple|couple\s+of|several|a\s+little|a\s+bit\s+of)\s+(?=\S)/i))){
+    amount = m[1].replace(/\s+of$/i, '').toLowerCase(); work = work.slice(m[0].length);
+  } else if((m = work.match(/^(?:some|a\s+little\s+bit\s+of)\s+(?=\S)/i))){
+    work = work.slice(m[0].length);
+  } else if((m = work.match(/^(?:an?|one)\s+(?=\S)/i))){
+    var rest1 = work.slice(m[0].length);
+    if(UNIT_RE.test(rest1) || /^(?:small|large|medium|big)\s+(?:pinch|handful|bunch|knob|splash|dash)/i.test(rest1)){ amount = '1'; work = rest1; }
+  } else if((m = work.match(AMT_RE))){
+    amount = m[1].replace(/\s+/g, ' ').replace(/(\d)\s+([¼-¾⅐-⅞])/, '$1 $2').trim(); work = work.slice(m[0].length);
+  }
+  /* "1 (14-ounce) can" and "2 x 400g tins" */
+  if((m = work.match(SIZE_PAREN_RE)) || (m = work.match(TIMES_RE))){ sizeNote = m[1].replace(/\s+/g, ' ').replace(/\.$/, '').trim(); work = work.slice(m[0].length); }
+  if((m = work.match(UNIT_RE))){
+    unit = m[1].replace(/\s+/g, ' ').trim(); work = work.slice(m[0].length);
+    var baseUnit = unit.replace(/^(?:level|heaped|heaping|rounded|scant|generous|small|large|medium|big|good|thick|thin)\s+/i, '');
+    if(!amount && LOOSE_UNIT_RE.test(baseUnit)) amount = '1';
+    /* alternative measures ("400g/14oz", "1 cup (240ml)") are redundant; a can's size is worth keeping */
+    var guard = 0;
+    while(guard++ < 2 && (m = work.match(ALT_MEASURE_RE) || work.match(SIZE_PAREN_RE))){
+      if(CONTAINER_RE.test(baseUnit) && !sizeNote) sizeNote = m[1].replace(/\s+/g, ' ').replace(/\.$/, '').trim();
+      work = work.slice(m[0].length);
+    }
+    if((m = work.match(/^of\s+/i))) work = work.slice(m[0].length);
+  } else if(amount && (m = work.match(new RegExp('^(?:\\/|\\()\\s*' + MEASURE + '\\s*\\)?\\s*', 'i')))){
+    work = work.slice(m[0].length);
+  }
+  work = work.replace(/^\s*[,;:]\s*/, '').trim();
+  if(amount && !unit && /^(?:an?)\s+/i.test(work) && /^[¼-¾⅐-⅞]|^\d+\/\d+$/.test(amount)) work = work.replace(/^(?:an?)\s+/i, '');
+  var tm = work.match(/\s*,?\s*\(?\b(to taste|as needed|if needed|as required|to season)\b\)?\.?\s*$/i);
+  if(tm && !amount && !unit){ amount = tm[1].toLowerCase(); work = work.slice(0, work.length - tm[0].length).trim(); }
+  if(sizeNote){
+    var ci = work.indexOf(',');
+    work = ci > -1 ? work.slice(0, ci) + ' (' + sizeNote + ')' + work.slice(ci) : work + ' (' + sizeNote + ')';
+  }
+  work = work.replace(/\s+([,.;])/g, '$1').replace(/[,;:\s]+$/, '').replace(/\s+/g, ' ').trim();
+  if(!work){
+    if(!amount && !unit) return { name: line, amount: '', unit: '' };
+    work = unit || amount; amount = unit ? amount : ''; unit = '';
+  }
+  return { name: work, amount: amount, unit: unit };
 }
 
 var ING_HEAD_RE = /^(?:the\s+)?(?:ingredients?|what you(?:'|\u2019)?ll need|you(?:'|\u2019)?ll need|you will need)\s*(?:\([^)]*\))?\s*[:\-\u2013]*\s*$/i;
 var STEP_HEAD_RE = /^(?:method|instructions?|directions?|steps?|preparation|how to make(?: it)?|to make)\s*(?:\([^)]*\))?\s*[:\-\u2013]*\s*$/i;
 var NUMBERED_STEP_RE = /^(?:step\s*)?\d+\s*[.):\-]\s+\S/i;
 
-function cleanStepLine(l){
-  return l.replace(/^[\s\-*\u2022]+/, '').replace(/^(?:step\s*)?\d+\s*[.):\-]\s*/i, '').trim();
-}
 function looksLikeIngredient(l){
   if(NUMBERED_STEP_RE.test(l) && !/^\d+\s*[.)]\s+\d/.test(l) && /[a-z]{3,}\s+[a-z]{3,}\s+[a-z]{3,}\s+[a-z]{3,}/i.test(l)) return false;
   if(/^[\-*\u2022\u25a1\u2610]/.test(l)) return true;
@@ -629,6 +695,7 @@ function explodeBlob(text){
     return line
       .replace(/\s\*\s+/g, '\n* ')
       .replace(/\s(PREPARATION|PREP|COOKING|COOK|SERVES|MAKES|YIELD|TOTAL TIME)(?=\s)/g, '\n$1')
+      .replace(/\s(Serves|Makes|Yield|Servings?)\s+(?=\d)/g, '\n$1 ')
       .replace(/\s(Ingredients|INGREDIENTS|Method|METHOD|Instructions|INSTRUCTIONS|Directions|DIRECTIONS)\s*:?\s+(?=\*|\d+[.)]|[A-Z0-9])/g, '\n$1\n')
       .replace(/\s(What to serve with it|Serving suggestions?|My little tip|My tip|Tips?:|Notes?:)/g, '\n$1')
       .replace(/\s(\d{1,2})[.)]\s+(?=[A-Z])/g, '\n$1. ')
@@ -661,15 +728,6 @@ function applyMeta(d, p){
   if(t) d.time = t;
   if(sv) d.servings = sv;
 }
-function extractMetaFromText(text){
-  var out = { time: "", servings: "" };
-  var sv = String(text || "").match(/\b(?:serves|servings?|makes|yields?|portions?)\s*[:\-]?\s*(\d{1,3}(?:\s*(?:-|\u2013|to)\s*\d{1,3})?)\b/i)
-        || String(text || "").match(/\b(\d{1,3})\s+(?:servings?|portions?)\b/i);
-  if(sv) out.servings = sv[1].replace(/\s+/g, ' ');
-  var tm = String(text || "").match(/\b(?:total time|cook(?:ing)? time|prep(?:aration)? time|ready in)\s*[:\-]?\s*((?:\d+\s*(?:hours?|hrs?|h|minutes?|mins?|m)\b[\s,]*(?:and\s*)?){1,2})/i);
-  if(tm) out.time = tm[1].trim().replace(/\bminutes?\b/ig, 'min').replace(/\bhours?\b/ig, 'hr').replace(/[\s,]+$/, '');
-  return out;
-}
 function metaChips(r){
   var parts = [];
   var t = metaText(r.time), sv = servingsLabel(r.servings);
@@ -678,75 +736,322 @@ function metaChips(r){
   return parts.join('');
 }
 
-function heuristicParseRecipeText(text){
-  var lines = explodeBlob(String(text || "")).split('\n')
-    .map(function(l){ return cleanMarkdownLine(l.trim()); })
-    .filter(function(l){
-      return l && l.length > 1 && !NOISE_LINE_RE.test(l) && !/^step\s*\d+\s*[:.]?$/i.test(l);
+/* photo clean-up before reading: resize, grey, stretch contrast, even out shadows with an adaptive threshold */
+function preprocessForOcr(file){
+  return new Promise(function(resolve){
+    var url = null, img = new Image();
+    img.onload = function(){
+      try{
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, long = Math.max(w, h), scale = long > 2200 ? 2200 / long : (long < 1200 ? Math.min(2, 1400 / long) : 1);
+        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+        var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(img, 0, 0, cw, ch);
+        var id = ctx.getImageData(0, 0, cw, ch), d = id.data, n = cw * ch, g = new Uint8ClampedArray(n), i, lo = 255, hi = 0, hist = new Array(256);
+        for(i = 0; i < 256; i++) hist[i] = 0;
+        for(i = 0; i < n; i++){ var v = Math.round(0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]); g[i] = v; hist[v]++; }
+        var acc = 0, cut = n * 0.01; for(i = 0; i < 256; i++){ acc += hist[i]; if(acc > cut){ lo = i; break; } }
+        acc = 0; for(i = 255; i >= 0; i--){ acc += hist[i]; if(acc > cut){ hi = i; break; } }
+        if(hi - lo < 20){ lo = 0; hi = 255; }
+        for(i = 0; i < n; i++){ var sv = (g[i] - lo) * 255 / (hi - lo); g[i] = sv < 0 ? 0 : sv > 255 ? 255 : sv; }
+        /* Bradley adaptive threshold using an integral image */
+        var integral = new Float64Array((cw + 1) * (ch + 1)), x, y, rowSum;
+        for(y = 0; y < ch; y++){ rowSum = 0; for(x = 0; x < cw; x++){ rowSum += g[y * cw + x]; integral[(y + 1) * (cw + 1) + x + 1] = integral[y * (cw + 1) + x + 1] + rowSum; } }
+        var r = Math.max(8, Math.round(Math.min(cw, ch) / 16)), out = d;
+        for(y = 0; y < ch; y++){
+          var y1 = Math.max(0, y - r), y2 = Math.min(ch - 1, y + r);
+          for(x = 0; x < cw; x++){
+            var x1 = Math.max(0, x - r), x2 = Math.min(cw - 1, x + r), cnt = (x2 - x1 + 1) * (y2 - y1 + 1);
+            var sum = integral[(y2 + 1) * (cw + 1) + x2 + 1] - integral[y1 * (cw + 1) + x2 + 1] - integral[(y2 + 1) * (cw + 1) + x1] + integral[y1 * (cw + 1) + x1];
+            var val = g[y * cw + x] * cnt < sum * 0.86 ? 0 : 255, o = (y * cw + x) * 4;
+            out[o] = out[o + 1] = out[o + 2] = val; out[o + 3] = 255;
+          }
+        }
+        ctx.putImageData(id, 0, 0);
+        if(url && window.URL && URL.revokeObjectURL) URL.revokeObjectURL(url);
+        resolve(cv);
+      }catch(e){ resolve(file); }
+    };
+    img.onerror = function(){ resolve(file); };
+    try{ url = (window.URL || window.webkitURL).createObjectURL(file); img.src = url; }catch(e){ resolve(file); }
+  });
+}
+function ocrScore(res){
+  var t = (res && res.data && res.data.text) || '', conf = (res && res.data && res.data.confidence) || 0;
+  return conf * Math.min(1, t.replace(/\s/g, '').length / 300) + Math.min(20, t.replace(/\s/g, '').length / 50);
+}
+function ocrOnePhoto(f){
+  return preprocessForOcr(f).then(function(prepared){
+    return Tesseract.recognize(prepared, 'eng').then(function(r1){
+      if(prepared === f || (r1.data && r1.data.confidence >= 70 && (r1.data.text || '').length > 80)) return r1;
+      return Tesseract.recognize(f, 'eng').then(function(r2){ return ocrScore(r2) > ocrScore(r1) ? r2 : r1; }).catch(function(){ return r1; });
     });
-  if(lines.length === 0) return { title: "", ingredients: [], steps: [] };
+  }).then(function(res){
+    /* drop lines the reader itself was unsure about */
+    var lines = res && res.data && res.data.lines;
+    if(lines && lines.length > 3){
+      var kept = lines.filter(function(l){ return !(l.confidence < 35 && (l.text || '').replace(/\s/g, '').length < 12); }).map(function(l){ return l.text.replace(/\n$/, ''); });
+      if(kept.length >= lines.length / 2) return cleanOcrText(kept.join('\n'));
+    }
+    return cleanOcrText((res && res.data && res.data.text) || '');
+  });
+}
+
+/* ---------- tidying text read from a photo ---------- */
+function cleanOcrText(text){
+  var out = [];
+  String(text || '').replace(/\r/g, '').split('\n').forEach(function(l){
+    l = l.replace(/^\s+|\s+$/g, '');
+    if(!l){ out.push(''); return; }
+    /* bullets are often misread as letters or symbols */
+    l = l.replace(/^[e«»©®°¢¤·•●○*~=+>]\s+(?=[\d¼-¾⅐-⅞|]|[A-Z])/, '');
+    l = l.replace(/^o\s+(?=[\dA-Z])/, '');
+    l = l.replace(/^[|Il!]\s+(?=(?:tbsp|tsp|cups?|cloves?|onions?|eggs?|large|small|medium|pinch|handful|slices?|sprigs?)\b)/i, '1 ');
+    l = l.replace(/^[|!]\s*(?=\d)/, '');
+    /* digits that look like letters, and the other way round */
+    l = l.split(/(\s+)/).map(function(tok){ return (/^[\dOo]+$/.test(tok) && /\d/.test(tok)) ? tok.replace(/[Oo]/g, '0') : tok; }).join('');
+    l = l.replace(/^(\d{1,2}0)9\s+(?=[A-Za-z])/, '$1 g ');
+    l = l.replace(/^(\d{2,3})\s+9\s+(?=[a-z])/, '$1 g ');
+    l = l.replace(/(\d)\s*m[1Il]\b/g, '$1 ml');
+    l = l.replace(/\b[lI]\/(\d)\b/g, '1/$1').replace(/\b[VvYy]([24])\b/g, '1/$1');
+    l = l.replace(/(\d)\s*\/\s*(\d)/g, function(m, a, b){ return a + '/' + b; });
+    l = l.replace(/(\d{2,3})\s*[*º˚]\s*([CcFf])\b/g, '$1°$2');
+    l = l.replace(/^(\d{1,2})[,;:]\s+(?=[A-Za-z])/, '$1. ').replace(/^[lI][.)]\s+(?=[A-Z])/, '1. ');
+    var alnum = (l.match(/[A-Za-zÀ-ÿ0-9]/g) || []).length, nonSpace = l.replace(/\s/g, '').length;
+    if(nonSpace && alnum / nonSpace < 0.5) return;                  /* rule lines, smudges */
+    if(nonSpace <= 2 && !/\d/.test(l)) return;
+    out.push(l);
+  });
+  return out.join('\n');
+}
+
+/* ---------- title, time and servings helpers ---------- */
+var SMALL_WORDS = { and: 1, of: 1, with: 1, the: 1, a: 1, an: 1, in: 1, on: 1, to: 1, for: 1, or: 1, n: 1 };
+function titleCaseIfShouting(t){
+  if(!t || /[a-z]/.test(t)) return t;
+  return t.toLowerCase().replace(/(^|[\s(\-\/])([a-zà-ÿ])/g, function(m, pre, ch, off){
+    return pre + ch.toUpperCase();
+  }).replace(/\b(And|Of|With|The|A|An|In|On|To|For|Or)\b/g, function(w, x, off){ return off === 0 ? w : w.toLowerCase(); }).replace(/(['’])S\b/g, '$1s');
+}
+function cleanTitle(t){
+  t = decodeEntities(String(t || '')).replace(/[☀-➿️]|[\ud83c-\udbff][\udc00-\udfff]/g, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(?:recipe|title)\s*[:\-]\s*/i, '');
+  var parts = t.split(/\s+[|–—•:]{1,2}\s+|\s+-\s+(?=[A-Z])/);
+  if(parts.length > 1 && parts[0].length >= 4) t = parts[0];
+  t = t.replace(/^(?:how to (?:make|cook|bake|prepare)|recipe for|the best ever|the ultimate|the best)\s+(?:an?\s+|the\s+)?/i, function(m){ return /^how to|^recipe for/i.test(m) ? '' : m; });
+  t = t.replace(/\s+(?:recipe|recipes)$/i, '').replace(/^["'“‘]+|["'”’]+$/g, '').trim();
+  t = titleCaseIfShouting(t);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function durationToMinutes(s){
+  s = String(s || '');
+  var mins = 0, any = false, m;
+  var h = s.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/i);
+  if(h){ mins += Math.round(parseFloat(h[1]) * 60); any = true; }
+  var mm = s.match(/(\d+)\s*(?:minutes?|mins?|m)\b/i);
+  if(mm){ mins += parseInt(mm[1], 10); any = true; }
+  var d = s.match(/(\d+)\s*days?\b/i);
+  if(d){ mins += parseInt(d[1], 10) * 1440; any = true; }
+  return any ? mins : null;
+}
+function minutesToText(mins){
+  if(!(mins > 0)) return '';
+  var h = Math.floor(mins / 60), r = mins % 60;
+  return (h ? h + ' hr' + (r ? ' ' : '') : '') + (r ? r + ' min' : '');
+}
+function extractMetaFromText(text){
+  text = String(text || '');
+  var out = { time: '', servings: '' };
+  var sv = text.match(/\b(?:serves|servings?|makes|yields?|portions?|feeds)\s*[:\-]?\s*(\d{1,3}(?:\s*(?:-|–|to)\s*\d{1,3})?)\b/i) || text.match(/\b(\d{1,3})\s+(?:servings?|portions?)\b/i);
+  if(sv) out.servings = sv[1].replace(/\s+/g, ' ');
+  var DUR = '((?:\\d+(?:\\.\\d+)?\\s*(?:days?|hours?|hrs?|h|minutes?|mins?|m)\\b[\\s,]*(?:and\\s*)?){1,3})';
+  function find(labelRe){ var m = text.match(new RegExp('\\b(?:' + labelRe + ')(?:\\s*time)?\\s*[:\\-]?\\s*' + DUR, 'i')); return m ? durationToMinutes(m[1]) : null; }
+  var total = find('total|ready in|ready|hands[- ]on'), prep = find('prep(?:aration)?'), cook = find('cook(?:ing)?|bake|baking|roast(?:ing)?|simmer(?:ing)?');
+  var mins = total !== null ? total : ((prep || 0) + (cook || 0) || null);
+  if(mins) out.time = minutesToText(mins);
+  return out;
+}
+
+/* ---------- line preparation ---------- */
+var NOISE2_RE = /^(?:https?:\/\/|www\.|#\w+(?:\s+#\w+)*$|\(?\d{1,2}:\d{2}(?::\d{2})?\)?\s*[-–:]?\s*\S|(?:music|follow me|follow us|subscribe|business (?:enquiries|inquiries)|collab|instagram|tiktok|tik tok|facebook|twitter|patreon|affiliate|disclaimer|as an amazon|this post contains|posted on|published|last updated|updated|by\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?$|jump to|print recipe|rate this|watch the video|video\b)\b)/i;
+var SECTION_END_RE = /^(?:notes?|tips?|nutrition(?:al)?(?: facts| information| info| per serving)?|storage|storing|make ahead|variations?|substitutions?|faqs?|comments?|reviews?|related(?: recipes?| posts?)?|more recipes?|you (?:may|might) also like|leave a (?:comment|reply)|did you make this)\s*:?\s*$|^(?:calories|per serving)\s*:/i;
+var BULLET_RE = /^[\s\-*•□☐▪◦–—·●○✓✔■]+/;
+
+/* lines that were broken by a narrow page or a PDF are put back together; blank lines are hard breaks */
+function joinWrappedLines(lines, kind){
+  var out = [], maxLen = 0, i, numberedCount = 0;
+  lines.forEach(function(l){ if(l.length > maxLen) maxLen = l.length; if(/^(?:step\s*)?\d{1,2}\s*[.):]\s+\S/i.test(l)) numberedCount++; });
+  for(i = 0; i < lines.length; i++){
+    var cur = lines[i];
+    if(cur === ''){ out.push(''); continue; }
+    var prev = out.length ? out[out.length - 1] : '';
+    var startsNew = /^(?:[\-*•□☐▪◦●○]|(?:step\s*)?\d+\s*[.):\-,]\s+\S|\d+\s*$|[\d¼-¾⅐-⅞])/i.test(cur) || /^[A-Z][A-Z\s&]{3,}$/.test(cur);
+    var hyphenBreak = /[a-z]-$/.test(prev) && /^[a-z]/.test(cur);
+    var join = false;
+    if(prev){
+      if(hyphenBreak) join = true;
+      else if(kind === 'method'){
+        join = !startsNew && !/[.!?:;)]$/.test(prev) && (/^[a-z(]/.test(cur) || /[,]$/.test(prev) || prev.length > maxLen * 0.8);
+        if(!join && !startsNew && /^[a-z]/.test(cur) && !/[.!?]$/.test(prev)) join = true;
+        if(!join && !startsNew && numberedCount >= 2 && /^(?:step\s*)?\d+\s*[.):\-,]\s+\S/i.test(prev)) join = true;
+      } else if(kind === 'ingredients'){
+        join = !startsNew && /^[a-z]/.test(cur) && !/\d/.test(cur) && lines.length >= 3 &&
+          (/,$/.test(prev) || /\b(?:at|in|to|for|of|and|or|with|room|finely|roughly|freshly)$/i.test(prev) || (cur.split(/\s+/).length <= 3 && lines.length >= 4 && prev.length >= maxLen * 0.85));
+      }
+    }
+    if(join){
+      out[out.length - 1] = hyphenBreak ? prev.slice(0, -1) + cur : prev + ' ' + cur;
+    } else out.push(cur);
+  }
+  return out;
+}
+var ABBREV_RE = /(?:\b(?:tsp|tbsp|oz|lb|approx|etc|min|mins|e\.g|i\.e|no|vs|temp|inc|max)|\d)\.$/i;
+function splitSentencesSmart(text){
+  var parts = String(text).split(/([.!?]+)(\s+)(?=[A-Z0-9])/), out = [], buf = '';
+  for(var i = 0; i < parts.length; i += 3){
+    buf += parts[i] + (parts[i + 1] || '');
+    if(ABBREV_RE.test(buf.trim()) && i + 3 < parts.length){ buf += (parts[i + 2] || ' '); continue; }
+    if(buf.trim()) out.push(buf.trim());
+    buf = '';
+  }
+  if(buf.trim()) out.push(buf.trim());
+  return out;
+}
+function cleanStepText(l){
+  l = l.replace(BULLET_RE, '').replace(/^(?:step\s*)?\d+\s*[.):\-,]\s*/i, '').replace(/^\(\d+\)\s*/, '').replace(/\s+/g, ' ').trim();
+  return l.charAt(0).toUpperCase() + l.slice(1);
+}
+function cleanStepLine(l){ return cleanStepText(l); }
+
+function heuristicParseRecipeText(text){
+  var raw = String(text || '');
+  var lines = explodeBlob(decodeEntities(raw)).split('\n').map(function(l){ l = l.replace(/\t/g, ' ').trim(); return /^#\w+(?:\s+#\w+)*$/.test(l) ? '' : cleanMarkdownLine(l); });
+  /* markdown from the reader service starts with Title:/URL Source: lines */
+  var readerTitle = '';
+  lines = lines.filter(function(l){
+    var tm = l.match(/^Title:\s*(.+)$/);
+    if(tm){ readerTitle = tm[1]; return false; }
+    return !/^(?:URL Source|Published Time|Markdown Content|Warning|Description)\s*:/i.test(l);
+  });
+  lines = lines.filter(function(l){ return l === '' || (l.length > 1 && !NOISE_LINE_RE.test(l) && !NOISE2_RE.test(l) && !/^step\s*\d+\s*[:.]?$/i.test(l)); });
+  var firstReal = 0; while(firstReal < lines.length && lines[firstReal] === '') firstReal++;
+  lines = lines.slice(firstReal);
+  var core = lines.filter(function(l){ return l !== ''; });
+  if(core.length === 0) return { title: cleanTitle(readerTitle), ingredients: [], steps: [], tags: [], time: '', servings: '' };
+
   var ingIdx = -1, stepIdx = -1;
   lines.forEach(function(l, i){
+    if(l === '') return;
     if(ingIdx === -1 && ING_HEAD_RE.test(l)) ingIdx = i;
     if(stepIdx === -1 && STEP_HEAD_RE.test(l)) stepIdx = i;
   });
   var firstHead = (ingIdx === -1) ? stepIdx : (stepIdx === -1 ? ingIdx : Math.min(ingIdx, stepIdx));
-  var title = "", titleTags = [], bodyStart = 0;
+
+  /* ---- title: the first sensible short line before the first heading ---- */
+  var title = '', titleTags = [], bodyStart = 0;
+  var META_LINE_RE = /^(?:(?:prep|preparation|cook|cooking|total|ready|serves|servings|makes|yield|feeds|difficulty|skill|cuisine|course|category)\b|\d+\s*(?:mins?|minutes?|hours?|hrs?)\b)/i;
   if(firstHead === -1 || firstHead > 0){
-    var limit = firstHead === -1 ? Math.min(lines.length, 4) : firstHead;
-    var pick = -1, pickText = "";
-    for(var t = 0; t < limit; t++){
+    var limitIdx = firstHead === -1 ? Math.min(lines.length, 8) : firstHead, pick = -1, pickText = '';
+    for(var t = 0; t < limitIdx; t++){
       var cand = lines[t];
+      if(!cand || META_LINE_RE.test(cand)) continue;
       if(cand.length > 80){ var tm = cand.match(/^[\s\S]*[.!?]\s+([^.!?]{3,}?)$/); if(tm) cand = tm[1]; }
       if(pick === -1){ pick = t; pickText = cand; }
-      if(!/[.!?:]$/.test(cand) && cand.length <= 100){ pick = t; pickText = cand; break; }
+      if(!/[.!?:]$/.test(cand) && cand.length <= 100 && cand.split(/\s+/).length <= 14){ pick = t; pickText = cand; break; }
     }
-    var tagM = pickText.match(TAG_WORDS_RE);
-    if(tagM){ titleTags = filterKnownTags(tagM[0].replace(/([a-z])(?=[A-Z])/g, '$1,').split(/[,\s]+/)); pickText = pickText.replace(TAG_WORDS_RE, ''); }
-    title = pickText.replace(/^(?:recipe|title)\s*[:\-]\s*/i, '').trim();
-    bodyStart = pick + 1;
+    if(pick > -1){
+      var tagM = pickText.match(TAG_WORDS_RE);
+      if(tagM){ titleTags = filterKnownTags(tagM[0].replace(/([a-z])(?=[A-Z])/g, '$1,').split(/[,\s]+/)); pickText = pickText.replace(TAG_WORDS_RE, ''); }
+      title = cleanTitle(pickText);
+      bodyStart = pick + 1;
+    }
   }
-  var ingLines = [], stepLines = [];
+  if(!title && readerTitle) title = cleanTitle(readerTitle);
 
+  function nonBlank(arr){ return arr.filter(function(l){ return l !== ''; }); }
+  var ingLines = [], stepLines = [];
   if(ingIdx > -1 && stepIdx > -1){
     if(stepIdx > ingIdx){ ingLines = lines.slice(ingIdx + 1, stepIdx); stepLines = lines.slice(stepIdx + 1); }
     else { stepLines = lines.slice(stepIdx + 1, ingIdx); ingLines = lines.slice(ingIdx + 1); }
   } else if(ingIdx > -1){
-    var rest = lines.slice(ingIdx + 1), k = 0;
-    while(k < rest.length && looksLikeIngredient(rest[k])) k++;
+    var rest = lines.slice(ingIdx + 1), k = 0, seenBlank = false;
+    while(k < rest.length && (rest[k] === '' || looksLikeIngredient(rest[k]))){ if(rest[k] === '') seenBlank = true; k++; }
     ingLines = rest.slice(0, k); stepLines = rest.slice(k);
   } else if(stepIdx > -1){
-    ingLines = lines.slice(bodyStart, stepIdx).filter(looksLikeIngredient);
+    ingLines = lines.slice(bodyStart, stepIdx).filter(function(l){ return l === '' || looksLikeIngredient(l); });
     stepLines = lines.slice(stepIdx + 1);
   } else {
-    var body = lines.slice(bodyStart);
-    var firstNum = -1;
-    body.forEach(function(l, i){ if(firstNum === -1 && NUMBERED_STEP_RE.test(l) && /[a-z]{3,}/i.test(l) && !/^\d+\s*[.)]?\s*(?:g|kg|ml|l|oz|lbs?|cups?|tbsp|tsp)\b/i.test(l)) firstNum = i; });
+    var body = lines.slice(bodyStart), firstNum = -1;
+    body.forEach(function(l, i){ if(firstNum === -1 && l && NUMBERED_STEP_RE.test(l) && /[a-z]{3,}/i.test(l) && !/^\d+\s*[.)]?\s*(?:g|kg|ml|l|oz|lbs?|cups?|tbsp|tsp)\b/i.test(l)) firstNum = i; });
     if(firstNum > -1){
-      ingLines = body.slice(0, firstNum).filter(looksLikeIngredient);
+      ingLines = body.slice(0, firstNum).filter(function(l){ return l === '' || looksLikeIngredient(l); });
       stepLines = body.slice(firstNum);
     } else {
+      var quantLead = /^(?:[\d¼-¾⅐-⅞]|[\-*•□☐]|(?:an?|some|pinch|handful|small|large)\s)/i;
+      var inSteps = false;
       body.forEach(function(l){
-        if(/^[\d\u00bc\u00bd\u00be]/.test(l) || /^[\-*\u2022]/.test(l)) ingLines.push(l);
-        else if(l.length > 3) stepLines.push(l);
+        if(l === ''){ (inSteps ? stepLines : ingLines).push(''); return; }
+        if(!inSteps && quantLead.test(l) && l.length < 90) ingLines.push(l);
+        else if(l.length > 3){ inSteps = true; stepLines.push(l); }
       });
     }
   }
-  for(var q = 0; q < stepLines.length; q++){ if(TRAIL_RE.test(stepLines[q])){ stepLines = stepLines.slice(0, q); break; } }
-  var ingredients = ingLines
-    .filter(function(l){ return !/^for the\b.*:?$/i.test(l) && !ING_HEAD_RE.test(l) && !STEP_HEAD_RE.test(l); })
+  for(var q = 0; q < stepLines.length; q++){
+    if(stepLines[q] && (TRAIL_RE.test(stepLines[q]) || SECTION_END_RE.test(stepLines[q]))){ stepLines = stepLines.slice(0, q); break; }
+  }
+  for(var q2 = 0; q2 < ingLines.length; q2++){
+    if(ingLines[q2] && SECTION_END_RE.test(ingLines[q2])){ ingLines = ingLines.slice(0, q2); break; }
+  }
+
+  /* ---- ingredients ---- */
+  ingLines = joinWrappedLines(ingLines, 'ingredients');
+  var ingredients = nonBlank(ingLines)
+    .filter(function(l){ return !/^for the\b.*:?$/i.test(l) && !/^(?:to (?:serve|garnish|finish|decorate)|for (?:serving|garnish|the .{2,30}))\s*:\s*$/i.test(l) && !/:$/.test(l) && !ING_HEAD_RE.test(l) && !STEP_HEAD_RE.test(l); })
+    .filter(function(l){ return !(l.length > 110 && /[.!?]$/.test(l)); })
     .map(parseIngredientLine)
-    .filter(function(i){ return i.name && i.name.length < 120; });
-  var steps = stepLines
-    .map(cleanStepLine)
-    .filter(function(l){ return l.length > 3 && l.length < 800 && !ING_HEAD_RE.test(l) && !STEP_HEAD_RE.test(l); });
+    .filter(function(i){ return i.name && i.name.length < 120 && /[A-Za-zÀ-ÿ]/.test(i.name + i.unit); });
+
+  /* ---- method ---- */
+  stepLines = joinWrappedLines(stepLines, 'method');
+  /* a bare "1" on its own line numbers the line after it */
+  var merged = [];
+  for(var s0 = 0; s0 < stepLines.length; s0++){
+    if(/^(?:step\s*)?\d{1,2}\s*[.):]?$/i.test(stepLines[s0]) && stepLines[s0 + 1]){ merged.push(stepLines[s0 + 1]); s0++; }
+    else merged.push(stepLines[s0]);
+  }
+  var steps = [];
+  nonBlank(merged).forEach(function(l){
+    /* several numbered steps squeezed into one line */
+    var pieces = l.split(/\s+(?=\d{1,2}[.)]\s+[A-Z])/), seq = pieces.length >= 2 && /^\d{1,2}[.)]\s/.test(pieces[0]);
+    for(var pi = 1; seq && pi < pieces.length; pi++){
+      var pn = parseInt(pieces[pi], 10), pp = parseInt(pieces[pi - 1], 10);
+      if(!(pn === pp + 1)) seq = false;
+    }
+    if(seq) pieces.forEach(function(p){ steps.push(p); }); else steps.push(l);
+  });
+  steps = steps.map(cleanStepText).filter(function(l){ return l.length > 3 && l.length < 900 && !ING_HEAD_RE.test(l) && !STEP_HEAD_RE.test(l) && !/^(?:for the|to serve)\b.{0,40}:$/i.test(l); });
+  /* one big paragraph becomes one step per sentence */
+  if(steps.length <= 2){
+    var longest = steps.reduce(function(a, b){ return b.length > a ? b.length : a; }, 0);
+    if(longest > 220){
+      var out = [];
+      steps.forEach(function(st){
+        var sents = splitSentencesSmart(st);
+        if(sents.length < 3){ out.push(st); return; }
+        sents.forEach(function(se){
+          if(out.length && se.length < 28 && !/[0-9]/.test(se.slice(0, 3))) out[out.length - 1] += ' ' + se; else out.push(se);
+        });
+      });
+      steps = out;
+    }
+  }
   /* steps written as "Brown the halloumi Cut it into slices..." -> "Brown the halloumi: Cut it into slices..." */
   var SPLIT_RE = /^([A-Z][^.!?:]{2,40}?)\s+([A-Z][a-z][\s\S]*[.!?])$/;
   var splittable = steps.filter(function(l){ var m = l.match(SPLIT_RE); return m && m[1].split(/\s+/).length <= 6; }).length;
   if(steps.length >= 2 && splittable / steps.length >= 0.75){
     steps = steps.map(function(l){ var m = l.match(SPLIT_RE); return (m && m[1].split(/\s+/).length <= 6) ? m[1] + ': ' + m[2] : l; });
   }
-  var hm = extractMetaFromText(text);
+  steps = steps.filter(function(l, i){ return i === 0 || l !== steps[i - 1]; });
+  var hm = extractMetaFromText(raw);
   return { title: title, ingredients: ingredients, steps: steps, tags: titleTags, time: hm.time, servings: hm.servings };
 }
 
@@ -756,62 +1061,147 @@ function extractYouTubeDescription(html){
   try{ return JSON.parse('"' + m[1] + '"'); }catch(e){ return null; }
 }
 
-/* parse schema.org Recipe JSON-LD embedded in a page */
-function findRecipeInJsonLd(node){
-  if(!node) return null;
+/* parse schema.org Recipe JSON-LD embedded in a page, with microdata and recipe-plugin fallbacks */
+function plainText(v){
+  if(v == null) return '';
+  if(Array.isArray(v)) return v.map(plainText).filter(Boolean).join(' ');
+  if(typeof v === 'object') return plainText(v.text || v.name || '');
+  return decodeEntities(String(v).replace(/<br\s*\/?>/gi, ' ').replace(/<\/(?:p|li|div)>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+function hasType(node, name){
+  var t = node && node['@type'];
+  if(!t) return false;
+  var list = Array.isArray(t) ? t : [t];
+  for(var i = 0; i < list.length; i++){ if(String(list[i]).replace(/^.*[\/#:]/, '').toLowerCase() === name.toLowerCase()) return true; }
+  return false;
+}
+function findRecipeInJsonLd(node, depth){
+  depth = depth || 0;
+  if(!node || depth > 6) return null;
   if(Array.isArray(node)){
-    for(var i=0;i<node.length;i++){
-      var found = findRecipeInJsonLd(node[i]);
-      if(found) return found;
-    }
+    for(var i = 0; i < node.length; i++){ var f = findRecipeInJsonLd(node[i], depth + 1); if(f) return f; }
     return null;
   }
   if(typeof node !== 'object') return null;
-  var type = node["@type"];
-  var isRecipe = type === "Recipe" || (Array.isArray(type) && type.indexOf("Recipe") > -1);
-  if(isRecipe) return node;
-  if(node["@graph"]) return findRecipeInJsonLd(node["@graph"]);
+  if(hasType(node, 'Recipe')) return node;
+  var keys = ['@graph', 'mainEntity', 'mainEntityOfPage', 'itemListElement', 'item', 'hasPart'];
+  for(var k = 0; k < keys.length; k++){ if(node[keys[k]]){ var g = findRecipeInJsonLd(node[keys[k]], depth + 1); if(g) return g; } }
   return null;
 }
 function jsonLdImageToUrl(img){
   if(!img) return null;
   if(typeof img === 'string') return img;
-  if(Array.isArray(img)) return jsonLdImageToUrl(img[0]);
-  if(typeof img === 'object') return img.url || null;
+  if(Array.isArray(img)){ for(var i = 0; i < img.length; i++){ var u = jsonLdImageToUrl(img[i]); if(u) return u; } return null; }
+  if(typeof img === 'object') return img.url || img.contentUrl || null;
   return null;
 }
 function jsonLdInstructionsToSteps(instr){
   if(!instr) return [];
-  if(typeof instr === 'string') return instr.split(/\r?\n+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if(typeof instr === 'string'){
+    var txt = instr.replace(/<\/(?:li|p|div)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ');
+    return decodeEntities(txt).split(/\r?\n+/).map(function(s){ return s.replace(/^\s*(?:step\s*)?\d+\s*[.):]\s+/i, '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  }
   if(Array.isArray(instr)){
     var out = [];
     instr.forEach(function(item){
-      if(typeof item === 'string') out.push(item.trim());
-      else if(item && item["@type"] === "HowToSection" && item.itemListElement) out = out.concat(jsonLdInstructionsToSteps(item.itemListElement));
-      else if(item && item.text) out.push(String(item.text).trim());
-      else if(item && item.name) out.push(String(item.name).trim());
+      if(typeof item === 'string') out = out.concat(jsonLdInstructionsToSteps(item));
+      else if(item && (hasType(item, 'HowToSection') || item.itemListElement) && item.itemListElement) out = out.concat(jsonLdInstructionsToSteps(item.itemListElement));
+      else if(item && Array.isArray(item)) out = out.concat(jsonLdInstructionsToSteps(item));
+      else if(item && (item.text || item.name)){ var t = plainText(item.text || item.name); if(t) out.push(t); }
     });
     return out.filter(Boolean);
   }
+  if(typeof instr === 'object') return jsonLdInstructionsToSteps([instr]);
   return [];
 }
-function extractRecipeFromHtml(html){
-  var re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-  var m, recipe = null;
-  while((m = re.exec(html))){
-    try{
-      var data = JSON.parse(m[1]);
-      var found = findRecipeInJsonLd(data);
-      if(found){ recipe = found; break; }
-    }catch(e){ /* not valid JSON, skip */ }
+function isoMinutes(v){
+  var t = metaText(v), m = t.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?)?$/i);
+  if(m && (m[1] || m[2] || m[3])) return (+m[1] || 0) * 1440 + (+m[2] || 0) * 60 + (+m[3] || 0);
+  return 0;
+}
+function recipeTimeText(r){
+  var total = isoMinutes(r.totalTime), sum = isoMinutes(r.prepTime) + isoMinutes(r.cookTime);
+  if(total) return minutesToText(total);
+  if(sum) return minutesToText(sum);
+  return isoToTime(r.totalTime || r.cookTime || r.prepTime || '');
+}
+function yieldFromJson(v){
+  if(Array.isArray(v)){
+    var nums = v.filter(function(x){ return /\d/.test(String(x)); });
+    v = nums.length ? nums[0] : v[0];
   }
-  if(!recipe) return null;
-  var ingredientsRaw = recipe.recipeIngredient || recipe.ingredients || [];
-  var ingredients = ingredientsRaw.map(parseIngredientLine).filter(function(i){ return i.name; });
-  var steps = jsonLdInstructionsToSteps(recipe.recipeInstructions);
-  var title = recipe.name || "";
-  var image = jsonLdImageToUrl(recipe.image);
-  return { title: title, ingredients: ingredients, steps: steps, image: image, time: isoToTime(recipe.totalTime || recipe.cookTime || recipe.prepTime), servings: yieldText(recipe.recipeYield) };
+  var t = plainText(v);
+  return /^\d+$/.test(t) ? t : t.replace(/^serves\s+/i, '');
+}
+function sanitiseJsonLd(raw){
+  return raw.replace(/^\s*(?:<!--|\/\*<!\[CDATA\[\*\/|<!\[CDATA\[)/, '').replace(/(?:-->|\/\*\]\]>\*\/|\]\]>)\s*$/, '').replace(/[\u0000-\u001f]+/g, function(m){ return ' '; });
+}
+function recipeFromJson(recipe){
+  var ingRaw = recipe.recipeIngredient || recipe.ingredients || [];
+  if(typeof ingRaw === 'string') ingRaw = ingRaw.split(/\n|;\s*/);
+  var ingredients = [];
+  (Array.isArray(ingRaw) ? ingRaw : []).forEach(function(x){
+    var t = plainText(x); if(!t) return;
+    var o = parseIngredientLine(t); if(o.name) ingredients.push(o);
+  });
+  var steps = jsonLdInstructionsToSteps(recipe.recipeInstructions).map(function(s){ return plainText(s); }).filter(Boolean);
+  var tagSrc = [].concat(recipe.recipeCategory || [], recipe.recipeCuisine || [], recipe.suitableForDiet || [], recipe.keywords || []);
+  var tags = filterKnownTags(tagSrc.join(',').replace(/https?:\/\/schema\.org\//gi, '').replace(/Diet\b/g, ''));
+  return { title: cleanTitle(plainText(recipe.name || recipe.headline || '')), ingredients: ingredients, steps: steps, image: jsonLdImageToUrl(recipe.image), time: recipeTimeText(recipe), servings: yieldFromJson(recipe.recipeYield), tags: tags };
+}
+function domRecipeFallback(html){
+  if(typeof DOMParser === 'undefined') return null;
+  var doc;
+  try{ doc = new DOMParser().parseFromString(html, 'text/html'); }catch(e){ return null; }
+  if(!doc) return null;
+  function texts(sel){
+    var out = [], nodes = doc.querySelectorAll(sel);
+    for(var i = 0; i < nodes.length; i++){ var t = plainText(nodes[i].textContent); if(t) out.push(t); }
+    return out;
+  }
+  var ingSel = '[itemprop="recipeIngredient"], [itemprop="ingredients"], .wprm-recipe-ingredient, .tasty-recipes-ingredients li, .mv-create-ingredients li, .recipe-ingredients li, .ingredients-item, .ingredient, .ingredients li, li.ingredient';
+  var stepSel = '[itemprop="recipeInstructions"] li, [itemprop="recipeInstructions"] p, .wprm-recipe-instruction-text, .tasty-recipes-instructions li, .mv-create-instructions li, .recipe-method li, .recipe-directions li, .instructions li, .method li, .directions li, .instruction, .recipe-steps li';
+  var ings = texts(ingSel), steps = texts(stepSel);
+  if(!steps.length){ var whole = texts('[itemprop="recipeInstructions"]'); if(whole.length) steps = jsonLdInstructionsToSteps(whole.join('\n')); }
+  var seen = {}; ings = ings.filter(function(x){ if(seen[x]) return false; seen[x] = 1; return true; });
+  seen = {}; steps = steps.filter(function(x){ if(seen[x]) return false; seen[x] = 1; return true; });
+  if(!ings.length && !steps.length) return null;
+  var h1 = doc.querySelector('[itemprop="name"], h1'), meta = doc.querySelector('meta[property="og:title"]');
+  var title = h1 ? plainText(h1.textContent) : (meta ? plainText(meta.getAttribute('content')) : '');
+  var img = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]');
+  var tEl = doc.querySelector('[itemprop="totalTime"], time[itemprop="cookTime"]'), yEl = doc.querySelector('[itemprop="recipeYield"]');
+  return { title: cleanTitle(title), ingredients: ings.map(parseIngredientLine).filter(function(i){ return i.name; }), steps: steps, image: img ? img.getAttribute('content') : null,
+    time: tEl ? isoToTime(tEl.getAttribute('datetime') || tEl.getAttribute('content') || plainText(tEl.textContent)) : '', servings: yEl ? yieldFromJson(yEl.getAttribute('content') || yEl.textContent) : '', tags: [] };
+}
+function extractRecipeFromHtml(html){
+  html = String(html || '');
+  var re = /<script[^>]+type=["']?application\/(?:ld\+json|json\+ld)["']?[^>]*>([\s\S]*?)<\/script>/gi, m, best = null;
+  while((m = re.exec(html))){
+    var data = null;
+    try{ data = JSON.parse(sanitiseJsonLd(m[1])); }catch(e){
+      try{ data = JSON.parse(sanitiseJsonLd(m[1]).replace(/,\s*([}\]])/g, '$1')); }catch(e2){ data = null; }
+    }
+    var found = data && findRecipeInJsonLd(data);
+    if(found){
+      var r = recipeFromJson(found);
+      if(!best || r.ingredients.length + r.steps.length > best.ingredients.length + best.steps.length) best = r;
+    }
+  }
+  var dom = null;
+  if(!best || !best.ingredients.length || !best.steps.length) dom = domRecipeFallback(html);
+  if(best && dom){
+    if(!best.ingredients.length) best.ingredients = dom.ingredients;
+    if(!best.steps.length) best.steps = dom.steps;
+    if(!best.image) best.image = dom.image;
+    if(!best.title) best.title = dom.title;
+  } else if(!best) best = dom;
+  if(!best) return null;
+  if(!best.image){
+    var im = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["']/i);
+    if(im) best.image = decodeEntities(im[1]);
+  }
+  if(!best.title){ var tm = html.match(/<title[^>]*>([^<]*)<\/title>/i); if(tm) best.title = cleanTitle(plainText(tm[1])); }
+  return best;
 }
 
 var TIME_RE = /\b\d+(?:\s*[\u2013-]\s*\d+)?\s*(?:minutes?|mins?|hours?|hrs?|seconds?|secs?)\b|\b\d{2,3}\s*\u00b0\s*[CF]?|\b\d{2,3}\s*(?:\u00b0\s*)?[CF]\b|\bgas mark\s*\d+\b|\b\d{2,3}\s*degrees\b/gi;
@@ -4168,6 +4558,13 @@ function extractFromUrl(){
   });
 }
 
+function localResultNote(p, what){
+  var ni = (p.ingredients || []).length, ns = (p.steps || []).length;
+  if(!ni && !ns) return "I couldn't find a recipe in that " + what + ". Fill it in below, or try a clearer " + (what === "photo" ? "photo (flat, well lit, text filling the frame)" : "source") + ".";
+  var bits = [ni + (ni === 1 ? " ingredient" : " ingredients"), ns + (ns === 1 ? " step" : " steps")];
+  var warn = (!ni ? " No ingredients were found." : !ns ? " No method was found." : "");
+  return "Read " + bits.join(" and ") + " (no AI)." + warn + " Please check it over before saving.";
+}
 function extractFromPhotosLocal(){
   var d = ui.draft;
   if(d.photoFiles.length === 0){ d.error = "Add at least one photo first."; render(); return; }
@@ -4175,10 +4572,11 @@ function extractFromPhotosLocal(){
   render();
   loadTesseract().then(function(){
     return Promise.all(d.photoFiles.map(function(f){
-      return Tesseract.recognize(f, 'eng').then(function(result){ return (result.data && result.data.text) || ""; });
+      return ocrOnePhoto(f);
     }));
   }).then(function(texts){
     var parsed = heuristicParseRecipeText(texts.join("\n\n"));
+    d.error = localResultNote(parsed, "photo");
     d.title = parsed.title || "";
     applyMeta(d, parsed);
     d.ingredients = parsed.ingredients.length ? parsed.ingredients : [{name:"",amount:"",unit:""}];
@@ -4224,9 +4622,9 @@ function extractFromUrlLocal(){
     d.mode = "manual";
     d.loading = false;
     if(!parsed.ingredients.length && !parsed.steps.length){
-      d.error = "Couldn't find a structured recipe on that page \u2014 pulled what text I could, so please check it over carefully, or fill it in manually.";
+      d.error = "Couldn't find a recipe on that page \u2014 it may need a login or load its recipe with scripts. Try copying the recipe text and using Paste instead.";
     } else {
-      d.error = "Found this with a best-effort, no-AI read of the page \u2014 double-check the ingredients and steps before saving.";
+      d.error = localResultNote(parsed, "page").replace("(no AI)", "from the page text (no AI)");
     }
     render();
   }
@@ -4240,8 +4638,10 @@ function extractFromUrlLocal(){
         d.ingredients = recipe.ingredients.length ? recipe.ingredients : [{name:"",amount:"",unit:""}];
         d.steps = recipe.steps.length ? recipe.steps : [""];
         if(recipe.image && !d.cover){ d.cover = recipe.image; d.coverIsWebLink = true; }
+        if(recipe.tags && recipe.tags.length && d.tags && !d.tags.length) d.tags = recipe.tags;
         d.mode = "manual";
         d.loading = false;
+        d.error = recipe.ingredients.length && recipe.steps.length ? "" : localResultNote(recipe, "page");
         render();
         return;
       }
@@ -4589,7 +4989,7 @@ function extractFromTextLocal(){
   d.steps = parsed.steps.length ? parsed.steps : [""];
   if(parsed.tags && parsed.tags.length) d.tags = parsed.tags;
   d.mode = "manual";
-  d.error = "Worked this out from your text without AI \u2014 have a quick look over the ingredients and steps before saving.";
+  d.error = localResultNote(parsed, "text");
   render();
 }
 
@@ -5389,6 +5789,7 @@ function attachBookPreviewHandlers(){
   bkFitFrames();
 }
 
+if(window.__RB_TEST){ window.__RB = { heuristicParseRecipeText: heuristicParseRecipeText, extractRecipeFromHtml: extractRecipeFromHtml, parseIngredientLine: parseIngredientLine, cleanOcrText: cleanOcrText, preprocessForOcr: typeof preprocessForOcr === 'function' ? preprocessForOcr : null }; }
 loadState();
 loadReadPrefs();
 (function(){
