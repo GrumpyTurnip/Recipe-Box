@@ -1291,6 +1291,32 @@ function runAI(opts){
       });
   }
 
+  if(active.provider === "gemini"){
+    var gParts = images.map(function(img){ return { inline_data: { mime_type: img.mediaType, data: img.base64 } }; }).concat([{ text: prompt }]);
+    var gBody = { contents: [{ role: "user", parts: gParts }], generationConfig: { maxOutputTokens: Math.max(maxTokens, 2048) } };
+    if(useWebSearch) gBody.tools = [{ google_search: {} }];
+    var gModel = encodeURIComponent(active.model || "gemini-2.5-flash");
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + gModel + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": active.apiKey },
+      body: JSON.stringify(gBody)
+    }).catch(function(err){ var e = new Error("NO_API_ACCESS"); e.cause = err; throw e; })
+      .then(function(res){
+        if(!res.ok){
+          return res.json().catch(function(){ return null; }).then(function(errData){
+            var msg = errData && errData.error && errData.error.message ? errData.error.message : ("API error " + res.status);
+            throw new Error(msg);
+          });
+        }
+        return res.json();
+      }).then(function(data){
+        var cand = data.candidates && data.candidates[0], parts = (cand && cand.content && cand.content.parts) || [];
+        var text = parts.filter(function(x){ return typeof x.text === "string"; }).map(function(x){ return x.text; }).join("\n");
+        if(!text && data.promptFeedback && data.promptFeedback.blockReason) throw new Error("Gemini blocked that request (" + data.promptFeedback.blockReason + ")");
+        return text;
+      });
+  }
+
   /* custom OpenAI */
   var oContent = images.map(function(img){
     return { type: "image_url", image_url: { url: "data:" + img.mediaType + ";base64," + img.base64 } };
@@ -1317,7 +1343,7 @@ function runAI(opts){
     });
 }
 
-var NO_API_MESSAGE = "AI-powered import needs API access. That happens automatically while this file is open inside Claude's chat interface \u2014 outside of it, add your own Claude or OpenAI API key in Settings to keep using this, or use \u201cType it in\u201d instead.";
+var NO_API_MESSAGE = "AI-powered import needs API access. That happens automatically while this file is open inside Claude's chat interface \u2014 outside of it, add your own Claude, OpenAI or Gemini API key in Settings to keep using this, or use \u201cType it in\u201d instead.";
 
 function friendlyErrorMessage(err, fallback){
   if(!err) return fallback;
@@ -3499,18 +3525,22 @@ function renderApiSettingsBlock(){
     html += '<div class="field-group"><label class="field">Provider</label><div class="chip-row">';
     html += '<button class="chip' + (ad.provider==="anthropic"?" active":"") + '" data-api-provider="anthropic">Claude (Anthropic)</button>';
     html += '<button class="chip' + (ad.provider==="openai"?" active":"") + '" data-api-provider="openai">OpenAI</button>';
+    html += '<button class="chip' + (ad.provider==="gemini"?" active":"") + '" data-api-provider="gemini">Google Gemini</button>';
     html += '</div></div>';
 
     html += '<div class="field-group"><label class="field">API key</label>';
-    html += '<input type="password" id="api-key-input" placeholder="' + (ad.provider==="anthropic" ? "sk-ant-..." : "sk-...") + '" value="' + esc(ad.apiKey) + '"></div>';
+    html += '<input type="password" id="api-key-input" placeholder="' + (ad.provider==="anthropic" ? "sk-ant-..." : ad.provider==="gemini" ? "AIza..." : "sk-...") + '" value="' + esc(ad.apiKey) + '"></div>';
 
     html += '<div class="field-group"><label class="field">Model (optional)</label>';
-    html += '<input type="text" id="api-model-input" placeholder="' + (ad.provider==="anthropic" ? "claude-sonnet-5 (default)" : "gpt-4o (default)") + '" value="' + esc(ad.model) + '"></div>';
+    html += '<input type="text" id="api-model-input" placeholder="' + (ad.provider==="anthropic" ? "claude-sonnet-5 (default)" : ad.provider==="gemini" ? "gemini-2.5-flash (default)" : "gpt-4o (default)") + '" value="' + esc(ad.model) + '"></div>';
 
     if(ad.provider === "openai"){
       html += '<p style="font-size:11px;color:var(--ink-soft);">Note: for link/YouTube import and finding cover photos, this automatically uses OpenAI\u2019s web-search-capable model (gpt-4o-search-preview) regardless of the model set above \u2014 that\u2019s required for it to browse the web, and OpenAI bills web searches separately. Some browsers may also block direct calls to OpenAI\u2019s API.</p>';
     }
-    html += '<p style="font-size:11px;color:var(--ink-soft);">Your key is stored only in this browser and sent directly from your browser to ' + (ad.provider==="anthropic"?"Anthropic":"OpenAI") + '\u2019s API when you use import features. It\u2019s never sent to us or stored anywhere else. Avoid saving a key here on a shared or public computer.</p>';
+    if(ad.provider === "gemini"){
+      html += '<p style="font-size:11px;color:var(--ink-soft);">Get a free key at aistudio.google.com/apikey. Link/YouTube import and cover-photo search use Gemini\u2019s built-in Google Search, which may have usage limits on the free tier.</p>';
+    }
+    html += '<p style="font-size:11px;color:var(--ink-soft);">Your key is stored only in this browser and sent directly from your browser to ' + (ad.provider==="anthropic"?"Anthropic":ad.provider==="gemini"?"Google":"OpenAI") + '\u2019s API when you use import features. It\u2019s never sent to us or stored anywhere else. Avoid saving a key here on a shared or public computer.</p>';
 
     html += '<div style="display:flex;gap:8px;margin-top:10px;">';
     html += '<button class="btn btn-primary btn-sm" id="save-api-settings-btn">Save API settings</button>';
@@ -5789,7 +5819,7 @@ function attachBookPreviewHandlers(){
   bkFitFrames();
 }
 
-if(window.__RB_TEST){ window.__RB = { heuristicParseRecipeText: heuristicParseRecipeText, extractRecipeFromHtml: extractRecipeFromHtml, parseIngredientLine: parseIngredientLine, cleanOcrText: cleanOcrText, preprocessForOcr: typeof preprocessForOcr === 'function' ? preprocessForOcr : null }; }
+if(window.__RB_TEST){ window.__RB = { heuristicParseRecipeText: heuristicParseRecipeText, extractRecipeFromHtml: extractRecipeFromHtml, parseIngredientLine: parseIngredientLine, cleanOcrText: cleanOcrText, runAI: runAI, getState: function(){ return state; }, preprocessForOcr: typeof preprocessForOcr === 'function' ? preprocessForOcr : null }; }
 loadState();
 loadReadPrefs();
 (function(){
