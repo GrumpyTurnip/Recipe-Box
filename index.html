@@ -1357,6 +1357,7 @@ var NO_API_MESSAGE = "AI-powered import needs API access. That happens automatic
 function friendlyErrorMessage(err, fallback){
   if(!err) return fallback;
   if(err.message === "NO_API_ACCESS") return NO_API_MESSAGE;
+  if(/exceeded your current quota|RESOURCE_EXHAUSTED|rate.?limit/i.test(err.message || "")) return fallback + " (Google says this key is out of free quota right now \u2014 wait a minute and try again, or try another model name in Settings.)";
   return fallback + " (" + err.message + ")";
 }
 
@@ -1991,7 +1992,25 @@ function generateTidyAI(rec){
   });
 }
 
+/* Gemini's free tier has no Google Search allowance, so for Gemini we read pages ourselves and never use its search tool */
+function usingGemini(){ var a = getActiveProvider(); return a.mode === "custom" && a.provider === "gemini"; }
+function pageTextForAi(url){
+  var isYT = /youtube\.com|youtu\.be/i.test(url);
+  return fetchRawHtml(url).then(function(html){
+    var rec = isYT ? null : extractRecipeFromHtml(html), img = null, text = "";
+    var im = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["']/i);
+    if(im) img = decodeEntities(im[1]);
+    if(rec && (rec.ingredients.length || rec.steps.length)){
+      text = "Title: " + rec.title + "\nTime: " + (rec.time || "") + "\nServings: " + (rec.servings || "") + "\nIngredients:\n" + rec.ingredients.map(function(i){ return [i.amount, i.unit, i.name].join(" ").replace(/\s+/g, " ").trim(); }).join("\n") + "\nMethod:\n" + rec.steps.join("\n");
+      return { text: text, image: rec.image || img };
+    }
+    var yt = isYT ? extractYouTubeDescription(html) : null;
+    if(yt) return { text: yt, image: img };
+    return fetchReadableText(url).catch(function(){ return stripHtmlTags(html); }).then(function(t){ return { text: String(t).slice(0, 20000), image: img }; });
+  });
+}
 function autoFindCoverPhoto(title){
+  if(usingGemini()) return Promise.resolve(null);
   var prompt = "Find one good, directly-linkable photo URL of the dish \"" + title + "\" suitable as a recipe cover image " +
     "(a real food photo, ideally hosted on a recipe or food site, ending in a normal image extension where possible). " +
     "Respond with ONLY valid JSON, no markdown fences, no preamble: {\"imageUrl\": \"https://...\"} or {\"imageUrl\": null} if nothing suitable is found.";
@@ -3547,7 +3566,7 @@ function renderApiSettingsBlock(){
       html += '<p style="font-size:11px;color:var(--ink-soft);">Note: for link/YouTube import and finding cover photos, this automatically uses OpenAI\u2019s web-search-capable model (gpt-4o-search-preview) regardless of the model set above \u2014 that\u2019s required for it to browse the web, and OpenAI bills web searches separately. Some browsers may also block direct calls to OpenAI\u2019s API.</p>';
     }
     if(ad.provider === "gemini"){
-      html += '<p style="font-size:11px;color:var(--ink-soft);">Get a free key at aistudio.google.com/apikey. Link/YouTube import and cover-photo search use Gemini\u2019s built-in Google Search, which may have usage limits on the free tier.</p>';
+      html += '<p style="font-size:11px;color:var(--ink-soft);">Get a free key at aistudio.google.com/apikey. Free keys work: link import reads the page itself and sends only its text to Gemini (Google Search isn\u2019t used, since the free tier doesn\u2019t include it), and covers come from the page\u2019s own photo. If you see a quota message, wait a minute or try a different model name.</p>';
     }
     html += '<p style="font-size:11px;color:var(--ink-soft);">Your key is stored only in this browser and sent directly from your browser to ' + (ad.provider==="anthropic"?"Anthropic":ad.provider==="gemini"?"Google":"OpenAI") + '\u2019s API when you use import features. It\u2019s never sent to us or stored anywhere else. Avoid saving a key here on a shared or public computer.</p>';
 
@@ -4574,9 +4593,20 @@ function extractFromUrl(){
     "Search the web if needed to find its content. Then respond with ONLY valid JSON, no markdown fences, no preamble, in this exact shape:\n" +
     '{"title": "...", "time": "total time e.g. 45 min, or empty if unknown", "servings": "number of portions e.g. 4, or empty if unknown", "ingredients": [{"name":"...","amount":"...","unit":"..."}], "steps": ["...","..."], "tags": ["choose from: ' + ALL_TAGS.join(", ") + '"]}\n' +
     "Keep ingredient amounts and units as given by the source where possible. Keep steps concise and actionable.";
-  runAI({ prompt: prompt, images: [], useWebSearch: true }).then(function(text){
+  var pageImage = null, aiRun;
+  if(usingGemini()){
+    aiRun = pageTextForAi(d.url.trim()).then(function(pg){
+      pageImage = pg.image;
+      var p2 = "Below is the text of a web page or video description that contains a recipe (it may be messy). Turn it into a clean recipe. Respond with ONLY valid JSON, no markdown fences, no preamble, in this exact shape:\n" +
+        '{"title": "...", "time": "total time e.g. 45 min, or empty if unknown", "servings": "number of portions e.g. 4, or empty if unknown", "ingredients": [{"name":"...","amount":"...","unit":"..."}], "steps": ["...","..."], "tags": ["choose from: ' + ALL_TAGS.join(", ") + '"]}\n' +
+        "Keep ingredient amounts and units as given by the source where possible. Keep steps concise and actionable.\n\nPAGE TEXT:\n" + pg.text;
+      return runAI({ prompt: p2, images: [], useWebSearch: false });
+    }, function(){ throw new Error("I couldn't open that page from here. Try copying the recipe text and using Paste instead."); });
+  } else aiRun = runAI({ prompt: prompt, images: [], useWebSearch: true });
+  aiRun.then(function(text){
     var parsed = parseJsonLoose(text);
     d.title = parsed.title || "";
+    if(pageImage && !d.cover){ d.cover = pageImage; d.coverIsWebLink = true; }
     applyMeta(d, parsed);
     d.ingredients = (parsed.ingredients && parsed.ingredients.length) ? parsed.ingredients : [{name:"",amount:"",unit:""}];
     d.steps = (parsed.steps && parsed.steps.length) ? parsed.steps : [""];
@@ -5828,7 +5858,7 @@ function attachBookPreviewHandlers(){
   bkFitFrames();
 }
 
-if(window.__RB_TEST){ window.__RB = { heuristicParseRecipeText: heuristicParseRecipeText, extractRecipeFromHtml: extractRecipeFromHtml, parseIngredientLine: parseIngredientLine, cleanOcrText: cleanOcrText, runAI: runAI, getState: function(){ return state; }, preprocessForOcr: typeof preprocessForOcr === 'function' ? preprocessForOcr : null }; }
+if(window.__RB_TEST){ window.__RB = { heuristicParseRecipeText: heuristicParseRecipeText, extractRecipeFromHtml: extractRecipeFromHtml, parseIngredientLine: parseIngredientLine, cleanOcrText: cleanOcrText, runAI: runAI, pageTextForAi: pageTextForAi, getState: function(){ return state; }, preprocessForOcr: typeof preprocessForOcr === 'function' ? preprocessForOcr : null }; }
 loadState();
 loadReadPrefs();
 (function(){
