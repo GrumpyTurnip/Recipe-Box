@@ -153,6 +153,7 @@
   .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:5px;}
 
   .status-line{font-size:12px;color:var(--ink-soft);margin-top:8px;display:flex;align-items:center;gap:6px;}
+  .api-sync-opt{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;line-height:1.4;}
   .api-feedback{font-size:12px;margin-top:8px;line-height:1.45;}
   .ai-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;width:min(520px,calc(100vw - 32px));box-sizing:border-box;display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--basil);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);font-size:13px;color:var(--ink);}
   .ai-pill.ok{border-color:var(--basil);} .ai-pill.bad{border-color:var(--brick);}
@@ -2373,7 +2374,7 @@ function recipeHash(r){
 function syncableSettings(){
   var s = {};
   Object.keys(state.settings).forEach(function(k){
-    if(k !== 'apiConfig' && k !== 'firebaseConfig' && k !== 'recipeView') s[k] = state.settings[k];   /* the view you're looking at stays on this device */
+    if(k !== 'apiConfig' && k !== 'firebaseConfig' && k !== 'recipeView' && k !== 'syncApiKey') s[k] = state.settings[k];   /* the view you're looking at stays on this device */
   });
   return s;
 }
@@ -2511,6 +2512,34 @@ function initSync(){
 
 function userRef(){ return sync.db.collection('users').doc(sync.user.uid); }
 function recipesRef(){ return userRef().collection('recipes'); }
+/* optional: the AI key can be kept in the account too (plain, behind the owner-only rules) - only if the person ticks the box */
+function apiRef(){ return userRef().collection('meta').doc('api'); }
+function pushApiKeyToCloud(){
+  if(!syncIsActive() || !state.settings.syncApiKey) return Promise.resolve(false);
+  var a = state.settings.apiConfig || {};
+  if(!a.apiKey) return Promise.resolve(false);
+  return apiRef().set({ enabled: !!a.enabled, provider: a.provider || 'anthropic', apiKey: a.apiKey, model: a.model || '', updatedAt: Date.now() }).then(function(){ return true; });
+}
+function removeApiKeyFromCloud(){
+  if(!syncIsActive()) return Promise.resolve(false);
+  return apiRef().delete().then(function(){ return true; });
+}
+function pullApiKeyFromCloud(){
+  if(!syncIsActive()) return;
+  apiRef().get().then(function(doc){
+    if(!doc.exists) return;
+    var d = doc.data() || {}, a = state.settings.apiConfig || {};
+    if(!a.apiKey && d.apiKey){
+      state.settings.apiConfig = { enabled: d.enabled !== false, provider: d.provider || 'anthropic', apiKey: d.apiKey, model: d.model || '' };
+      state.settings.syncApiKey = true;
+      ui.apiDraft = null;
+      saveState(true); render();
+    } else if(a.apiKey && !state.settings.syncApiKey){
+      /* a copy exists in the account but this device didn't opt in: just show the box as ticked so it's easy to remove */
+      state.settings.syncApiKey = true; saveState(true); render();
+    }
+  }).catch(function(){ /* optional extra - ignore */ });
+}
 function metaRef(){ return userRef().collection('meta').doc('state'); }
 
 function startSyncListeners(){
@@ -2537,6 +2566,7 @@ function maybeSyncReady(){
   if(sync.ready || !sync.gotRecipes || !sync.gotMeta) return;
   sync.ready = true;
   pushChanges();
+  pullApiKeyFromCloud();
   if(ui.pendingShare) render();
   resolveShareId();
 }
@@ -2604,7 +2634,7 @@ function applyRemoteMeta(doc){
     state.shopping.forEach(function(s){ ids[s.id] = true; });
     (data.shopping || []).forEach(function(s){ if(!ids[s.id]){ state.shopping.push(s); ids[s.id] = true; } });
     Object.keys(data.settings || {}).forEach(function(k){
-      if(k !== 'apiConfig' && k !== 'firebaseConfig' && k !== 'recipeView') state.settings[k] = data.settings[k];
+      if(k !== 'apiConfig' && k !== 'firebaseConfig' && k !== 'recipeView' && k !== 'syncApiKey') state.settings[k] = data.settings[k];
     });
     meta.metaSynced = true;
     meta.metaHash = null;               /* forces the merged result to be pushed */
@@ -2616,7 +2646,7 @@ function applyRemoteMeta(doc){
   state.pantry = data.pantry || [];
   state.shopping = data.shopping || [];
   Object.keys(data.settings || {}).forEach(function(k){
-    if(k !== 'apiConfig' && k !== 'firebaseConfig' && k !== 'recipeView') state.settings[k] = data.settings[k];
+    if(k !== 'apiConfig' && k !== 'firebaseConfig' && k !== 'recipeView' && k !== 'syncApiKey') state.settings[k] = data.settings[k];
   });
   meta.metaUpdatedAt = remoteTs;
   meta.metaHash = currentMetaHash();
@@ -3730,6 +3760,12 @@ function renderApiSettingsBlock(){
     html += '<button class="btn btn-ghost btn-sm" id="test-api-settings-btn">Test connection</button>';
     html += '<button class="btn btn-ghost btn-sm" id="clear-api-settings-btn">Remove key</button>';
     html += '</div>';
+    if(syncIsActive()){
+      html += '<label class="api-sync-opt"><input type="checkbox" id="api-sync-check"' + (state.settings.syncApiKey ? ' checked' : '') + '> <span><strong>Also save this key in my Recipe Box account</strong> so it\u2019s on all my devices.</span></label>';
+      html += '<p style="font-size:11px;color:var(--ink-soft);margin:2px 0 0 24px;"><strong>Please note:</strong> it is stored as plain text in your private Firebase database. Only your login can read it through the app\u2019s rules, but anyone with access to your Firebase project (including you, in the Firebase console) could see it. Use a key you can revoke, and don\u2019t tick this on a shared account. Untick the box any time to delete it from your account.</p>';
+    } else {
+      html += '<p style="font-size:11px;color:var(--ink-soft);margin-top:8px;">Sign in to sync (above) if you\u2019d like the option to keep this key in your account for all your devices.</p>';
+    }
     html += '<div id="api-feedback" class="api-feedback" aria-live="polite">' + (ui.apiFeedback ? ui.apiFeedback : '') + '</div>';
   }
   var sv = state.settings.apiConfig;
@@ -4402,7 +4438,24 @@ function attachSettingsHandlers(){
     state.settings.apiConfig = { enabled: ad.enabled, provider: ad.provider, apiKey: ad.apiKey.trim(), model: ad.model.trim() };
     ui.apiFeedback = ad.apiKey.trim() ? '<span style="color:var(--basil-dark);font-weight:600;">\u2713 Saved on this device.</span> Tap \u201cTest connection\u201d to check the key works.' : '<span style="color:var(--brick);">No key entered \u2014 nothing to save yet.</span>';
     saveState();
+    if(state.settings.syncApiKey && ad.apiKey.trim()) pushApiKeyToCloud().catch(function(){});
     setTimeout(function(){ var f = document.getElementById('api-feedback'); if(f) f.scrollIntoView && f.scrollIntoView({ block: 'nearest' }); }, 50);
+  };
+  var syncChk = document.getElementById('api-sync-check');
+  if(syncChk) syncChk.onchange = function(){
+    syncApiDraftFromDom();
+    if(syncChk.checked){
+      if(!ad.apiKey.trim()){ syncChk.checked = false; ui.apiFeedback = '<span style="color:var(--brick);">Paste and save a key first, then tick the box.</span>'; render(); return; }
+      if(!confirm("Save your API key in your Recipe Box account?\n\nIt is stored as plain text in your private Firebase database. Only your login can read it through the app, but anyone with access to your Firebase project could see it. You can untick the box any time to delete it from your account.")){ syncChk.checked = false; return; }
+      state.settings.apiConfig = { enabled: ad.enabled, provider: ad.provider, apiKey: ad.apiKey.trim(), model: ad.model.trim() };
+      state.settings.syncApiKey = true; saveState(true);
+      pushApiKeyToCloud().then(function(){ ui.apiFeedback = '<span style="color:var(--basil-dark);font-weight:600;">\u2713 Saved in your account.</span> It will appear on your other devices when you sign in. Untick to remove it.'; render(); })
+        .catch(function(err){ state.settings.syncApiKey = false; saveState(true); ui.apiFeedback = '<span style="color:var(--brick);">Couldn\u2019t save it to your account (' + esc(friendlySyncError(err)) + ').</span>'; render(); });
+    } else {
+      state.settings.syncApiKey = false; saveState(true);
+      removeApiKeyFromCloud().then(function(){ ui.apiFeedback = '<span style="color:var(--basil-dark);font-weight:600;">\u2713 Removed from your account.</span> It stays on this device only.'; render(); })
+        .catch(function(err){ ui.apiFeedback = '<span style="color:var(--brick);">Couldn\u2019t reach your account to remove it (' + esc(friendlySyncError(err)) + '). Try again.</span>'; state.settings.syncApiKey = true; render(); });
+    }
   };
   var testApiBtn = document.getElementById('test-api-settings-btn');
   if(testApiBtn) testApiBtn.onclick = function(){
@@ -4424,6 +4477,7 @@ function attachSettingsHandlers(){
   if(clearApiBtn) clearApiBtn.onclick = function(){
     ui.apiDraft = { enabled: false, provider: "anthropic", apiKey: "", model: "" };
     state.settings.apiConfig = { enabled: false, provider: "anthropic", apiKey: "", model: "" };
+    if(state.settings.syncApiKey){ state.settings.syncApiKey = false; removeApiKeyFromCloud().catch(function(){}); }
     saveState();
   };
 
