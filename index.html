@@ -2238,6 +2238,13 @@ function restoreFromSnapshots(){
   saveState();
   return list.length;
 }
+function renderOfflineBlock(){
+  var line;
+  if(offlineState.ready) line = '<strong style="color:var(--basil-dark);">\u2713 Ready to use offline.</strong> This page is saved on this device, so it opens without a connection. Your recipes are always kept on the device too. (Importing with AI, sync and sharing need a connection.)';
+  else if(!offlineState.supported) line = 'Offline use needs the app to be opened from its web address (https), not from a downloaded file, and not in a private window.';
+  else line = 'Setting up offline use\u2026 open the app once while online and keep this page open for a moment. If this doesn\u2019t change, make sure <code>sw.js</code> sits next to <code>index.html</code> on your site' + (offlineState.error ? ' (' + esc(offlineState.error.slice(0, 80)) + ')' : '') + '.';
+  return '<div class="card-block"><h4>Offline</h4><p style="font-size:13px;margin-top:-4px;">' + line + '</p></div>';
+}
 function renderRecoverBlock(){
   var miss = missingFromSnapshots();
   if(!miss.length) return '';
@@ -3704,6 +3711,7 @@ function renderSettings(){
   html += '</div></div>';
   html += '<p style="font-size:12px;color:var(--ink-soft);">Quantities in method and Method detail can also be switched for a single recipe from its page. Quick and Guided versions are created the first time you switch a recipe to them, then remembered.</p></div>';
 
+  html += renderOfflineBlock();
   html += renderSyncSettingsBlock();
   html += renderRecoverBlock();
   html += renderApiSettingsBlock();
@@ -6098,6 +6106,16 @@ function attachBookPreviewHandlers(){
   bkFitFrames();
 }
 
+/* offline: a service worker keeps a copy of this page after the first visit (needs the page to be served over https, alongside sw.js) */
+var offlineState = { supported: ('serviceWorker' in navigator), ready: false, error: '' };
+(function(){
+  if(!offlineState.supported || !/^https?:$/.test(location.protocol)) { offlineState.supported = false; return; }
+  try{
+    navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }).then(function(){
+      offlineState.ready = true; if(ui && ui.tab === 'settings') render();
+    }).catch(function(err){ offlineState.error = String((err && err.message) || err); });
+  }catch(e){ offlineState.error = String(e); }
+})();
 if(window.__RB_TEST){ window.__RB = { heuristicParseRecipeText: heuristicParseRecipeText, extractRecipeFromHtml: extractRecipeFromHtml, parseIngredientLine: parseIngredientLine, cleanOcrText: cleanOcrText, runAI: runAI, pageTextForAi: pageTextForAi, getState: function(){ return state; }, preprocessForOcr: typeof preprocessForOcr === 'function' ? preprocessForOcr : null }; }
 loadState();
 loadReadPrefs();
