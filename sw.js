@@ -3,6 +3,7 @@
    Your recipes themselves already live on your device; this just caches the page. */
 var CACHE = 'recipe-box-shell-v1';
 var EXT = 'recipe-box-libs-v1';
+var IMG = 'recipe-box-images-v1';
 var EXT_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'tessdata.projectnaptha.com'];
 var scope = self.registration.scope;
 var PAGE = scope + 'index.html';
@@ -18,7 +19,7 @@ self.addEventListener('install', function(e){
 self.addEventListener('activate', function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
-      return Promise.all(keys.filter(function(k){ return k !== CACHE && k !== EXT; }).map(function(k){ return caches.delete(k); }));
+      return Promise.all(keys.filter(function(k){ return k !== CACHE && k !== EXT && k !== IMG; }).map(function(k){ return caches.delete(k); }));
     }).then(function(){ return self.clients.claim(); })
   );
 });
@@ -59,6 +60,24 @@ self.addEventListener('fetch', function(e){
     if(req.mode === 'navigate' || url.pathname === new URL(PAGE).pathname || url.pathname === new URL(scope).pathname){
       e.respondWith(networkFirstPage(req));
     }
+    return;
+  }
+  if(req.destination === 'image'){
+    /* recipe cover photos that live on other websites: keep the ones you've looked at so they still show offline */
+    e.respondWith(
+      caches.open(IMG).then(function(c){
+        return c.match(req).then(function(hit){
+          var net = fetch(req).then(function(res){
+            if(res && (res.ok || res.type === 'opaque')){
+              c.put(req, res.clone());
+              c.keys().then(function(keys){ if(keys.length > 120) c.delete(keys[0]); });
+            }
+            return res;
+          }).catch(function(){ return hit; });
+          return hit || net;
+        });
+      })
+    );
     return;
   }
   var isLib = EXT_HOSTS.indexOf(url.hostname) !== -1 || (url.hostname === 'www.gstatic.com' && url.pathname.indexOf('/firebasejs/') === 0);

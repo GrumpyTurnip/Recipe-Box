@@ -1219,6 +1219,51 @@ function splitSentences(text){
 function stepHasTimingOrTemp(sentence){ TIME_RE.lastIndex = 0; var r = TIME_RE.test(sentence); TIME_RE.lastIndex = 0; return r; }
 
 /* no-AI quick version: keep the action and anything with a time or temperature, drop padding, then merge short neighbours */
+/* ---------- a built-in "guided" version that works with no AI and no connection ----------
+   It keeps every step as written and adds the kind of cue a patient cook would give: what to look for, roughly how long, and the usual slip. */
+var GUIDE_CUES = [
+  [/\bpre-?heat\b/i, /\b(?:15|20)\s*(?:minutes|mins?)\b|\bfully\b/i, "Give the oven a full 15–20 minutes to reach temperature — most ovens beep before they’re truly hot inside."],
+  [/\b(sauté|saute|sweat|soften|fry)\b.*\b(onions?|shallots?|leeks?)\b|\b(onions?|shallots?|leeks?)\b.*\b(sauté|saute|sweat|soften|fry|cook)\b/i, /\buntil\b|\bminutes?\b|\bmins?\b/i, "Cook gently until soft and see-through (about 5–8 minutes) — you want sweet, not browned. Too hot a pan is the usual slip."],
+  [/\bgarlic\b/i, /\bseconds?\b|\bfragrant\b|\bminute\b/i, "Garlic burns in seconds and turns bitter, so stir it for under a minute, just until it smells fragrant."],
+  [/\b(sear|brown)\b/i, /\bgolden\b|\bdeep\b|\bcrust\b/i, "Don’t crowd the pan, and leave the food alone until it releases easily — you’re looking for a deep golden-brown crust."],
+  [/\bstir[- ]?fry\b/i, /\bbatches\b|\bvery hot\b/i, "Get the pan properly hot first and cook in batches; a crowded pan steams instead of fries."],
+  [/\b(simmer|simmering)\b/i, /\bgentle\b|\bbubbl/i, "Keep it at a gentle simmer — small bubbles lazily breaking the surface, not a rolling boil."],
+  [/\bbring\b.*\bto (?:the )?boil\b|\bboil\b/i, /\bsalt/i, "Wait for big, steady bubbles before you add anything, and salt the water well if it’s for pasta, rice or veg."],
+  [/\b(pasta|spaghetti|noodles|linguine|penne|tagliatelle)\b/i, /\bal dente\b|\bbite\b/i, "Taste a piece a minute or two before the packet time — it should still have a little bite. Keep a mugful of the cooking water before draining."],
+  [/\brice\b/i, /\bfluff\b|\blid\b|\brinse/i, "Resist lifting the lid while it cooks, then rest it covered for a few minutes and fluff with a fork."],
+  [/\b(cream|beat)\b.*\b(butter|sugar)\b/i, /\bpale\b|\bfluffy\b/i, "Beat for a good 3–5 minutes until noticeably paler and fluffy — it’s what makes the sponge light."],
+  [/\b(whisk|beat)\b.*\begg whites?\b|\begg whites?\b.*\b(whisk|beat)\b/i, /\bpeaks?\b/i, "Make sure the bowl is spotless and dry; whisk until the peaks stand up when you lift the whisk."],
+  [/\bfold\b/i, /\bgent/i, "Fold gently with a big spoon or spatula — cut down the middle, scoop under and turn — so you keep the air in."],
+  [/\bknead\b/i, /\belastic\b|\bsmooth\b/i, "Knead until smooth and stretchy (about 8–10 minutes by hand). Press it with a finger — it should spring back slowly."],
+  [/\b(prove|proof|rise)\b/i, /\bdoubl/i, "It’s ready when roughly doubled and a floured finger leaves a dent that fills back slowly. A cold kitchen just takes longer."],
+  [/\b(rest|stand|leave to rest|set aside)\b/i, /\bdon’t\b|\bdon't\b/i, "Don’t skip the rest — it lets the juices settle or the texture set, and cutting early spoils it."],
+  [/\breduce\b/i, /\bcoats?\b|\bspoon\b/i, "It’s ready when it coats the back of a spoon and a finger drawn through it leaves a clean line."],
+  [/\bmelt\b.*\bchocolate\b|\bchocolate\b.*\bmelt\b/i, /\bwater\b|\bseize\b/i, "Keep the heat low and everything dry — a drop of water can make chocolate seize into a grainy lump."],
+  [/\b(bake|roast)\b/i, /\bskewer\b|\bgolden\b|\bchecks?\b|\bcheck\b/i, "Start checking a few minutes before the time — ovens vary. Golden colour and a clean skewer (for bakes) are better guides than the clock."],
+  [/\b(grill|barbecue|bbq|griddle)\b/i, /\bturn\b|\bflip\b/i, "Turn it once, when it lifts away easily; if it sticks, give it another minute."],
+  [/\b(chop|dice|slice|cut)\b/i, /\bsize\b|\bevenly\b|\bsame\b/i, "Cut pieces roughly the same size so they cook at the same speed."],
+  [/\bmarinat/i, /\bfridge\b|\brefrigerat/i, "Keep it covered in the fridge while it marinates, and let it come back toward room temperature before cooking."],
+  [/\b(cool|cooling)\b/i, /\bcompletely\b|\bfully\b/i, "Let it cool properly before slicing or icing — warm bakes crumble and icing melts."],
+  [/\b(season|taste)\b/i, /\bgradually\b|\blittle at a time\b|\btaste\b/i, "Add salt and pepper a little at a time and taste as you go — you can add more, but you can’t take it out."],
+  [/\bgrease\b|\bline\b.*\b(tin|pan)\b/i, /\bparchment\b|\bbaking paper\b/i, "Don’t skip this — baking paper in the base means nothing sticks when you turn it out."],
+  [/\b(deglaze|scrape)\b/i, /\bbrowned bits\b|\bflavour\b/i, "Scrape up the browned bits on the base of the pan — that’s where a lot of the flavour is."],
+  [/\bcurry paste\b|\bspices?\b.*\b(fry|toast|cook)\b|\b(fry|toast|cook)\b.*\bspices?\b/i, /\bfragrant\b|\baroma\b/i, "Stir constantly for a minute or so until it smells fragrant — spices scorch quickly and go bitter."]
+];
+function localGuidedSteps(recipe){
+  var used = 0;
+  return (recipe.steps || []).map(function(step){
+    var text = String(step || '').trim(), cues = [], i;
+    for(i = 0; i < GUIDE_CUES.length && cues.length < 2; i++){
+      var rule = GUIDE_CUES[i];
+      if(rule[0].test(text) && !rule[1].test(text)){ if(cues.indexOf(rule[2]) === -1) cues.push(rule[2]); }
+    }
+    if(!cues.length) return text;
+    used++;
+    var end = /[.!?]$/.test(text) ? text : text + '.';
+    return end + ' Tip: ' + cues.join(' ');
+  });
+}
+
 function localQuickSteps(recipe){
   var steps = (recipe.steps || []).map(function(step){
     var sentences = splitSentences(step);
@@ -1423,11 +1468,13 @@ function setMethodLevel(r, level){
   if(level === "detailed"){ ui.detailLevelOverride = "detailed"; render(); return; }
   var key = level === "quick" ? "stepsQuick" : "stepsGuided";
   var ai = getActiveProvider().mode !== "none";
-  var upgradeLocal = ai && level === "quick" && r.quickSource === "local";   /* a no-AI quick version gets upgraded once AI is available */
+  var upgradeLocal = ai && ((level === "quick" && r.quickSource === "local") || (level === "guided" && r.guidedSource === "local"));   /* a built-in version gets upgraded once AI is available */
   if(r[key] && r[key].length && !upgradeLocal){ ui.detailLevelOverride = level; render(); return; }
   if(level === "guided" && !ai){
-    ui.detailNote = "The guided version is written by AI. Add your API key in Settings (or open this inside Claude) to switch it on.";
-    render(); return;
+    r.stepsGuided = localGuidedSteps(r); r.guidedSource = "local";
+    ui.detailLevelOverride = "guided";
+    ui.detailNote = "Built-in guide (works offline): your steps as written, plus tips on what to look for and common slips. Connect an AI key in Settings for a fuller, recipe-specific rewrite.";
+    saveState(); return;
   }
   if(!ai){
     r.stepsQuick = localQuickSteps(r); r.quickSource = "local";
@@ -1439,7 +1486,7 @@ function setMethodLevel(r, level){
   render();
   var gen = level === "quick" ? generateQuickSteps(r) : generateGuidedSteps(r);
   gen.then(function(steps){
-    r[key] = steps; if(level === "quick") r.quickSource = "ai";
+    r[key] = steps; if(level === "quick") r.quickSource = "ai"; else r.guidedSource = "ai";
     ui.summarizeLoadingId = null; ui.detailLevelOverride = level;
     saveState();
   }).catch(function(err){
@@ -1450,8 +1497,10 @@ function setMethodLevel(r, level){
       ui.detailNote = "The AI wasn't reachable, so this is a simple shortening instead. Tap Regenerate to try the AI again.";
       saveState();
     } else {
-      ui.detailNote = friendlyErrorMessage(err, "Couldn't write the guided version right now. Try again in a moment.");
-      render();
+      r.stepsGuided = localGuidedSteps(r); r.guidedSource = "local";
+      ui.detailLevelOverride = "guided";
+      ui.detailNote = "The AI wasn't reachable, so this is the built-in guide instead (your steps plus tips). Tap Regenerate to try the AI again.";
+      saveState();
     }
   });
 }
@@ -2243,7 +2292,10 @@ function renderOfflineBlock(){
   if(offlineState.ready) line = '<strong style="color:var(--basil-dark);">\u2713 Ready to use offline.</strong> This page is saved on this device, so it opens without a connection. Your recipes are always kept on the device too. (Importing with AI, sync and sharing need a connection.)';
   else if(!offlineState.supported) line = 'Offline use needs the app to be opened from its web address (https), not from a downloaded file, and not in a private window.';
   else line = 'Setting up offline use\u2026 open the app once while online and keep this page open for a moment. If this doesn\u2019t change, make sure <code>sw.js</code> sits next to <code>index.html</code> on your site' + (offlineState.error ? ' (' + esc(offlineState.error.slice(0, 80)) + ')' : '') + '.';
-  return '<div class="card-block"><h4>Offline</h4><p style="font-size:13px;margin-top:-4px;">' + line + '</p></div>';
+  var tools = ui.photoToolsMsg ? '<p style="font-size:12px;margin:8px 0 0;">' + ui.photoToolsMsg + '</p>' : '';
+  return '<div class="card-block"><h4>Offline</h4><p style="font-size:13px;margin-top:-4px;">' + line + '</p>' +
+    '<p style="font-size:12px;color:var(--ink-soft);margin:8px 0 6px;">Reading recipes from photos downloads some tools the first time (about 15 MB). Get them now, while you\u2019re online, so photo import works offline later.</p>' +
+    '<button class="btn btn-ghost btn-sm" id="photo-tools-btn"' + (ui.photoToolsBusy ? ' disabled' : '') + '>' + (ui.photoToolsBusy ? 'Downloading\u2026' : 'Download photo-reading tools') + '</button>' + tools + '</div>';
 }
 function renderRecoverBlock(){
   var miss = missingFromSnapshots();
@@ -3551,7 +3603,9 @@ function renderRecipeDetail(r){
   html += '</div>';
   if(level !== "detailed" && getActiveProvider().mode !== "none" && !summarizing) html += '<button class="back-link" style="margin:0;" id="regen-level-btn">Regenerate</button>';
   html += '</div>';
-  html += '<p class="mb-cap">' + captions[level] + '</p>';
+  var capText = captions[level];
+  if(level === "guided" && r.guidedSource !== "ai") capText = "Taking it slow: your steps as written, plus tips on what to look for and the usual slips (built-in guide \u2014 works offline).";
+  html += '<p class="mb-cap">' + capText + '</p>';
   if(level === "detailed" && detailLevel !== "detailed" && !summarizing) html += '<p class="mb-cap">Your default is ' + (detailLevel === "quick" ? "Quick" : "Guided") + ' \u2014 tap it above to create that version for this recipe.</p>';
   if(summarizing) html += '<div class="status-line"><span class="spinner"></span> ' + (ui.detailLoadingLevel === "guided" ? "Writing the guided version\u2026" : "Condensing the method\u2026") + '</div>';
   if(ui.detailNote) html += '<p class="mb-note">' + esc(ui.detailNote) + '</p>';
@@ -3707,7 +3761,7 @@ function renderSettings(){
   html += '<div class="field-group"><label class="field">Default method detail</label><div class="chip-row">';
   html += '<button class="chip' + (s.detailLevel==="quick"?" active":"") + '" data-set-detail="quick">Quick \u2014 short on time</button>';
   html += '<button class="chip' + (s.detailLevel==="detailed"?" active":"") + '" data-set-detail="detailed">Full \u2014 as written</button>';
-  html += '<button class="chip' + (s.detailLevel==="guided"?" active":"") + '" data-set-detail="guided">Guided \u2014 take it slow (AI)</button>';
+  html += '<button class="chip' + (s.detailLevel==="guided"?" active":"") + '" data-set-detail="guided">Guided \u2014 take it slow</button>';
   html += '</div></div>';
   html += '<p style="font-size:12px;color:var(--ink-soft);">Quantities in method and Method detail can also be switched for a single recipe from its page. Quick and Guided versions are created the first time you switch a recipe to them, then remembered.</p></div>';
 
@@ -3965,6 +4019,19 @@ function attachHandlers(){
   attachAiPillHandlers();
   var settingsExportBtn = document.getElementById('settings-export-btn');
   if(settingsExportBtn) settingsExportBtn.onclick = exportBackup;
+  var photoToolsBtn = document.getElementById('photo-tools-btn');
+  if(photoToolsBtn) photoToolsBtn.onclick = function(){
+    ui.photoToolsBusy = true; ui.photoToolsMsg = ''; render();
+    loadTesseract().then(function(){
+      var cv = document.createElement('canvas'); cv.width = 240; cv.height = 70;
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 240, 70); cx.fillStyle = '#000'; cx.font = '28px sans-serif'; cx.fillText('2 eggs', 10, 45);
+      return Tesseract.recognize(cv, 'eng');
+    }).then(function(){
+      ui.photoToolsBusy = false; ui.photoToolsMsg = '<strong style="color:var(--basil-dark);">\u2713 Photo-reading tools downloaded.</strong>' + (offlineState.ready ? ' They\u2019re saved for offline use.' : ' (They\u2019ll be saved for offline once the offline setup above is ready.)'); render();
+    }).catch(function(err){
+      ui.photoToolsBusy = false; ui.photoToolsMsg = '<span style="color:var(--brick);">Couldn\u2019t download them (' + esc(String((err && err.message) || err).slice(0, 80)) + '). Check your connection and try again.</span>'; render();
+    });
+  };
   var recoverBtn = document.getElementById('recover-btn');
   if(recoverBtn) recoverBtn.onclick = function(){ var n = restoreFromSnapshots(); alert(n + " recipe" + (n === 1 ? "" : "s") + " restored."); };
   var importInput = document.getElementById('import-input');
