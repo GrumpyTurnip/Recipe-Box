@@ -271,12 +271,15 @@
   .bk-nav:disabled{opacity:.2;cursor:default;}
   .bk-page-wrap{max-width:900px;margin:0 auto;}
   #bk-print{display:none;}
-  .bk-page{position:relative;overflow:hidden;box-sizing:border-box;background:#fff;color:#2b2a26;font-family:Georgia,'Times New Roman',serif;line-height:1.38;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-  .bk-inner{position:absolute;top:0;left:0;right:0;bottom:0;box-sizing:border-box;overflow:hidden;}
-  .bk-num{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:8pt;color:#777;}
+  .bk-page{position:relative;overflow:hidden;box-sizing:border-box;background:var(--bk-paper,#fff);color:var(--bk-ink,#2b2a26);font-family:var(--bk-body,Georgia,serif);line-height:1.38;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .bk-trim{position:absolute;box-sizing:border-box;}
+  .bk-inner{position:absolute;top:0;left:0;right:0;bottom:0;box-sizing:border-box;overflow:hidden;z-index:1;}
+  .bk-fullphoto .bk-inner,.bk-frontcover .bk-inner,.bk-backcover .bk-inner{overflow:visible;padding:0 !important;}
+  .bk-num{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:8pt;color:var(--bk-ink,#777);opacity:.6;z-index:2;}
+  .bk-page .bk-title,.bk-page .bk-booktitle,.bk-page .bk-h{font-family:var(--bk-head,Georgia,serif);}
   .bk-page .bk-title{font-size:1.9em;line-height:1.15;margin:0 0 .25em;font-weight:700;}
   .bk-page .bk-title small{font-size:.5em;font-weight:400;opacity:.7;}
-  .bk-meta{font-size:.85em;color:#666;margin-bottom:.6em;}
+  .bk-meta{font-size:.85em;opacity:.7;margin-bottom:.6em;}
   .bk-tags{font-size:.72em;text-transform:uppercase;letter-spacing:.08em;color:var(--bk-accent);margin:.3em 0 .6em;}
   .bk-h{font-size:.78em;text-transform:uppercase;letter-spacing:.12em;color:var(--bk-accent);margin:.9em 0 .45em;border-bottom:1px solid var(--bk-accent);padding-bottom:.2em;font-weight:700;}
   .bk-ings{list-style:none;margin:0;padding:0;}
@@ -285,8 +288,10 @@
   .bk-ings.two li{-webkit-column-break-inside:avoid;break-inside:avoid;}
   .bk-steps{margin:0;padding-left:1.5em;}
   .bk-steps li{margin:0 0 .5em;padding-left:.2em;}
-  .bk-note{margin-top:.9em;padding:.6em .8em;border-left:3px solid var(--bk-accent);background:rgba(0,0,0,.04);font-size:.9em;font-style:italic;}
+  .bk-steps li::marker{color:var(--bk-accent);font-weight:700;}
+  .bk-note{margin-top:.9em;padding:.6em .8em;border-left:3px solid var(--bk-accent);background:var(--bk-wash);font-size:.9em;font-style:italic;}
   .bk-photo{display:block;width:100%;object-fit:cover;margin:0 0 .9em;border-radius:2px;}
+  .bk-photo.edge{border-radius:0;max-width:none;}
   .bk-titlepage .bk-fit{position:absolute;top:50%;left:0;right:0;padding:0 10mm;text-align:center;-webkit-transform:translateY(-50%);transform:translateY(-50%);}
   .bk-booktitle{font-size:2.9em;line-height:1.1;margin:.2em 0;font-weight:700;}
   .bk-sub{font-size:1.2em;font-style:italic;opacity:.85;margin:.4em 0;}
@@ -299,27 +304,101 @@
   .bk-toc{list-style:none;padding:0;margin:0;}
   .bk-toc li{display:flex;align-items:baseline;padding:.28em 0;}
   .bk-toc li span{max-width:80%;}
-  .bk-toc li i{flex:1;border-bottom:1px dotted #999;margin:0 .4em;min-width:1em;}
-  .bk-lines{height:280mm;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 8.2mm,#c9c4b8 8.2mm,#c9c4b8 8.5mm);}
-  .bk-frontcover,.bk-backcover{background:var(--bk-accent) !important;color:#fff;}
-  .bk-frontcover .bk-inner,.bk-backcover .bk-inner{padding:0 !important;}
-  .bk-covertext{position:absolute;left:0;right:0;top:50%;padding:0 10mm;text-align:center;-webkit-transform:translateY(-50%);transform:translateY(-50%);}
-  .bk-frontcover.withphoto .bk-covertext{top:58%;bottom:0;-webkit-transform:none;transform:none;padding-top:9mm;}
-  .bk-coverphoto{position:absolute;top:0;left:0;width:100%;height:58%;object-fit:cover;}
-  .bk-backtext{position:absolute;left:0;right:0;bottom:16mm;text-align:center;font-size:1.1em;}
-  .bk-backtext small{opacity:.8;}
-  .bk-classic{background:#fffdf7;}
-  .bk-classic .bk-title,.bk-classic .bk-meta,.bk-classic .bk-tags{text-align:center;}
-  .bk-classic .bk-title{font-weight:400;}
-  .bk-classic .bk-title:after{content:'';display:block;width:2.5em;height:2px;background:var(--bk-accent);margin:.35em auto 0;}
-  .bk-modern{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#fff;}
-  .bk-modern .bk-inner{border-top:7mm solid var(--bk-accent);}
-  .bk-modern .bk-title{font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:1.6em;}
-  .bk-modern.bk-frontcover .bk-inner,.bk-modern.bk-backcover .bk-inner{border-top:none;}
-  .bk-rustic{background:#f4e9d3;color:#3b2d1f;font-family:'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;}
-  .bk-rustic:before{content:'';position:absolute;top:5mm;left:5mm;right:5mm;bottom:5mm;border:1px solid var(--bk-accent);pointer-events:none;}
-  .bk-rustic .bk-title{font-style:italic;font-weight:400;}
-  .bk-rustic.bk-frontcover:before,.bk-rustic.bk-backcover:before{border-color:rgba(255,255,255,.6);}
+  .bk-toc li i{flex:1;border-bottom:1px dotted currentColor;opacity:.9;margin:0 .4em;min-width:1em;}
+  .bk-lines{height:280mm;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 8.2mm,var(--bk-accent) 8.2mm,var(--bk-accent) 8.45mm);opacity:.35;}
+  /* full-bleed pictures run past the page edge into the printer's bleed */
+  .bk-bleedimg{position:absolute;left:calc(-1 * var(--bk-b,0mm));top:calc(-1 * var(--bk-b,0mm));width:calc(100% + 2 * var(--bk-b,0mm));height:calc(100% + 2 * var(--bk-b,0mm));object-fit:cover;display:block;}
+  .bk-art{display:block;}
+  .bk-art .c1{fill:var(--bk-accent);} .bk-art .c2{fill:var(--bk-tint);} .bk-art .c3{fill:var(--bk-deep);} .bk-art .c4{fill:var(--bk-paper);}
+  .bk-bleedsvg{position:absolute;left:calc(-1 * var(--bk-b,0mm));top:calc(-1 * var(--bk-b,0mm));width:calc(100% + 2 * var(--bk-b,0mm));height:calc(100% + 2 * var(--bk-b,0mm));}
+  .bk-bleedsvg.soft{opacity:.55;}
+  .bk-fill{width:100%;height:100%;}
+  .bk-fullcap{position:absolute;left:0;right:0;bottom:0;padding:12mm 10mm 12mm;color:#fff;font-family:var(--bk-head);font-size:1.25em;text-align:center;background:-webkit-linear-gradient(top,rgba(0,0,0,0),rgba(0,0,0,.62));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.62));}
+  .bk-herotext{position:absolute;left:0;right:0;bottom:0;padding:16mm 10mm 12mm;color:#fff;text-align:center;background:-webkit-linear-gradient(top,rgba(0,0,0,0),rgba(0,0,0,.7));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.7));}
+  .bk-herotext .bk-title{font-size:2.3em;margin:0;color:#fff;}
+  .bk-herotext .bk-meta{color:#fff;opacity:.9;margin:.3em 0 0;}
+  /* front matter */
+  .bk-handnote{font-family:'Caveat','Segoe Script','Bradley Hand',cursive;font-size:1.65em;line-height:1.4;padding-top:10%;}
+  .bk-sign{font-family:'Caveat','Segoe Script','Bradley Hand',cursive;font-size:1.7em;margin-top:1.2em;text-align:right;color:var(--bk-accent);}
+  .bk-dedpage .bk-sign{text-align:center;}
+  .bk-quotepage .bk-fit{position:absolute;top:50%;left:0;right:0;padding:0 12mm;-webkit-transform:translateY(-50%);transform:translateY(-50%);text-align:center;}
+  .bk-qmark{font-family:var(--bk-head);font-size:5em;line-height:.6;color:var(--bk-accent);}
+  .bk-quote blockquote{margin:.2em 0 0;font-family:var(--bk-head);font-style:italic;font-size:1.6em;line-height:1.3;}
+  .bk-qby{margin-top:1em;font-size:.9em;letter-spacing:.1em;text-transform:uppercase;opacity:.75;}
+  .bk-storyimg{display:block;width:calc(100% + 2 * 12.6mm);max-width:none;margin:-12.6mm -12.6mm 1em;object-fit:cover;}
+  .bk-storytext{text-align:left;}
+  /* covers */
+  .bk-frontcover,.bk-backcover{color:#fff;background:var(--bk-accent) !important;}
+  .bk-frontcover.plain,.bk-backcover.plain{background:var(--bk-accent) !important;}
+  .bk-covertext{position:absolute;left:0;right:0;padding:0 10mm;text-align:center;z-index:2;}
+  .bk-covertext.label{top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);}
+  .bk-label{background:var(--bk-paper);color:var(--bk-ink);padding:9mm 7mm;margin:0 4mm;box-shadow:0 0 0 2mm var(--bk-paper),0 0 0 2.4mm var(--bk-accent);}
+  .bk-label .bk-booktitle{font-size:2.5em;}
+  .bk-label .bk-by{margin-top:1em;}
+  .bk-covertext.band{bottom:0;padding:9mm 10mm 12mm;background:var(--bk-deep);}
+  .bk-covertext.ovl{top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);text-shadow:0 1px 8px rgba(0,0,0,.55);}
+  .bk-covertext.ovl .bk-booktitle{font-size:3.3em;}
+  .bk-topimg{position:absolute;left:calc(-1 * var(--bk-b,0mm));top:calc(-1 * var(--bk-b,0mm));width:calc(100% + 2 * var(--bk-b,0mm));height:calc(62% + var(--bk-b,0mm));object-fit:cover;overflow:hidden;display:block;}
+  .bk-covertext.split{top:62%;bottom:0;padding:8mm 10mm 0;background:var(--bk-deep);left:calc(-1 * var(--bk-b,0mm));right:calc(-1 * var(--bk-b,0mm));bottom:calc(-1 * var(--bk-b,0mm));}
+  .bk-backbox{position:absolute;left:0;right:0;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);margin:0 12mm;padding:9mm 8mm;background:var(--bk-paper);color:var(--bk-ink);text-align:center;box-shadow:0 0 0 2mm var(--bk-paper),0 0 0 2.4mm var(--bk-accent);z-index:2;}
+  .bk-blurb{font-size:1em;font-style:italic;margin-bottom:1em;}
+  .bk-backtext{text-align:center;font-size:.9em;opacity:.8;}
+  .bk-wrap{overflow:hidden;}
+  .bk-wrappanel{position:absolute;overflow:hidden;}
+  .bk-wrappanel.spine{background:transparent;}
+  .bk-spinetext{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;}
+  .bk-spinetext span{display:block;white-space:nowrap;color:#fff;font-family:var(--bk-head);font-size:11pt;letter-spacing:.06em;-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;-webkit-transform:rotate(180deg);transform:rotate(180deg);}
+  /* theme decorations */
+  .bk-d{position:absolute;pointer-events:none;z-index:0;}
+  .bk-d-frame{top:5mm;left:5mm;right:5mm;bottom:5mm;border:.6pt solid var(--bk-accent);opacity:.6;}
+  .bk-d-sprig{width:20mm;height:20mm;color:var(--bk-accent);opacity:.4;}
+  .bk-d-sprig.tl{top:2mm;left:2mm;} .bk-d-sprig.br{bottom:2mm;right:2mm;-webkit-transform:rotate(180deg);transform:rotate(180deg);}
+  .bk-d-rule{left:8mm;right:8mm;height:0;border-top:.6pt solid var(--bk-accent);}
+  .bk-d-rule.t{top:7mm;} .bk-d-rule.t2{top:8.2mm;} .bk-d-rule.b{bottom:7mm;}
+  .bk-d-check{left:0;right:0;top:0;height:12mm;opacity:.3;}
+  .bk-d-check.v{background-image:-webkit-linear-gradient(left,var(--bk-accent) 50%,transparent 50%);background-image:linear-gradient(to right,var(--bk-accent) 50%,transparent 50%);background-size:6mm 100%;}
+  .bk-d-check.h{background-image:-webkit-linear-gradient(top,var(--bk-accent) 50%,transparent 50%);background-image:linear-gradient(to bottom,var(--bk-accent) 50%,transparent 50%);background-size:100% 6mm;}
+  .bk-d-gold{top:5mm;left:5mm;right:5mm;bottom:5mm;border:.7pt solid var(--bk-accent);}
+  .bk-d-gold.in{top:6.6mm;left:6.6mm;right:6.6mm;bottom:6.6mm;border-width:.3pt;opacity:.7;}
+  .bk-d-arch{top:0;left:50%;width:34mm;margin-left:-17mm;height:15mm;border-radius:0 0 17mm 17mm;background:var(--bk-tint);}
+  .bk-d-stripe{left:0;right:0;height:2.2mm;}
+  .bk-d-stripe.s1{top:0;background:var(--bk-accent);} .bk-d-stripe.s2{top:2.2mm;background:var(--bk-tint);} .bk-d-stripe.s3{top:4.4mm;background:var(--bk-deep);}
+  .bk-d-wash{top:0;left:0;right:0;bottom:0;background-image:-webkit-radial-gradient(15% 8%,circle,var(--bk-tint) 0,var(--bk-paper) 38%),-webkit-radial-gradient(90% 95%,circle,var(--bk-tint) 0,var(--bk-paper) 34%);background-image:radial-gradient(circle at 15% 8%,var(--bk-tint) 0,var(--bk-paper) 38%),radial-gradient(circle at 90% 95%,var(--bk-tint) 0,var(--bk-paper) 34%);opacity:.55;}
+  .bk-d-band{top:0;left:0;right:0;height:9mm;background:var(--bk-accent);}
+  .bk-th-sunday .bk-title,.bk-th-sunday .bk-meta,.bk-th-sunday .bk-tags{text-align:center;}
+  .bk-th-sunday .bk-title:after{content:'\2766';display:block;font-size:.5em;color:var(--bk-accent);margin-top:.15em;font-weight:400;}
+  .bk-th-botanical .bk-title{font-weight:600;font-size:2.1em;}
+  .bk-th-linen .bk-title{font-weight:400;font-size:2.1em;letter-spacing:.01em;}
+  .bk-th-trattoria .bk-title{font-weight:400;color:var(--bk-accent);}
+  .bk-th-midnight .bk-title{font-weight:400;font-style:italic;font-size:2.1em;}
+  .bk-th-scandi .bk-title{font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.5em;}
+  .bk-th-scandi .bk-booktitle{text-transform:uppercase;letter-spacing:.08em;font-size:2.4em;}
+  .bk-th-retro .bk-title{font-weight:400;color:var(--bk-accent);font-size:2em;}
+  .bk-th-orchard .bk-title{font-style:italic;font-weight:400;font-size:2.1em;}
+  .bk-th-poster .bk-title{text-transform:uppercase;font-weight:400;line-height:1.05;font-size:1.9em;}
+  .bk-th-poster .bk-booktitle{text-transform:uppercase;font-weight:400;}
+  /* the Book tab pickers */
+  .bk-themes{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px;}
+  .bk-theme-tile{-webkit-flex:1 1 140px;flex:1 1 140px;margin:0 4px 8px;display:block;text-align:left;border:2px solid var(--line);border-radius:10px;padding:0 0 9px;cursor:pointer;overflow:hidden;}
+  .bk-theme-tile.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);}
+  .bk-tt-bar{display:block;height:9px;margin-bottom:8px;}
+  .bk-tt-name{display:block;font-size:17px;line-height:1.15;padding:0 10px;}
+  .bk-tt-note{display:block;font-size:11.5px;opacity:.75;padding:3px 10px 0;line-height:1.3;}
+  .bk-arts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:4px -4px 4px;}
+  .bk-arttile{width:calc(25% - 8px);margin:0 4px 8px;height:0;padding:0 0 calc(28% - 11px);border:2px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:pointer;position:relative;display:block;}
+  .bk-arttile.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);}
+  .bk-arttile svg{position:absolute;left:0;top:0;width:100%;height:100%;}
+  .bk-arttile span{position:absolute;left:0;right:0;bottom:0;font-size:10px;background:rgba(255,255,255,.85);color:#222;padding:1px 0;text-align:center;}
+  .bk-bindings{display:-webkit-flex;display:flex;margin:0 -4px;}
+  .bk-bind{-webkit-flex:1;flex:1;margin:0 4px;text-align:left;border:2px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card);color:var(--ink);cursor:pointer;}
+  .bk-bind.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);}
+  .bk-bind strong{display:block;font-size:14px;} .bk-bind span{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:2px;line-height:1.35;}
+  .bk-opener{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;}
+  .bk-opener input[type=text]{flex:1;min-width:140px;}
+  .bk-thumb{width:54px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line);}
+  .bk-upload{cursor:pointer;}
+  .bk-frame-host{margin-top:10px;overflow:hidden;text-align:center;}
+  .bk-frame-host .bk-frame{display:inline-block;box-shadow:0 2px 14px rgba(0,0,0,.18);}
   @media print{
     body.bk-printing > *{display:none !important;}
     body.bk-printing > #bk-print{display:block !important;}
@@ -1385,7 +1464,7 @@ function runAIOnce(opts){
 
   if(active.provider === "gemini"){
     var gParts = images.map(function(img){ return { inline_data: { mime_type: img.mediaType, data: img.base64 } }; }).concat([{ text: prompt }]);
-    var gBody = { contents: [{ role: "user", parts: gParts }], generationConfig: { maxOutputTokens: Math.max(maxTokens, 2048) } };
+    var gBody = { contents: [{ role: "user", parts: gParts }], generationConfig: { maxOutputTokens: Math.max(maxTokens, 8192) } };
     if(useWebSearch) gBody.tools = [{ google_search: {} }];
     var gCall = function(modelName, retried){
       return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent", {
@@ -1399,6 +1478,9 @@ function runAIOnce(opts){
               var msg = errData && errData.error && errData.error.message ? errData.error.message : ("API error " + res.status);
               /* Google sometimes retires a model and names its replacement in the error - follow it once */
               var sug = msg.match(/use models\/([A-Za-z0-9._\-]+)/);
+              if(!retried && !sug && !active.model && modelName !== "gemini-3.8-flash" && /not found|not supported|no longer available|does not exist|permission|billing/i.test(msg)){
+                return gCall("gemini-3.8-flash", true);   /* the newer free model isn't open to this key - fall back to the previous one */
+              }
               if(!retried && sug && sug[1] !== modelName && /no longer available|not found|deprecated/i.test(msg)){
                 if(active.mode === "custom" && state.settings.apiConfig && state.settings.apiConfig.provider === "gemini" && !state.settings.apiConfig.model) GEMINI_MODEL_OVERRIDE = sug[1];
                 return gCall(sug[1], true);
@@ -1409,7 +1491,7 @@ function runAIOnce(opts){
           return res.json();
         });
     };
-    return gCall(active.model || GEMINI_MODEL_OVERRIDE || "gemini-3.8-flash", false).then(function(data){
+    return gCall(active.model || GEMINI_MODEL_OVERRIDE || "gemini-4-hydrogen", false).then(function(data){
         var cand = data.candidates && data.candidates[0], parts = (cand && cand.content && cand.content.parts) || [];
         var text = parts.filter(function(x){ return typeof x.text === "string"; }).map(function(x){ return x.text; }).join("\n");
         if(!text && data.promptFeedback && data.promptFeedback.blockReason) throw new Error("Gemini blocked that request (" + data.promptFeedback.blockReason + ")");
@@ -3803,7 +3885,7 @@ function renderApiSettingsBlock(){
     html += '<input type="password" id="api-key-input" placeholder="' + (ad.provider==="anthropic" ? "sk-ant-..." : ad.provider==="gemini" ? "AIza..." : ad.provider==="openrouter" ? "sk-or-..." : "sk-...") + '" value="' + esc(ad.apiKey) + '"></div>';
 
     html += '<div class="field-group"><label class="field">Model (optional)</label>';
-    html += '<input type="text" id="api-model-input" placeholder="' + (ad.provider==="anthropic" ? "claude-sonnet-5 (default)" : ad.provider==="gemini" ? "gemini-3.8-flash (default)" : ad.provider==="openrouter" ? "openrouter/free (default)" : "gpt-4o (default)") + '" value="' + esc(ad.model) + '"></div>';
+    html += '<input type="text" id="api-model-input" placeholder="' + (ad.provider==="anthropic" ? "claude-sonnet-5 (default)" : ad.provider==="gemini" ? "gemini-4-hydrogen (default)" : ad.provider==="openrouter" ? "openrouter/free (default)" : "gpt-4o (default)") + '" value="' + esc(ad.model) + '"></div>';
 
     if(ad.provider === "openai"){
       html += '<p style="font-size:11px;color:var(--ink-soft);">Note: for link/YouTube import and finding cover photos, this automatically uses OpenAI\u2019s web-search-capable model (gpt-4o-search-preview) regardless of the model set above \u2014 that\u2019s required for it to browse the web, and OpenAI bills web searches separately. Some browsers may also block direct calls to OpenAI\u2019s API.</p>';
@@ -5602,25 +5684,193 @@ var BOOK_SIZES = {
   sq: { w: 203.2, h: 203.2, fs: 11, per: 16, label: 'Square 8 × 8 in' },
   a4: { w: 210, h: 297, fs: 12, per: 32, label: 'A4 (210 × 297 mm)' }
 };
-var BOOK_STYLES = { classic: 'Classic', modern: 'Modern', rustic: 'Rustic' };
-var BOOK_ACCENTS = ['#2f6b3a', '#b83a2b', '#1f3a5f', '#6b3a5b', '#b7791f', '#3a3a3a'];
+var BOOK_THEMES = {
+  sunday:    { label: 'Sunday Kitchen', note: 'Warm, classic, a little grand', accent: '#b5532f', paper: '#fff9ef', ink: '#33261c', head: "'Playfair Display',Georgia,serif", body: "'Lora',Georgia,serif", fonts: 'Playfair+Display:ital,wght@0,400;0,700;1,400|Lora:ital,wght@0,400;0,600;1,400', art: 'sunburst', deco: 'frame', top: 0 },
+  botanical: { label: 'Botanical', note: 'Soft greens and leafy corners', accent: '#3f7a4a', paper: '#f5f8f0', ink: '#24301f', head: "'Cormorant Garamond',Georgia,serif", body: "'Lora',Georgia,serif", fonts: 'Cormorant+Garamond:ital,wght@0,400;0,600;1,400|Lora:ital,wght@0,400;0,600;1,400', art: 'leaves', deco: 'sprig', top: 5 },
+  linen:     { label: 'Linen & Ink', note: 'Quiet, elegant, navy on cream', accent: '#1f3a5f', paper: '#faf8f3', ink: '#1d2a3a', head: "'Cormorant Garamond',Georgia,serif", body: "'Libre Baskerville',Georgia,serif", fonts: 'Cormorant+Garamond:ital,wght@0,400;0,600;1,400|Libre+Baskerville:ital,wght@0,400;0,700;1,400', art: 'tiles', deco: 'rules', top: 0 },
+  trattoria: { label: 'Trattoria', note: 'Gingham, bold and friendly', accent: '#b83a2b', paper: '#fffdf8', ink: '#2b1d17', head: "'Abril Fatface',Georgia,serif", body: "'Lora',Georgia,serif", fonts: 'Abril+Fatface|Lora:ital,wght@0,400;0,600;1,400', art: 'checks', deco: 'check', top: 6 },
+  midnight:  { label: 'Midnight Supper', note: 'Dark, moody and gold', accent: '#d8b45a', paper: '#1c2331', ink: '#f1ead8', head: "'Cormorant Garamond',Georgia,serif", body: "'Lora',Georgia,serif", fonts: 'Cormorant+Garamond:ital,wght@0,400;0,600;1,400|Lora:ital,wght@0,400;0,600;1,400', art: 'sunburst', deco: 'goldframe', top: 0, dark: true },
+  scandi:    { label: 'Scandi Bake', note: 'Light, airy, blush pink', accent: '#e08a80', paper: '#ffffff', ink: '#2f2f33', head: "'Josefin Sans',Helvetica,Arial,sans-serif", body: "'Karla',Helvetica,Arial,sans-serif", fonts: 'Josefin+Sans:wght@400;600|Karla:ital,wght@0,400;0,700;1,400', art: 'stripes', deco: 'arch', top: 0 },
+  retro:     { label: 'Retro Diner', note: 'Fun, bright and nostalgic', accent: '#e4572e', paper: '#fff6e3', ink: '#3b2a20', head: "'Pacifico',cursive", body: "'Nunito',Helvetica,Arial,sans-serif", fonts: 'Pacifico|Nunito:ital,wght@0,400;0,700;1,400', art: 'waves', deco: 'stripes', top: 5 },
+  orchard:   { label: 'Orchard Wash', note: 'Watercolour-soft with fruit', accent: '#8a4b7a', paper: '#fffdfa', ink: '#3a2c3a', head: "'Playfair Display',Georgia,serif", body: "'Lora',Georgia,serif", fonts: 'Playfair+Display:ital,wght@0,400;0,700;1,400|Lora:ital,wght@0,400;0,600;1,400', art: 'citrus', deco: 'wash', top: 0 },
+  poster:    { label: 'Bold Poster', note: 'Big, graphic and modern', accent: '#2f6b3a', paper: '#ffffff', ink: '#16161a', head: "'Archivo Black',Helvetica,Arial,sans-serif", body: "'Karla',Helvetica,Arial,sans-serif", fonts: 'Archivo+Black|Karla:ital,wght@0,400;0,700;1,400', art: 'tiles', deco: 'band', top: 8 }
+};
+var BOOK_THEME_ORDER = ['sunday', 'botanical', 'linen', 'trattoria', 'midnight', 'scandi', 'retro', 'orchard', 'poster'];
+var BOOK_OLD_STYLE = { classic: 'sunday', modern: 'poster', rustic: 'linen' };
+var BOOK_ACCENTS = ['#2f6b3a', '#b83a2b', '#1f3a5f', '#6b3a5b', '#b7791f', '#3a3a3a', '#e08a80', '#3f7a4a'];
+var BOOK_ARTS = { sunburst: 'Sunburst', leaves: 'Leaves', tiles: 'Tiles', citrus: 'Citrus', waves: 'Waves', dots: 'Dots', stripes: 'Stripes', checks: 'Gingham' };
+var BOOK_COVER_LAYOUTS = { label: 'Label', band: 'Band', overlay: 'Over the picture', split: 'Picture on top' };
+var BOOK_BINDINGS = {
+  paperback: { label: 'Paperback', note: 'Softcover, glued spine. The lighter, more affordable choice.', wrap: 3, extra: 0 },
+  hardback: { label: 'Hardback', note: 'Hard covers wrapped in your design. Sturdier and more giftable; costs more.', wrap: 17, extra: 3 }
+};
+var BOOK_FRONT_KINDS = { note: 'Handwritten note', story: 'Story with a photo', quote: 'Quote', photo: 'Full-page photo', dedication: 'Dedication' };
 var BOOK_MIN_PAGES = 24;
 var MM_PX = 96 / 25.4;
+var BLEED_MM = 3;
 
+/* ---- colour helpers ---- */
+function bkHex(c){ c = String(c || '#2f6b3a').replace('#', ''); if(c.length === 3) c = c.charAt(0) + c.charAt(0) + c.charAt(1) + c.charAt(1) + c.charAt(2) + c.charAt(2); return [parseInt(c.substr(0, 2), 16) || 0, parseInt(c.substr(2, 2), 16) || 0, parseInt(c.substr(4, 2), 16) || 0]; }
+function bkMix(a, b, t){
+  var x = bkHex(a), y = bkHex(b), out = '#';
+  for(var i = 0; i < 3; i++){ var v = Math.round(x[i] + (y[i] - x[i]) * t); out += (v < 16 ? '0' : '') + v.toString(16); }
+  return out;
+}
+function bkThemeOf(cfg){ return BOOK_THEMES[cfg.theme] || BOOK_THEMES.sunday; }
+function bkVars(cfg, bleed){
+  var th = bkThemeOf(cfg), acc = cfg.accent || th.accent;
+  return '--bk-accent:' + acc + ';--bk-tint:' + bkMix(acc, th.dark ? '#1c2331' : '#ffffff', th.dark ? 0.55 : 0.78) + ';--bk-deep:' + bkMix(acc, '#000000', 0.38) +
+    ';--bk-paper:' + th.paper + ';--bk-ink:' + th.ink + ';--bk-head:' + th.head + ';--bk-body:' + th.body + ';--bk-wash:' + (th.dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.045)') + ';--bk-b:' + (bleed || 0) + 'mm;';
+}
+
+/* ---- web fonts, with safe fallbacks when offline ---- */
+var bkFontState = {}, bkFontPromises = {}, bkFontKicked = {};
+function bkFontsPromise(themeId){
+  var th = BOOK_THEMES[themeId];
+  if(!th || bkFontState[themeId] === 'done') return Promise.resolve();
+  if(bkFontPromises[themeId]) return bkFontPromises[themeId];
+  var p = new Promise(function(resolve){
+    var finished = false;
+    function fin(){ if(finished) return; finished = true; bkFontState[themeId] = 'done'; resolve(); }
+    setTimeout(fin, 3500);
+    try{
+      var l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + th.fonts.split('|').join('&family=') + '&display=swap';
+      l.onload = function(){
+        if(document.fonts && document.fonts.load){
+          var jobs = [];
+          th.fonts.split('|').forEach(function(f){
+            var fam = f.split(':')[0].replace(/\+/g, ' ');
+            ['400 16px', '700 16px', 'italic 400 16px'].forEach(function(w){ jobs.push(document.fonts.load(w + ' "' + fam + '"').catch(function(){})); });
+          });
+          Promise.all(jobs).then(fin, fin);
+        } else setTimeout(fin, 500);
+      };
+      l.onerror = fin;
+      document.head.appendChild(l);
+    }catch(e){ fin(); }
+  });
+  bkFontPromises[themeId] = p;
+  return p;
+}
+function bkKickFonts(themeId){
+  if(bkFontKicked[themeId] || !BOOK_THEMES[themeId]) return;
+  bkFontKicked[themeId] = true;
+  bkFontsPromise(themeId).then(function(){
+    ui.bookBuilt = null;
+    if(ui.tab === 'book' || ui.bookPreview || ui.bookView) render();
+  });
+}
+
+/* ---- defaults and migration for older books ---- */
 function defaultBook(){
-  return { title: 'My Recipe Book', subtitle: '', author: '', dedication: '', intro: '', style: 'classic', accent: '#2f6b3a',
-    size: 'a5', photos: true, contents: true, qty: false, pad: true, coverId: '', sel: [], notes: {}, publishedId: null, publishedAt: 0 };
+  return { title: 'My Recipe Book', subtitle: '', author: '', dedication: '', intro: '', theme: 'sunday', accent: '#b5532f',
+    size: 'a5', photos: true, contents: true, qty: false, pad: true, coverId: '', sel: [], notes: {}, publishedId: null, publishedAt: 0,
+    cover: { kind: 'art', art: 'sunburst', layout: 'label', photo: '' }, backBlurb: '', binding: 'paperback', photoStyle: 'top', front: [], openers: {}, bleedPdf: true };
+}
+function bkNormCfg(c){
+  var d = defaultBook();
+  if(c.theme === undefined && c.style && BOOK_OLD_STYLE[c.style]) c.theme = BOOK_OLD_STYLE[c.style];   /* books made before themes existed */
+  Object.keys(d).forEach(function(k){ if(c[k] === undefined) c[k] = d[k]; });
+  if(!BOOK_THEMES[c.theme]) c.theme = 'sunday';
+  if(!Array.isArray(c.sel)) c.sel = [];
+  if(!c.notes || typeof c.notes !== 'object') c.notes = {};
+  if(!BOOK_SIZES[c.size]) c.size = 'a5';
+  if(!c.cover || typeof c.cover !== 'object') c.cover = d.cover;
+  ['kind', 'art', 'layout', 'photo'].forEach(function(k){ if(c.cover[k] === undefined) c.cover[k] = d.cover[k]; });
+  if(!BOOK_ARTS[c.cover.art]) c.cover.art = bkThemeOf(c).art;
+  if(!BOOK_COVER_LAYOUTS[c.cover.layout]) c.cover.layout = 'label';
+  if(!BOOK_BINDINGS[c.binding]) c.binding = 'paperback';
+  if(['top', 'edge', 'hero'].indexOf(c.photoStyle) === -1) c.photoStyle = 'top';
+  if(!Array.isArray(c.front)) c.front = [];
+  c.front = c.front.filter(function(f){ return f && BOOK_FRONT_KINDS[f.kind]; });
+  if(!c.openers || typeof c.openers !== 'object') c.openers = {};
+  return c;
 }
 function bookCfg(){
   if(!state.book || typeof state.book !== 'object') state.book = defaultBook();
-  var d = defaultBook();
-  Object.keys(d).forEach(function(k){ if(state.book[k] === undefined) state.book[k] = d[k]; });
-  if(!Array.isArray(state.book.sel)) state.book.sel = [];
-  if(!state.book.notes || typeof state.book.notes !== 'object') state.book.notes = {};
-  if(!BOOK_SIZES[state.book.size]) state.book.size = 'a5';
-  if(!BOOK_STYLES[state.book.style]) state.book.style = 'classic';
-  return state.book;
+  return bkNormCfg(state.book);
 }
+
+/* ---- built-in cover artwork (original, coloured from the book's own colours) ---- */
+function bkRand(seed){ var s = seed || 7; return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function bkArtShapes(id){
+  var o = '', r = bkRand(id.length * 31 + id.charCodeAt(0)), i, j, x, y, a;
+  if(id === 'sunburst'){
+    o += '<rect width="100" height="140" class="c1"/>';
+    for(i = 0; i < 28; i += 2){
+      var a1 = Math.PI + (i / 28) * Math.PI, a2 = Math.PI + ((i + 1) / 28) * Math.PI;
+      o += '<path class="c2" opacity=".55" d="M50 108 L' + (50 + 150 * Math.cos(a1)).toFixed(1) + ' ' + (108 + 150 * Math.sin(a1)).toFixed(1) + ' L' + (50 + 150 * Math.cos(a2)).toFixed(1) + ' ' + (108 + 150 * Math.sin(a2)).toFixed(1) + ' Z"/>';
+    }
+    o += '<rect y="108" width="100" height="32" class="c3"/><circle cx="50" cy="108" r="19" class="c4"/><circle cx="50" cy="108" r="14" class="c2"/>';
+  } else if(id === 'leaves'){
+    o += '<rect width="100" height="140" class="c3"/>';
+    for(i = 0; i < 34; i++){
+      x = r() * 110 - 5; y = r() * 150 - 5; a = Math.round(r() * 180);
+      o += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="4.2" ry="11" transform="rotate(' + a + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" class="' + (i % 3 === 0 ? 'c2' : (i % 3 === 1 ? 'c1' : 'c4')) + '" opacity="' + (0.55 + r() * 0.4).toFixed(2) + '"/>';
+    }
+  } else if(id === 'tiles'){
+    o += '<rect width="100" height="140" class="c3"/>';
+    for(i = 0; i < 5; i++) for(j = 0; j < 7; j++){
+      var rot = Math.floor(r() * 4) * 90, cl = ['c1', 'c2', 'c4'][Math.floor(r() * 3)];
+      o += '<path class="' + cl + '" d="M' + (i * 20) + ' ' + (j * 20) + ' h20 a20 20 0 0 1 -20 20 z" transform="rotate(' + rot + ' ' + (i * 20 + 10) + ' ' + (j * 20 + 10) + ')"/>';
+    }
+  } else if(id === 'citrus'){
+    o += '<rect width="100" height="140" class="c1"/>';
+    var sl = [[22, 28, 17], [76, 18, 13], [58, 62, 21], [18, 96, 14], [82, 104, 18], [46, 128, 12], [90, 60, 9]];
+    for(i = 0; i < sl.length; i++){
+      var cx = sl[i][0], cy = sl[i][1], rr = sl[i][2];
+      o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rr + '" class="c4"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (rr * 0.88).toFixed(1) + '" class="c2"/>';
+      for(j = 0; j < 8; j++){
+        var an = j * Math.PI / 4;
+        o += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + rr * 0.86 * Math.cos(an)).toFixed(1) + '" y2="' + (cy + rr * 0.86 * Math.sin(an)).toFixed(1) + '" stroke="var(--bk-paper)" stroke-width="' + (rr * 0.07).toFixed(2) + '"/>';
+      }
+      o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (rr * 0.09).toFixed(1) + '" class="c4"/>';
+    }
+  } else if(id === 'waves'){
+    o += '<rect width="100" height="140" class="c3"/>';
+    for(i = 0; i < 9; i++){
+      y = 22 + i * 14;
+      o += '<path class="' + ['c1', 'c2', 'c4'][i % 3] + '" d="M0 ' + y + ' Q 25 ' + (y - 10) + ' 50 ' + y + ' T 100 ' + y + ' V140 H0 Z"/>';
+    }
+  } else if(id === 'dots'){
+    o += '<rect width="100" height="140" class="c1"/>';
+    for(j = 0; j < 12; j++) for(i = 0; i < 9; i++){
+      x = i * 12 + (j % 2 ? 6 : 0); y = j * 12 + 4;
+      o += '<circle cx="' + x + '" cy="' + y + '" r="' + (r() > 0.78 ? 5 : 3.2) + '" class="' + (r() > 0.7 ? 'c4' : 'c2') + '" opacity=".8"/>';
+    }
+  } else if(id === 'stripes'){
+    o += '<rect width="100" height="140" class="c4"/>';
+    for(i = 0; i < 10; i++) o += '<rect x="' + (i * 10) + '" width="10" height="140" class="' + ['c1', 'c2', 'c4', 'c3'][i % 4] + '"/>';
+    o += '<path d="M25 140 V70 A25 25 0 0 1 75 70 V140 Z" class="c4"/><path d="M33 140 V72 A17 17 0 0 1 67 72 V140 Z" class="c2"/>';
+  } else { /* checks */
+    o += '<rect width="100" height="140" class="c4"/>';
+    for(i = 0; i < 10; i += 2) o += '<rect x="' + (i * 10) + '" width="10" height="140" class="c1" opacity=".38"/>';
+    for(j = 0; j < 14; j += 2) o += '<rect y="' + (j * 10) + '" width="100" height="10" class="c1" opacity=".38"/>';
+  }
+  return o;
+}
+function bkArtSvg(id, cls){
+  return '<svg class="bk-art ' + (cls || '') + '" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + bkArtShapes(id) + '</svg>';
+}
+
+/* ---- little decorations that match each theme ---- */
+var BK_SPRIG = '<svg viewBox="0 0 60 60" width="100%" height="100%"><path d="M4 56 C 18 40, 32 26, 56 6" fill="none" stroke="currentColor" stroke-width="1.2"/><g fill="currentColor"><ellipse cx="14" cy="42" rx="3.2" ry="7" transform="rotate(-50 14 42)"/><ellipse cx="22" cy="34" rx="3.2" ry="7" transform="rotate(40 22 34)"/><ellipse cx="30" cy="26" rx="3.2" ry="7" transform="rotate(-50 30 26)"/><ellipse cx="38" cy="19" rx="3" ry="6.5" transform="rotate(40 38 19)"/><ellipse cx="47" cy="12" rx="2.6" ry="5.5" transform="rotate(-50 47 12)"/></g></svg>';
+function bkDeco(cfg, cls){
+  if(/bk-fullphoto|bk-frontcover|bk-backcover|bk-bare/.test(cls)) return '';
+  var d = bkThemeOf(cfg).deco;
+  if(d === 'frame') return '<div class="bk-d bk-d-frame"></div>';
+  if(d === 'sprig') return '<div class="bk-d bk-d-sprig tl">' + BK_SPRIG + '</div><div class="bk-d bk-d-sprig br">' + BK_SPRIG + '</div>';
+  if(d === 'rules') return '<div class="bk-d bk-d-rule t"></div><div class="bk-d bk-d-rule t2"></div><div class="bk-d bk-d-rule b"></div>';
+  if(d === 'check') return '<div class="bk-d bk-d-check v"></div><div class="bk-d bk-d-check h"></div>';
+  if(d === 'goldframe') return '<div class="bk-d bk-d-gold"></div><div class="bk-d bk-d-gold in"></div>';
+  if(d === 'arch') return '<div class="bk-d bk-d-arch"></div>';
+  if(d === 'stripes') return '<div class="bk-d bk-d-stripe s1"></div><div class="bk-d bk-d-stripe s2"></div><div class="bk-d bk-d-stripe s3"></div>';
+  if(d === 'wash') return '<div class="bk-d bk-d-wash"></div>';
+  if(d === 'band') return '<div class="bk-d bk-d-band"></div>';
+  return '';
+}
+
 function bookSelectedRecipes(cfg){
   return cfg.sel.map(function(id){ return state.recipes.filter(function(r){ return r.id === id; })[0]; }).filter(Boolean);
 }
@@ -5656,10 +5906,6 @@ function bkStepList(steps, startAt){
   return h + '</ol>';
 }
 function bkNoteBox(rec){ return rec.note ? '<div class="bk-note"><b>Notes</b><br>' + esc(rec.note).replace(/\n/g, '<br>') + '</div>' : ''; }
-function bkPhotoInner(rec, hmm){
-  return '<img class="bk-photo" alt="" style="height:' + hmm + 'mm;" src="' + esc(rec.img) + '"><h2 class="bk-title">' + esc(rec.title) + '</h2>' + bkMeta(rec) +
-    (rec.tags.length ? '<div class="bk-tags">' + rec.tags.map(esc).join(' · ') + '</div>' : '') + bkNoteBox(rec);
-}
 function bkTextInner(rec, o){
   var h = '';
   if(o.title) h += '<h2 class="bk-title">' + esc(rec.title) + (o.cont ? ' <small>(continued)</small>' : '') + '</h2>' + (o.cont ? '' : bkMeta(rec));
@@ -5677,12 +5923,6 @@ function bkFit(pageEl, maxPt, minPt){
   while(inner.scrollHeight > inner.clientHeight + 1 && pt > minPt){ pt -= 0.5; body.style.fontSize = pt + 'pt'; }
   return inner.scrollHeight <= inner.clientHeight + 1 ? pt : null;
 }
-function bkPageShell(cfg, cls, innerHtml, num, pt){
-  var S = BOOK_SIZES[cfg.size], pad = Math.round(S.w * 0.085 * 10) / 10;
-  return '<div class="bk-page bk-' + cfg.style + ' ' + cls + '" style="width:' + S.w + 'mm;height:' + S.h + 'mm;--bk-accent:' + cfg.accent + ';">' +
-    '<div class="bk-inner" style="padding:' + pad + 'mm ' + pad + 'mm ' + (pad + 4) + 'mm;"><div class="bk-fit" style="font-size:' + (pt || S.fs) + 'pt;">' + innerHtml + '</div></div>' +
-    (num ? '<div class="bk-num">' + num + '</div>' : '') + '</div>';
-}
 function bkMeasurer(cfg){
   var host = document.createElement('div');
   host.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;';
@@ -5698,43 +5938,129 @@ function bkMeasurer(cfg){
   };
 }
 
+function nl2br(s){ return esc(s).replace(/\n/g, '<br>'); }
+function bkPageShell(cfg, cls, innerHtml, num, pt, bleed){
+  var S = BOOK_SIZES[cfg.size], th = bkThemeOf(cfg), b = bleed || 0, pad = Math.round(S.w * 0.085 * 10) / 10, top = Math.max(pad, pad + (th.top || 0));
+  return '<div class="bk-page bk-th-' + cfg.theme + ' ' + cls + '" style="width:' + (S.w + 2 * b) + 'mm;height:' + (S.h + 2 * b) + 'mm;' + bkVars(cfg, b) + '">' +
+    '<div class="bk-trim" style="left:' + b + 'mm;top:' + b + 'mm;width:' + S.w + 'mm;height:' + S.h + 'mm;">' + bkDeco(cfg, cls) +
+    '<div class="bk-inner" style="padding:' + top + 'mm ' + pad + 'mm ' + (pad + 4) + 'mm;"><div class="bk-fit" style="font-size:' + (pt || S.fs) + 'pt;">' + innerHtml + '</div></div>' +
+    (num ? '<div class="bk-num">' + num + '</div>' : '') + '</div></div>';
+}
+function bkPhotoInner(rec, hmm, cfg, padMm){
+  var edge = cfg && cfg.photoStyle === 'edge', topPad = padMm + (cfg ? (bkThemeOf(cfg).top || 0) : 0);
+  var imgStyle = edge ? 'height:' + (hmm + topPad) + 'mm;margin:-' + topPad + 'mm -' + padMm + 'mm .9em;width:calc(100% + ' + (padMm * 2) + 'mm);' : 'height:' + hmm + 'mm;';
+  return '<img class="bk-photo' + (edge ? ' edge' : '') + '" alt="" style="' + imgStyle + '" src="' + esc(rec.img) + '"><h2 class="bk-title">' + esc(rec.title) + '</h2>' + bkMeta(rec) +
+    (rec.tags.length ? '<div class="bk-tags">' + rec.tags.map(esc).join(' · ') + '</div>' : '') + bkNoteBox(rec);
+}
+function bkHeroInner(rec){
+  return '<img class="bk-bleedimg" alt="" src="' + esc(rec.img) + '"><div class="bk-herotext"><h2 class="bk-title">' + esc(rec.title) + '</h2>' + bkMeta(rec) + '</div>';
+}
+function bkFrontPage(it, S){
+  var img = it.img ? '<img class="bk-bleedimg" alt="" src="' + esc(it.img) + '">' : '';
+  if(it.kind === 'photo') return { cls: 'bk-fullphoto', inner: img + (it.text ? '<div class="bk-fullcap">' + nl2br(it.text) + '</div>' : ''), fit: false };
+  if(it.kind === 'quote') return { cls: 'bk-quotepage', inner: '<div class="bk-quote"><div class="bk-qmark">“</div><blockquote>' + nl2br(it.text || '') + '</blockquote>' + (it.title ? '<div class="bk-qby">— ' + esc(it.title) + '</div>' : '') + '</div>', fit: true };
+  if(it.kind === 'note') return { cls: 'bk-notepage', inner: '<div class="bk-handnote">' + nl2br(it.text || '') + '</div>' + (it.title ? '<div class="bk-sign">' + esc(it.title) + '</div>' : ''), fit: true };
+  if(it.kind === 'story'){
+    var pic = it.img ? '<img class="bk-storyimg" alt="" style="height:' + Math.round(S.h * 0.38) + 'mm;" src="' + esc(it.img) + '">' : '';
+    return { cls: 'bk-storypage' + (it.img ? ' withimg' : ''), inner: pic + (it.title ? '<h2 class="bk-title">' + esc(it.title) + '</h2>' : '') + '<div class="bk-storytext">' + nl2br(it.text || '') + '</div>', fit: true };
+  }
+  return { cls: 'bk-dedpage', inner: '<div class="bk-ded">' + nl2br(it.text || '') + '</div>' + (it.title ? '<div class="bk-sign">' + esc(it.title) + '</div>' : ''), fit: true };
+}
+
+/* ---- covers ---- */
+function bkCoverPhotoSrc(cfg, recs){
+  var c = cfg.cover;
+  if(c.kind !== 'photo') return '';
+  if(c.photo) return c.photo;
+  var rec = cfg.coverId ? recs.filter(function(r){ return r.id === cfg.coverId && r.img; })[0] : null;
+  if(!rec) rec = recs.filter(function(r){ return r.img; })[0];
+  return rec ? rec.img : '';
+}
+function bkFrontCover(cfg, recs){
+  var c = cfg.cover, photo = bkCoverPhotoSrc(cfg, recs), kind = (c.kind === 'photo' && photo) ? 'photo' : (c.kind === 'plain' ? 'plain' : 'art');
+  var th = bkThemeOf(cfg), layout = c.layout;
+  var text = '<h1 class="bk-booktitle">' + esc(cfg.title || 'My Recipe Book') + '</h1>' + (cfg.subtitle ? '<div class="bk-sub">' + esc(cfg.subtitle) + '</div>' : '') + (cfg.author ? '<div class="bk-by">' + esc(cfg.author) + '</div>' : '');
+  var bg = kind === 'photo' ? '<img class="bk-bleedimg" alt="" src="' + esc(photo) + '">' : (kind === 'art' ? bkArtSvg(c.art || th.art, 'bk-bleedsvg') : '');
+  if(layout === 'split' && kind !== 'plain'){
+    bg = kind === 'photo' ? '<img class="bk-topimg" alt="" src="' + esc(photo) + '">' : '<div class="bk-topimg">' + bkArtSvg(c.art || th.art, 'bk-fill') + '</div>';
+    return { cls: 'bk-frontcover split' + (kind === 'plain' ? ' plain' : ''), inner: bg + '<div class="bk-covertext split">' + text + '</div>', pt: BOOK_SIZES[cfg.size].fs };
+  }
+  var cls = 'bk-frontcover ' + layout + (kind === 'plain' ? ' plain' : '');
+  return { cls: cls, inner: bg + '<div class="bk-covertext ' + (layout === 'overlay' ? 'ovl' : layout) + '">' + (layout === 'label' ? '<div class="bk-label">' + text + '</div>' : text) + '</div>', pt: BOOK_SIZES[cfg.size].fs };
+}
+function bkBackCover(cfg, recs){
+  var th = bkThemeOf(cfg), kind = cfg.cover.kind === 'plain' ? 'plain' : 'art';
+  var bg = kind === 'art' ? bkArtSvg(cfg.cover.art || th.art, 'bk-bleedsvg soft') : '';
+  var blurb = cfg.backBlurb ? '<div class="bk-blurb">' + nl2br(cfg.backBlurb) + '</div>' : '';
+  return { cls: 'bk-backcover' + (kind === 'plain' ? ' plain' : ''), inner: bg + '<div class="bk-backbox">' + blurb + '<div class="bk-backtext">' + recs.length + ' recipe' + (recs.length === 1 ? '' : 's') + '<br><small>Made with Recipe Box</small></div></div>', pt: BOOK_SIZES[cfg.size].fs };
+}
+function bkSpineMm(cfg, nPages){
+  var b = BOOK_BINDINGS[cfg.binding] || BOOK_BINDINGS.paperback;
+  return Math.round((nPages * 0.058 + b.extra) * 10) / 10;
+}
+/* the whole cover as one flat sheet: back | spine | front (with the extra margin a printer needs when withMargin is true) */
+function bkWrapDims(cfg, nPages, withMargin){
+  var S = BOOK_SIZES[cfg.size], m = withMargin ? BOOK_BINDINGS[cfg.binding].wrap : 0, sp = bkSpineMm(cfg, nPages);
+  return { w: Math.round((2 * S.w + sp + 2 * m) * 10) / 10, h: Math.round((S.h + 2 * m) * 10) / 10, m: m, spine: sp };
+}
+function bkWrapHtml(cfg, built, withMargin){
+  var S = BOOK_SIZES[cfg.size], D = bkWrapDims(cfg, built.interior.length, withMargin), m = D.m, th = bkThemeOf(cfg);
+  var f = built.cover[0], bk = built.cover[1];
+  var backShell = bkPageShell(cfg, bk.cls, bk.inner, 0, bk.pt, m), frontShell = bkPageShell(cfg, f.cls, f.inner, 0, f.pt, m);
+  var spineTxt = '';
+  if(D.spine >= 7 && built.interior.length >= 60) spineTxt = '<div class="bk-spinetext" style="width:' + D.spine + 'mm;"><span>' + esc(cfg.title || '') + (cfg.author ? ' &nbsp;·&nbsp; ' + esc(cfg.author) : '') + '</span></div>';
+  var bgSpine = (cfg.cover.kind === 'plain') ? 'var(--bk-accent)' : 'var(--bk-deep)';
+  return '<div class="bk-page bk-wrap bk-th-' + cfg.theme + '" style="width:' + D.w + 'mm;height:' + D.h + 'mm;' + bkVars(cfg, 0) + 'background:' + bgSpine + ';">' +
+    '<div class="bk-wrappanel" style="left:0;top:0;width:' + (m + S.w) + 'mm;height:' + D.h + 'mm;"><div style="position:absolute;left:0;top:0;">' + backShell + '</div></div>' +
+    '<div class="bk-wrappanel spine" style="left:' + (m + S.w) + 'mm;top:0;width:' + D.spine + 'mm;height:' + D.h + 'mm;">' + spineTxt + '</div>' +
+    '<div class="bk-wrappanel" style="left:' + (m + S.w + D.spine) + 'mm;top:0;width:' + (S.w + m) + 'mm;height:' + D.h + 'mm;"><div style="position:absolute;left:-' + m + 'mm;top:0;">' + frontShell + '</div></div></div>';
+}
+
 /* lays out a whole book: returns { interior: [page], cover: [front, back] }; a page is { cls, inner, pt, num } */
 function bkBuild(cfg, recs){
+  cfg = bkNormCfg(cfg);
   var M = bkMeasurer(cfg), S = BOOK_SIZES[cfg.size];
-  var interior = [];
+  var interior = [], padMm = Math.round(S.w * 0.085 * 10) / 10;
   try{
     var perPage = S.per, nC = cfg.contents && recs.length ? Math.ceil(recs.length / perPage) : 0;
-    var offset = 2 + nC, body = [], starts = [];
+    var nFront = cfg.front.length, offset = 2 + nFront + nC, body = [], starts = [];
+    var smallPt = Math.max(6.5, S.fs - 3);
     function fitPage(cls, inner, minPt){
       var pt = M.fit(cls, inner, minPt);
-      return { cls: cls, inner: inner, pt: pt === null ? Math.max(6.5, S.fs - 3) : pt, num: true };
+      return { cls: cls, inner: inner, pt: pt === null ? smallPt : pt, num: true };
     }
     recs.forEach(function(rec){
-      var pages = [], hasPhoto = !!rec.img;
-      if(hasPhoto) pages.push(fitPage('bk-photopage', bkPhotoInner(rec, Math.round(S.h * 0.5))));
-      var readable = Math.max(7.5, S.fs - 2);
-      var single = bkTextInner(rec, { title: !hasPhoto, ings: true, steps: rec.steps, note: !hasPhoto });
+      var pages = [], hasPhoto = !!rec.img, opener = cfg.openers[rec.id];
+      if(opener && opener.img) pages.push({ cls: 'bk-fullphoto', inner: '<img class="bk-bleedimg" alt="" src="' + esc(opener.img) + '">' + (opener.caption ? '<div class="bk-fullcap">' + nl2br(opener.caption) + '</div>' : ''), pt: S.fs, num: false });
+      var heroFirst = hasPhoto && cfg.photoStyle === 'hero';
+      if(heroFirst) pages.push({ cls: 'bk-fullphoto bk-recipehero', inner: bkHeroInner(rec), pt: S.fs, num: false });
+      else if(hasPhoto) pages.push(fitPage('bk-photopage', bkPhotoInner(rec, Math.round(S.h * 0.5), cfg, padMm)));
+      var readable = Math.max(7.5, S.fs - 2), textTitle = !hasPhoto || heroFirst, textNote = !hasPhoto || heroFirst;
+      var single = bkTextInner(rec, { title: textTitle, ings: true, steps: rec.steps, note: textNote });
       var pt = M.fit('bk-textpage', single, readable);
       if(pt !== null){ pages.push({ cls: 'bk-textpage', inner: single, pt: pt, num: true }); }
       else {
-        /* too long for one page: first page has the ingredients and as many steps as fit, then continuation pages */
         var i = 0, first = true;
         while(i < rec.steps.length || first){
           var take = rec.steps.length - i, chunkInner = null, ok = false, last = false;
           while(take >= (first ? 0 : 1)){
             last = (i + take >= rec.steps.length);
-            chunkInner = bkTextInner(rec, { title: first ? !hasPhoto : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && !hasPhoto });
+            chunkInner = bkTextInner(rec, { title: first ? textTitle : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && textNote });
             if(M.fit('bk-textpage', chunkInner, readable) !== null){ ok = true; break; }
             take--;
           }
-          if(!ok){ take = first ? 0 : 1; last = (i + take >= rec.steps.length); chunkInner = bkTextInner(rec, { title: first ? !hasPhoto : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && !hasPhoto }); }
+          if(!ok){ take = first ? 0 : 1; last = (i + take >= rec.steps.length); chunkInner = bkTextInner(rec, { title: first ? textTitle : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && textNote }); }
           pages.push(fitPage('bk-textpage', chunkInner, readable));
           i += take; first = false;
         }
       }
-      var startNo = offset + body.length + 1;
-      if(pages.length >= 2 && startNo % 2 === 1){ body.push({ cls: 'bk-notespage', inner: '<h2 class="bk-title">Notes</h2><div class="bk-lines"></div>', pt: S.fs, num: true }); startNo++; }
-      starts.push(startNo);
+      var startNo = offset + body.length + 1, lead = 0;
+      while(lead < pages.length && /bk-fullphoto/.test(pages[lead].cls)) lead++;
+      if(pages.length - lead >= 2 && (startNo + lead) % 2 === 1){
+        /* keep a recipe's two pages facing each other: add a blank notes page before it (or before its photo page) */
+        body.push({ cls: 'bk-notespage', inner: '<h2 class="bk-title">Notes</h2><div class="bk-lines"></div>', pt: S.fs, num: true }); startNo++;
+      }
+      starts.push(startNo + lead);
       pages.forEach(function(p){ body.push(p); });
     });
 
@@ -5742,11 +6068,16 @@ function bkBuild(cfg, recs){
       (cfg.subtitle ? '<div class="bk-sub">' + esc(cfg.subtitle) + '</div>' : '') + (cfg.author ? '<div class="bk-by">' + esc(cfg.author) + '</div>' : '');
     interior.push({ cls: 'bk-titlepage', inner: title, pt: S.fs, num: false });
     var ded = '';
-    if(cfg.dedication) ded += '<div class="bk-ded">' + esc(cfg.dedication).replace(/\n/g, '<br>') + '</div>';
-    if(cfg.intro) ded += '<div class="bk-intro">' + esc(cfg.intro).replace(/\n/g, '<br>') + '</div>';
+    if(cfg.dedication) ded += '<div class="bk-ded">' + nl2br(cfg.dedication) + '</div>';
+    if(cfg.intro) ded += '<div class="bk-intro">' + nl2br(cfg.intro) + '</div>';
     if(!ded) ded = '<div class="bk-ded small">' + recs.length + ' recipe' + (recs.length === 1 ? '' : 's') + '</div>';
     var dp = M.fit('bk-dedpage', ded);
-    interior.push({ cls: 'bk-dedpage', inner: ded, pt: dp === null ? Math.max(6.5, S.fs - 3) : dp, num: false });
+    interior.push({ cls: 'bk-dedpage', inner: ded, pt: dp === null ? smallPt : dp, num: false });
+    cfg.front.forEach(function(it){
+      var fp = bkFrontPage(it, S);
+      if(fp.fit){ var fpt = M.fit(fp.cls, fp.inner); interior.push({ cls: fp.cls, inner: fp.inner, pt: fpt === null ? smallPt : fpt, num: false }); }
+      else interior.push({ cls: fp.cls, inner: fp.inner, pt: S.fs, num: false });
+    });
     for(var c = 0; c < nC; c++){
       var ch = '<h2 class="bk-title">Contents</h2><ol class="bk-toc">';
       recs.slice(c * perPage, (c + 1) * perPage).forEach(function(rec, k){
@@ -5755,7 +6086,7 @@ function bkBuild(cfg, recs){
       });
       ch += '</ol>';
       var cp = M.fit('bk-tocpage', ch);
-      interior.push({ cls: 'bk-tocpage', inner: ch, pt: cp === null ? Math.max(6.5, S.fs - 3) : cp, num: true });
+      interior.push({ cls: 'bk-tocpage', inner: ch, pt: cp === null ? smallPt : cp, num: true });
     }
     body.forEach(function(p){ interior.push(p); });
     var minTotal = cfg.pad ? BOOK_MIN_PAGES : 0;
@@ -5763,34 +6094,26 @@ function bkBuild(cfg, recs){
       interior.push({ cls: 'bk-notespage', inner: '<h2 class="bk-title">Notes</h2><div class="bk-lines"></div>', pt: S.fs, num: true });
     }
   } finally { M.done(); }
-
-  var coverRec = null;
-  if(cfg.coverId) coverRec = recs.filter(function(r){ return r.id === cfg.coverId && r.img; })[0] || null;
-  if(!coverRec && cfg.photos) coverRec = recs.filter(function(r){ return r.img; })[0] || null;
-  var front = (coverRec ? '<img class="bk-coverphoto" alt="" src="' + esc(coverRec.img) + '">' : '') +
-    '<div class="bk-covertext"><h1 class="bk-booktitle">' + esc(cfg.title || 'My Recipe Book') + '</h1>' +
-    (cfg.subtitle ? '<div class="bk-sub">' + esc(cfg.subtitle) + '</div>' : '') + (cfg.author ? '<div class="bk-by">' + esc(cfg.author) + '</div>' : '') + '</div>';
-  var back = '<div class="bk-backtext">' + recs.length + ' recipe' + (recs.length === 1 ? '' : 's') + '<br><small>Made with Recipe Box</small></div>';
-  return { interior: interior, cover: [ { cls: 'bk-frontcover' + (coverRec ? ' withphoto' : ''), inner: front, pt: S.fs, num: false }, { cls: 'bk-backcover', inner: back, pt: S.fs, num: false } ] };
+  return { interior: interior, cover: [bkFrontCover(cfg, recs), bkBackCover(cfg, recs)] };
 }
-function bkRenderPages(cfg, pages, startNum){
-  return pages.map(function(p, i){ return bkPageShell(cfg, p.cls, p.inner, p.num ? (startNum + i) : 0, p.pt); }).join('');
+function bkRenderPages(cfg, pages, startNum, bleed){
+  return pages.map(function(p, i){ return bkPageShell(cfg, p.cls, p.inner, p.num ? (startNum + i) : 0, p.pt, bleed); }).join('');
 }
 function bkAllPages(cfg, built){
   return built.cover.slice(0, 1).concat(built.interior, built.cover.slice(1));
 }
-function bkAllHtml(cfg, built){
+function bkAllHtml(cfg, built, bleed){
   var html = [];
-  html.push(bkPageShell(cfg, built.cover[0].cls, built.cover[0].inner, 0, built.cover[0].pt));
-  built.interior.forEach(function(p, i){ html.push(bkPageShell(cfg, p.cls, p.inner, p.num ? (i + 1) : 0, p.pt)); });
-  html.push(bkPageShell(cfg, built.cover[1].cls, built.cover[1].inner, 0, built.cover[1].pt));
+  html.push(bkPageShell(cfg, built.cover[0].cls, built.cover[0].inner, 0, built.cover[0].pt, bleed));
+  built.interior.forEach(function(p, i){ html.push(bkPageShell(cfg, p.cls, p.inner, p.num ? (i + 1) : 0, p.pt, bleed)); });
+  html.push(bkPageShell(cfg, built.cover[1].cls, built.cover[1].inner, 0, built.cover[1].pt, bleed));
   return html;
 }
 
 /* ---- printing / saving as PDF through the browser's print dialog ---- */
 function bkPrintCleanup(){ try{ document.body.className = document.body.className.replace(/\bbk-printing\b/g, '').replace(/\s+$/, ''); }catch(e){} }
-function bkPrint(cfg, pagesHtml){
-  var S = BOOK_SIZES[cfg.size];
+function bkPrint(cfg, pagesHtml, dims){
+  var S = dims || BOOK_SIZES[cfg.size];
   var host = document.getElementById('bk-print');
   if(!host){ host = document.createElement('div'); host.id = 'bk-print'; document.body.appendChild(host); }
   host.innerHTML = pagesHtml;
@@ -5855,7 +6178,10 @@ document.addEventListener('keydown', function(e){
 
 /* ---- the Book tab ---- */
 function bkSig(cfg){
-  return JSON.stringify([cfg.title, cfg.subtitle, cfg.author, cfg.dedication, cfg.intro, cfg.style, cfg.accent, cfg.size, cfg.photos, cfg.contents, cfg.qty, cfg.pad, cfg.coverId, cfg.sel, cfg.notes,
+  var L = function(x){ return x ? String(x).length : 0; };
+  return JSON.stringify([cfg.title, cfg.subtitle, cfg.author, cfg.dedication, cfg.intro, cfg.theme, cfg.accent, cfg.size, cfg.photos, cfg.contents, cfg.qty, cfg.pad, cfg.coverId, cfg.sel, cfg.notes,
+    cfg.cover.kind, cfg.cover.art, cfg.cover.layout, L(cfg.cover.photo), cfg.backBlurb, cfg.binding, cfg.photoStyle,
+    cfg.front.map(function(f){ return [f.kind, f.title, f.text, L(f.img)]; }), Object.keys(cfg.openers).map(function(k){ var o = cfg.openers[k]; return [k, L(o && o.img), o && o.caption]; }),
     bookSelectedRecipes(cfg).map(function(r){ return [r.title, r.time, r.servings, r.ingredients, r.steps, r.cover ? r.cover.length : 0, r.unitsLock]; }), state.settings.units]);
 }
 function bkGetBuilt(cfg){
@@ -5866,8 +6192,14 @@ function bkGetBuilt(cfg){
   ui.bookBuilt = { sig: sig, built: built, pages: bkAllHtml(cfg, built), recs: recs };
   return ui.bookBuilt;
 }
+function bkUploadBtn(key, label){
+  return '<label class="btn btn-ghost btn-sm bk-upload">' + label + '<input type="file" accept="image/*" data-bk-upload="' + esc(key) + '" style="display:none;"></label>';
+}
+function bkThumb(src){ return '<img class="bk-thumb" alt="" src="' + esc(src) + '">'; }
 function renderBookTab(){
   var cfg = bookCfg(), html = '';
+  bkKickFonts(cfg.theme);
+  BOOK_THEME_ORDER.forEach(function(id){ if(id !== cfg.theme) bkFontsPromise(id); });
   var all = state.recipes.slice().sort(function(a, b){ return String(a.title).toLowerCase() < String(b.title).toLowerCase() ? -1 : 1; });
   var q = String(ui.bookSearch || '').toLowerCase();
   var shown = q ? all.filter(function(r){ return String(r.title).toLowerCase().indexOf(q) > -1; }) : all;
@@ -5896,7 +6228,9 @@ function renderBookTab(){
       html += '<button class="mv" type="button" data-bk-up="' + esc(r.id) + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">▲</button>';
       html += '<button class="mv" type="button" data-bk-down="' + esc(r.id) + '"' + (i === sel.length - 1 ? ' disabled' : '') + ' aria-label="Move down">▼</button>';
       html += '<button class="small-x" type="button" data-bk-remove="' + esc(r.id) + '" aria-label="Remove">&times;</button></div>';
-      html += '<textarea rows="2" data-bk-note="' + esc(r.id) + '" placeholder="Extra note (optional)">' + esc(cfg.notes[r.id] || '') + '</textarea></div>';
+      html += '<textarea rows="2" data-bk-note="' + esc(r.id) + '" placeholder="Extra note (optional)">' + esc(cfg.notes[r.id] || '') + '</textarea>';
+      var op = cfg.openers[r.id];
+      html += '<div class="bk-opener">' + (op && op.img ? bkThumb(op.img) + '<input type="text" data-bk-opcap="' + esc(r.id) + '" placeholder="Caption (optional)" value="' + esc(op.caption || '') + '"><button class="btn btn-ghost btn-sm" type="button" data-bk-opremove="' + esc(r.id) + '">Remove photo page</button>' : bkUploadBtn('opener:' + r.id, '+ Full-page photo before this recipe')) + '</div></div>';
     });
     html += '</div>';
   }
@@ -5908,11 +6242,36 @@ function renderBookTab(){
   html += '<div class="field-group"><label class="field">Dedication (optional)</label><textarea rows="2" data-bk-field="dedication" placeholder="For Mum, who taught us all to cook.">' + esc(cfg.dedication) + '</textarea></div>';
   html += '<div class="field-group"><label class="field">Introduction (optional)</label><textarea rows="3" data-bk-field="intro">' + esc(cfg.intro) + '</textarea></div></div>';
 
-  html += '<div class="card-block"><h4>4. Look &amp; size</h4>';
-  html += '<div class="field-group"><label class="field">Style</label><div class="chip-row">';
-  Object.keys(BOOK_STYLES).forEach(function(k){ html += '<button type="button" class="chip' + (cfg.style === k ? ' active' : '') + '" data-bk-style="' + k + '">' + BOOK_STYLES[k] + '</button>'; });
-  html += '</div></div><div class="field-group"><label class="field">Colour</label><div class="chip-row">';
-  BOOK_ACCENTS.forEach(function(c){ html += '<button type="button" class="bk-sw' + (cfg.accent === c ? ' on' : '') + '" data-bk-accent="' + c + '" style="background:' + c + ';" aria-label="Colour ' + c + '"></button>'; });
+  html += '<div class="card-block"><h4>4. Before the recipes <small style="font-weight:400;">(optional)</small></h4><p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;">Add a handwritten note, a family story with a photo, a favourite quote or a full-page picture. They sit after the dedication, ahead of the contents.</p>';
+  cfg.front.forEach(function(f, i){
+    var needsImg = f.kind === 'story' || f.kind === 'photo';
+    html += '<div class="bk-row"><div class="bk-rowtop"><span class="bk-rtitle">' + (i + 1) + '. ' + esc(BOOK_FRONT_KINDS[f.kind]) + '</span>';
+    html += '<button class="mv" type="button" data-bk-fup="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">▲</button><button class="mv" type="button" data-bk-fdown="' + i + '"' + (i === cfg.front.length - 1 ? ' disabled' : '') + ' aria-label="Move down">▼</button>';
+    html += '<button class="small-x" type="button" data-bk-fremove="' + i + '" aria-label="Remove">&times;</button></div>';
+    if(f.kind !== 'photo') html += '<input type="text" data-bk-ftitle="' + i + '" placeholder="' + (f.kind === 'note' ? 'Sign-off, e.g. Love, Mum' : (f.kind === 'quote' ? 'Who said it (optional)' : (f.kind === 'dedication' ? 'Name (optional)' : 'Title'))) + '" value="' + esc(f.title || '') + '">';
+    html += '<textarea rows="' + (f.kind === 'photo' ? 2 : 4) + '" data-bk-ftext="' + i + '" placeholder="' + (f.kind === 'photo' ? 'Caption (optional)' : 'Write it here\u2026') + '">' + esc(f.text || '') + '</textarea>';
+    if(needsImg) html += '<div class="bk-opener">' + (f.img ? bkThumb(f.img) + '<button class="btn btn-ghost btn-sm" type="button" data-bk-fimgremove="' + i + '">Remove photo</button>' : bkUploadBtn('front:' + i, '+ Add a photo')) + '</div>';
+    html += '</div>';
+  });
+  if(cfg.front.length < 6){
+    html += '<div class="chip-row" style="margin-top:6px;">';
+    Object.keys(BOOK_FRONT_KINDS).forEach(function(k){ html += '<button type="button" class="chip" data-bk-fadd="' + k + '">+ ' + esc(BOOK_FRONT_KINDS[k]) + '</button>'; });
+    html += '</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="card-block"><h4>5. Look &amp; size</h4>';
+  html += '<div class="field-group"><label class="field">Theme</label><div class="bk-themes">';
+  BOOK_THEME_ORDER.forEach(function(id){
+    var th = BOOK_THEMES[id];
+    html += '<button type="button" class="bk-theme-tile' + (cfg.theme === id ? ' on' : '') + '" data-bk-theme="' + id + '" style="background:' + th.paper + ';color:' + th.ink + ';">' +
+      '<span class="bk-tt-bar" style="background:' + th.accent + ';"></span><span class="bk-tt-name" style="font-family:' + th.head + ';">' + esc(th.label) + '</span><span class="bk-tt-note" style="font-family:' + th.body + ';">' + esc(th.note) + '</span></button>';
+  });
+  html += '</div></div><div class="field-group"><label class="field">Accent colour</label><div class="chip-row">';
+  var swatches = [bkThemeOf(cfg).accent].concat(BOOK_ACCENTS.filter(function(c){ return c !== bkThemeOf(cfg).accent; }));
+  swatches.forEach(function(c){ html += '<button type="button" class="bk-sw' + (cfg.accent === c ? ' on' : '') + '" data-bk-accent="' + c + '" style="background:' + c + ';" aria-label="Colour ' + c + '"></button>'; });
+  html += '</div></div><div class="field-group"><label class="field">Recipe photos</label><div class="chip-row">';
+  [['top', 'Above the title'], ['edge', 'Edge to edge at the top'], ['hero', 'Full-page photo first']].forEach(function(o){ html += '<button type="button" class="chip' + (cfg.photoStyle === o[0] ? ' active' : '') + '" data-bk-pstyle="' + o[0] + '">' + o[1] + '</button>'; });
   html += '</div></div><div class="field-group"><label class="field">Page size</label><div class="chip-row">';
   Object.keys(BOOK_SIZES).forEach(function(k){ html += '<button type="button" class="chip' + (cfg.size === k ? ' active' : '') + '" data-bk-size="' + k + '">' + BOOK_SIZES[k].label + '</button>'; });
   html += '</div></div>';
@@ -5920,18 +6279,47 @@ function renderBookTab(){
     html += '<label class="tag-opt"><input type="checkbox" data-bk-toggle="' + t[0] + '"' + (cfg[t[0]] ? ' checked' : '') + '> ' + t[1] + '</label>';
   });
   var withPhotos = sel.filter(function(r){ return r.cover; });
-  if(cfg.photos && withPhotos.length){
-    html += '<div class="field-group" style="margin-top:8px;"><label class="field">Cover photo</label><select id="bk-cover-select"><option value="">First recipe photo</option>';
-    withPhotos.forEach(function(r){ html += '<option value="' + esc(r.id) + '"' + (cfg.coverId === r.id ? ' selected' : '') + '>' + esc(r.title) + '</option>'; });
-    html += '</select></div>';
-  }
   html += '<p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0;">Amounts use each recipe’s own units (Settings, or the recipe’s override).</p></div>';
 
+  var bb = sel.length ? bkGetBuilt(cfg) : null, cv = cfg.cover;
+  html += '<div class="card-block"><h4>6. Cover &amp; binding</h4>';
+  html += '<div class="field-group"><label class="field">Front cover</label><div class="chip-row">';
+  [['art', 'Illustration'], ['photo', 'Photo'], ['plain', 'Colour only']].forEach(function(o){ html += '<button type="button" class="chip' + (cv.kind === o[0] ? ' active' : '') + '" data-bk-ckind="' + o[0] + '">' + o[1] + '</button>'; });
+  html += '</div></div>';
+  if(cv.kind === 'art'){
+    html += '<div class="bk-arts">';
+    Object.keys(BOOK_ARTS).forEach(function(id){ html += '<button type="button" class="bk-arttile' + (cv.art === id ? ' on' : '') + '" data-bk-art="' + id + '" style="' + bkVars(cfg, 0) + '" aria-label="' + BOOK_ARTS[id] + '">' + bkArtSvg(id, 'bk-fill') + '<span>' + BOOK_ARTS[id] + '</span></button>'; });
+    html += '</div>';
+  }
+  if(cv.kind === 'photo'){
+    html += '<div class="bk-opener">' + (cv.photo ? bkThumb(cv.photo) + '<button class="btn btn-ghost btn-sm" type="button" id="bk-cover-photo-remove">Remove my photo</button>' : bkUploadBtn('cover', '+ Upload a cover photo')) + '</div>';
+    if(!cv.photo && withPhotos.length){
+      html += '<div class="field-group" style="margin-top:6px;"><label class="field">…or use a recipe photo</label><select id="bk-cover-select"><option value="">First recipe photo</option>';
+      withPhotos.forEach(function(r){ html += '<option value="' + esc(r.id) + '"' + (cfg.coverId === r.id ? ' selected' : '') + '>' + esc(r.title) + '</option>'; });
+      html += '</select></div>';
+    }
+    html += '<p style="font-size:12px;color:var(--ink-soft);margin:6px 0 0;">A photo you upload here is kept at higher quality than recipe photos, so it prints sharper. If there\u2019s no photo, the illustration is used.</p>';
+  }
+  html += '<div class="field-group" style="margin-top:8px;"><label class="field">Title position</label><div class="chip-row">';
+  Object.keys(BOOK_COVER_LAYOUTS).forEach(function(k){ html += '<button type="button" class="chip' + (cv.layout === k ? ' active' : '') + '" data-bk-clayout="' + k + '">' + BOOK_COVER_LAYOUTS[k] + '</button>'; });
+  html += '</div></div>';
+  html += '<div class="field-group"><label class="field">Back cover words (optional)</label><textarea rows="3" data-bk-field="backBlurb" placeholder="A few words about the book, or a message to the person you\u2019re giving it to.">' + esc(cfg.backBlurb) + '</textarea></div>';
+  html += '<div class="field-group"><label class="field">Binding</label><div class="bk-bindings">';
+  Object.keys(BOOK_BINDINGS).forEach(function(k){ html += '<button type="button" class="bk-bind' + (cfg.binding === k ? ' on' : '') + '" data-bk-binding="' + k + '"><strong>' + BOOK_BINDINGS[k].label + '</strong><span>' + BOOK_BINDINGS[k].note + '</span></button>'; });
+  html += '</div></div>';
+  if(bb){
+    var wd = bkWrapDims(cfg, bb.built.interior.length, false);
+    html += '<div class="bk-frame-host"><div class="bk-frame" data-w="' + wd.w + '" data-h="' + wd.h + '"><div class="bk-scale">' + bkWrapHtml(cfg, bb.built, false) + '</div></div></div>';
+    html += '<p style="font-size:12px;color:var(--ink-soft);margin:6px 0 0;">Back, spine and front laid flat. ' + bb.built.interior.length + ' inside pages gives a spine of about ' + wd.spine + ' mm' + (bb.built.interior.length < 60 ? ' (too slim for spine lettering, which needs about 60+ pages)' : '') + '. The printer confirms the exact width when you order; prices are quoted then, too.</p>';
+  } else html += '<p style="font-size:12px;color:var(--ink-soft);">Pick some recipes to see the cover laid out.</p>';
+  html += '</div>';
+
   var pub = ui.bookPub || {};
-  html += '<div class="card-block"><h4>5. Preview, save &amp; share</h4>';
+  html += '<div class="card-block"><h4>7. Preview, save &amp; share</h4>';
   if(!sel.length) html += '<p style="font-size:13px;color:var(--ink-soft);">Pick at least one recipe above.</p>';
   else {
-    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" id="bk-preview-btn" type="button">Preview the book</button>';
+    html += '<label class="tag-opt"><input type="checkbox" data-bk-toggle="bleedPdf"' + (cfg.bleedPdf ? ' checked' : '') + '> Print-ready PDF: adds the ' + BLEED_MM + ' mm extra edge printers need for pictures that run to the page edge, and makes the cover one wrap-around sheet</label>';
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button class="btn btn-primary" id="bk-preview-btn" type="button">Preview the book</button>';
     html += '<button class="btn btn-accent" id="bk-print-btn" type="button">Save pages as PDF…</button>';
     html += '<button class="btn btn-ghost" id="bk-print-cover-btn" type="button">Save cover as PDF…</button>';
     html += '<button class="btn btn-ghost" id="bk-save-collection" type="button">Save these recipes as a collection</button></div>';
@@ -6019,13 +6407,20 @@ function loadBookView(id){
       });
       return Promise.all(jobs).then(function(){
         if(!ui.bookView || ui.bookView.id !== id) return;
-        var cfg = data.cfg;
-        if(!BOOK_SIZES[cfg.size]) cfg.size = 'a5';
-        if(!BOOK_STYLES[cfg.style]) cfg.style = 'classic';
-        var built = bkBuild(cfg, recs);
-        var pages = bkAllHtml(cfg, built);
-        ui.bookView = { id: id, status: 'ready', idx: 0, cfg: cfg, pages: pages, print: pages };
-        render();
+        var cfg = bkNormCfg(data.cfg);
+        /* pictures that were stored as separate documents when the book was published */
+        var picJobs = [];
+        function getPic(docId, set){ if(docId === undefined || docId === null) return; picJobs.push(db.collection('books').doc(id).collection('img').doc(String(docId)).get().then(function(sn){ if(sn.exists) set(sn.data().d); }).catch(function(){})); }
+        getPic(cfg.cover.photoDoc, function(d){ cfg.cover.photo = d; });
+        cfg.front.forEach(function(f){ getPic(f.imgDoc, function(d){ f.img = d; }); });
+        Object.keys(cfg.openers).forEach(function(k){ var o = cfg.openers[k]; if(o) getPic(o.imgDoc, function(d){ o.img = d; }); });
+        return Promise.all(picJobs).then(function(){ return bkFontsPromise(cfg.theme); }).then(function(){
+          if(!ui.bookView || ui.bookView.id !== id) return;
+          var built = bkBuild(cfg, recs);
+          var pages = bkAllHtml(cfg, built);
+          ui.bookView = { id: id, status: 'ready', idx: 0, cfg: cfg, pages: pages, print: pages };
+          render();
+        });
       });
     }).catch(function(){ fail('Couldn’t open this book. Check your connection and try again. (If it keeps failing, the owner may need to update their Firestore rules — see Settings.)'); });
   });
@@ -6061,14 +6456,32 @@ function publishBook(){
       return d.length > 700000 ? bkShrinkImage(d, 600, 0.6) : d;
     });
   });
-  Promise.all(imgJobs).then(function(imgs){
+  /* the book's own pictures (cover photo, story and photo pages) are stored beside the recipe pictures */
+  var extras = [];
+  if(cfg.cover.photo) extras.push({ get: function(){ return cfg.cover.photo; }, set: function(i){ return { kind: 'cover', i: i }; } });
+  cfg.front.forEach(function(f, fi){ if(f.img) extras.push({ get: function(){ return f.img; }, set: function(i){ return { kind: 'front', idx: fi, i: i }; } }); });
+  Object.keys(cfg.openers).forEach(function(k){ var o = cfg.openers[k]; if(o && o.img) extras.push({ get: function(){ return o.img; }, set: function(i){ return { kind: 'opener', key: k, i: i }; } }); });
+  var extraJobs = extras.map(function(x){ return bkShrinkImage(x.get(), 1100, 0.75).then(function(d){ return d.length > 700000 ? bkShrinkImage(d, 800, 0.65) : d; }); });
+  Promise.all([Promise.all(imgJobs), Promise.all(extraJobs)]).then(function(both){
+    var imgs = both[0], extraImgs = both[1];
     var docs = [], outRecs = recs.map(function(r, i){
       var o = { id: r.id, title: r.title, time: r.time, servings: r.servings, tags: r.tags, ings: r.ings, steps: r.steps, note: r.note };
       if(imgs[i]){ if(/^data:image/.test(imgs[i])){ o.imgDoc = docs.length; docs.push(imgs[i]); } else o.img = imgs[i]; }
       return o;
     });
-    var pubCfg = { title: cfg.title, subtitle: cfg.subtitle, author: cfg.author, dedication: cfg.dedication, intro: cfg.intro, style: cfg.style, accent: cfg.accent,
-      size: cfg.size, photos: cfg.photos, contents: cfg.contents, pad: cfg.pad, coverId: cfg.coverId, qty: cfg.qty };
+    var pubCfg = { title: cfg.title, subtitle: cfg.subtitle, author: cfg.author, dedication: cfg.dedication, intro: cfg.intro, theme: cfg.theme, accent: cfg.accent,
+      size: cfg.size, photos: cfg.photos, contents: cfg.contents, pad: cfg.pad, coverId: cfg.coverId, qty: cfg.qty,
+      cover: { kind: cfg.cover.kind, art: cfg.cover.art, layout: cfg.cover.layout }, backBlurb: cfg.backBlurb, binding: cfg.binding, photoStyle: cfg.photoStyle,
+      front: cfg.front.map(function(f){ return { kind: f.kind, title: f.title, text: f.text }; }), openers: {} };
+    Object.keys(cfg.openers).forEach(function(k){ var o = cfg.openers[k]; if(o) pubCfg.openers[k] = { caption: o.caption || '' }; });
+    extras.forEach(function(x, xi){
+      var d = extraImgs[xi]; if(!d) return;
+      var slot = docs.length; docs.push(d);
+      var t = x.set(slot);
+      if(t.kind === 'cover') pubCfg.cover.photoDoc = slot;
+      else if(t.kind === 'front') pubCfg.front[t.idx].imgDoc = slot;
+      else if(pubCfg.openers[t.key]) pubCfg.openers[t.key].imgDoc = slot;
+    });
     var json = JSON.stringify({ cfg: pubCfg, recs: outRecs });
     if(json.length > 900000) throw new Error('This book is too big for an online copy — try fewer recipes.');
     bkSetPub({ busy: true, msg: 'Publishing…' });
@@ -6148,17 +6561,55 @@ function attachBookHandlers(){
   document.querySelectorAll('[data-bk-remove]').forEach(function(b){ b.onclick = function(){ var id = b.getAttribute('data-bk-remove'); setSel(cfg.sel.filter(function(x){ return x !== id; })); }; });
   document.querySelectorAll('[data-bk-note]').forEach(function(t){ t.onchange = function(){ cfg.notes[t.getAttribute('data-bk-note')] = t.value; saveState(); }; });
   document.querySelectorAll('[data-bk-field]').forEach(function(t){ t.onchange = function(){ cfg[t.getAttribute('data-bk-field')] = t.value; saveState(); }; });
-  document.querySelectorAll('[data-bk-style]').forEach(function(b){ b.onclick = function(){ cfg.style = b.getAttribute('data-bk-style'); saveState(); }; });
+  document.querySelectorAll('[data-bk-theme]').forEach(function(b){ b.onclick = function(){ var id = b.getAttribute('data-bk-theme'); cfg.theme = id; cfg.accent = BOOK_THEMES[id].accent; cfg.cover.art = BOOK_THEMES[id].art; saveState(); }; });
+  document.querySelectorAll('[data-bk-pstyle]').forEach(function(b){ b.onclick = function(){ cfg.photoStyle = b.getAttribute('data-bk-pstyle'); saveState(); }; });
+  document.querySelectorAll('[data-bk-ckind]').forEach(function(b){ b.onclick = function(){ cfg.cover.kind = b.getAttribute('data-bk-ckind'); saveState(); }; });
+  document.querySelectorAll('[data-bk-art]').forEach(function(b){ b.onclick = function(){ cfg.cover.art = b.getAttribute('data-bk-art'); saveState(); }; });
+  document.querySelectorAll('[data-bk-clayout]').forEach(function(b){ b.onclick = function(){ cfg.cover.layout = b.getAttribute('data-bk-clayout'); saveState(); }; });
+  document.querySelectorAll('[data-bk-binding]').forEach(function(b){ b.onclick = function(){ cfg.binding = b.getAttribute('data-bk-binding'); saveState(); }; });
+  var cpr = document.getElementById('bk-cover-photo-remove'); if(cpr) cpr.onclick = function(){ cfg.cover.photo = ''; saveState(); };
+  document.querySelectorAll('[data-bk-fadd]').forEach(function(b){ b.onclick = function(){ cfg.front.push({ id: 'f' + Date.now().toString(36), kind: b.getAttribute('data-bk-fadd'), title: '', text: '', img: '' }); saveState(); }; });
+  document.querySelectorAll('[data-bk-fremove]').forEach(function(b){ b.onclick = function(){ cfg.front.splice(parseInt(b.getAttribute('data-bk-fremove'), 10), 1); saveState(); }; });
+  function fmove(i, d){ var j = i + d; if(j < 0 || j >= cfg.front.length) return; var t = cfg.front[i]; cfg.front[i] = cfg.front[j]; cfg.front[j] = t; saveState(); }
+  document.querySelectorAll('[data-bk-fup]').forEach(function(b){ b.onclick = function(){ fmove(parseInt(b.getAttribute('data-bk-fup'), 10), -1); }; });
+  document.querySelectorAll('[data-bk-fdown]').forEach(function(b){ b.onclick = function(){ fmove(parseInt(b.getAttribute('data-bk-fdown'), 10), 1); }; });
+  document.querySelectorAll('[data-bk-ftitle]').forEach(function(t){ t.onchange = function(){ var f = cfg.front[parseInt(t.getAttribute('data-bk-ftitle'), 10)]; if(f){ f.title = t.value; saveState(); } }; });
+  document.querySelectorAll('[data-bk-ftext]').forEach(function(t){ t.onchange = function(){ var f = cfg.front[parseInt(t.getAttribute('data-bk-ftext'), 10)]; if(f){ f.text = t.value; saveState(); } }; });
+  document.querySelectorAll('[data-bk-fimgremove]').forEach(function(b){ b.onclick = function(){ var f = cfg.front[parseInt(b.getAttribute('data-bk-fimgremove'), 10)]; if(f){ f.img = ''; saveState(); } }; });
+  document.querySelectorAll('[data-bk-opcap]').forEach(function(t){ t.onchange = function(){ var o = cfg.openers[t.getAttribute('data-bk-opcap')]; if(o){ o.caption = t.value; saveState(); } }; });
+  document.querySelectorAll('[data-bk-opremove]').forEach(function(b){ b.onclick = function(){ delete cfg.openers[b.getAttribute('data-bk-opremove')]; saveState(); }; });
+  document.querySelectorAll('[data-bk-upload]').forEach(function(inp){
+    inp.onchange = function(){
+      var file = inp.files && inp.files[0]; if(!file) return;
+      var key = inp.getAttribute('data-bk-upload');
+      resizeImage(file, 1500, 0.8).then(function(url){
+        if(key === 'cover') cfg.cover.photo = url;
+        else if(key.indexOf('front:') === 0){ var f = cfg.front[parseInt(key.slice(6), 10)]; if(f) f.img = url; }
+        else if(key.indexOf('opener:') === 0){ var id = key.slice(7); cfg.openers[id] = { img: url, caption: (cfg.openers[id] && cfg.openers[id].caption) || '' }; }
+        saveState();
+        if(ui.saveError) alert('This device has run out of room to keep that picture. Try a smaller picture, or remove another one first.');
+      }).catch(function(){ alert('Couldn\u2019t read that picture. Try a JPEG or PNG.'); });
+    };
+  });
   document.querySelectorAll('[data-bk-accent]').forEach(function(b){ b.onclick = function(){ cfg.accent = b.getAttribute('data-bk-accent'); saveState(); }; });
   document.querySelectorAll('[data-bk-size]').forEach(function(b){ b.onclick = function(){ cfg.size = b.getAttribute('data-bk-size'); saveState(); }; });
   document.querySelectorAll('[data-bk-toggle]').forEach(function(c){ c.onchange = function(){ cfg[c.getAttribute('data-bk-toggle')] = c.checked; saveState(); }; });
   var cs = document.getElementById('bk-cover-select'); if(cs) cs.onchange = function(){ cfg.coverId = cs.value; saveState(); };
+  bkFitFrames();
   var pv = document.getElementById('bk-preview-btn');
   if(pv) pv.onclick = function(){ ui.bookPreview = { idx: 0 }; render(); };
   var pb = document.getElementById('bk-print-btn');
-  if(pb) pb.onclick = function(){ var b = bkGetBuilt(cfg); bkPrint(cfg, b.pages.slice(1, b.pages.length - 1).join('')); };
+  if(pb) pb.onclick = function(){
+    var b = bkGetBuilt(cfg), bl = cfg.bleedPdf ? BLEED_MM : 0, S = BOOK_SIZES[cfg.size];
+    var pages = bl ? bkAllHtml(cfg, b.built, bl).slice(1, -1) : b.pages.slice(1, b.pages.length - 1);
+    bkPrint(cfg, pages.join(''), { w: S.w + 2 * bl, h: S.h + 2 * bl });
+  };
   var pc = document.getElementById('bk-print-cover-btn');
-  if(pc) pc.onclick = function(){ var b = bkGetBuilt(cfg); bkPrint(cfg, b.pages[0] + b.pages[b.pages.length - 1]); };
+  if(pc) pc.onclick = function(){
+    var b = bkGetBuilt(cfg);
+    if(cfg.bleedPdf){ var D = bkWrapDims(cfg, b.built.interior.length, true); bkPrint(cfg, bkWrapHtml(cfg, b.built, true), { w: D.w, h: D.h }); }
+    else bkPrint(cfg, b.pages[0] + b.pages[b.pages.length - 1]);
+  };
   var pu = document.getElementById('bk-publish-btn'); if(pu) pu.onclick = publishBook;
   var un = document.getElementById('bk-unpublish-btn'); if(un) un.onclick = unpublishBook;
   var cp = document.getElementById('bk-copy-link');

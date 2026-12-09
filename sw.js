@@ -1,10 +1,10 @@
 /* Recipe Box offline helper.
    Keeps a copy of the app after your first visit so it opens with no connection.
    Your recipes themselves already live on your device; this just caches the page. */
-var CACHE = 'recipe-box-shell-v1';
+var CACHE = 'recipe-box-shell-v2';
 var EXT = 'recipe-box-libs-v1';
 var IMG = 'recipe-box-images-v1';
-var EXT_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'tessdata.projectnaptha.com'];
+var EXT_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'tessdata.projectnaptha.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 var scope = self.registration.scope;
 var PAGE = scope + 'index.html';
 
