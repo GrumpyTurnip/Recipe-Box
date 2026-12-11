@@ -6192,6 +6192,30 @@ function bkGetBuilt(cfg){
   ui.bookBuilt = { sig: sig, built: built, pages: bkAllHtml(cfg, built), recs: recs };
   return ui.bookBuilt;
 }
+
+/* what a printer needs to know, plus anything likely to print badly */
+function bkPrintInfo(cfg, bb){
+  var S = BOOK_SIZES[cfg.size], n = bb.built.interior.length, bd = BOOK_BINDINGS[cfg.binding] || BOOK_BINDINGS.paperback;
+  var D = bkWrapDims(cfg, n, true), inch = S.w / 25.4, warn = [], ok = [];
+  var spec = [
+    ['Binding', bd.label + (cfg.binding === 'hardback' ? ' (case wrap)' : ' (perfect bound)')],
+    ['Trim size', S.w + ' × ' + S.h + ' mm'],
+    ['Inside pages', String(n)],
+    ['Inside page file size', (S.w + 2 * BLEED_MM) + ' × ' + (S.h + 2 * BLEED_MM) + ' mm (includes ' + BLEED_MM + ' mm bleed)'],
+    ['Spine width (estimate)', D.spine + ' mm'],
+    ['Cover sheet (back + spine + front)', D.w + ' × ' + D.h + ' mm' + (cfg.binding === 'hardback' ? ' (includes ' + D.m + ' mm wrap margin)' : ' (includes ' + D.m + ' mm bleed)')]
+  ];
+  if(n % 2) warn.push('The inside has an odd number of pages. Printers need an even number.'); else ok.push('Page count is even.');
+  if(n < 24) warn.push('Only ' + n + ' pages. Many printers need at least 24 for a glued or hardback book. Tick “Add blank Notes pages” in step 5.'); else ok.push(n + ' pages is enough to print.');
+  if(n > 400) warn.push('Over 400 pages may be too thick for some printers.');
+  if(D.spine < 7) ok.push('Spine is thin, so no lettering is printed on it.');
+  var uses = cfg.photoStyle !== 'top', openers = 0, k;
+  for(k in cfg.openers) if(cfg.openers.hasOwnProperty(k) && cfg.openers[k] && cfg.openers[k].img) openers++;
+  if(uses && cfg.photos !== false) warn.push('Recipe photos run to the page edge, but they are stored at about 700 px, which prints at about ' + Math.round(700 / inch) + ' dpi here (300 is ideal). Expect them to look slightly soft.');
+  if(cfg.cover.kind === 'photo' && cfg.cover.photo) ok.push('Your own cover photo is stored at about ' + Math.round(1500 / inch) + ' dpi at this size.');
+  if(!cfg.bleedPdf) warn.push('“Print-ready PDF” is off in this step. Turn it on before sending files to a printer.');
+  return { spec: spec, warn: warn, ok: ok, text: (cfg.title || 'My Recipe Book') + ' – print specification\n' + spec.map(function(r){ return r[0] + ': ' + r[1]; }).join('\n') + '\nPDFs: inside pages and cover as separate files (cover as one wrap-around sheet).\nSpine width is an estimate; the printer’s own calculator has the final say.' };
+}
 function bkUploadBtn(key, label){
   return '<label class="btn btn-ghost btn-sm bk-upload">' + label + '<input type="file" accept="image/*" data-bk-upload="' + esc(key) + '" style="display:none;"></label>';
 }
@@ -6324,6 +6348,14 @@ function renderBookTab(){
     html += '<button class="btn btn-ghost" id="bk-print-cover-btn" type="button">Save cover as PDF…</button>';
     html += '<button class="btn btn-ghost" id="bk-save-collection" type="button">Save these recipes as a collection</button></div>';
     html += '<p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0;">In the print window choose “Save as PDF” (on iPad: the share icon, then Save to Files). Set margins to none and turn off headers and footers.</p>';
+    var pi = bkPrintInfo(cfg, bkGetBuilt(cfg));
+    html += '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;"><strong style="font-size:14px;">Print check</strong>';
+    html += '<table style="font-size:12px;margin:6px 0;border-collapse:collapse;">';
+    pi.spec.forEach(function(r){ html += '<tr><td style="padding:2px 12px 2px 0;color:var(--ink-soft);">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; });
+    html += '</table>';
+    pi.ok.forEach(function(m){ html += '<div style="font-size:12px;color:var(--green,#3b6b3b);">✓ ' + esc(m) + '</div>'; });
+    pi.warn.forEach(function(m){ html += '<div style="font-size:12px;color:#9a5a00;margin-top:3px;">⚠ ' + esc(m) + '</div>'; });
+    html += '<div style="margin-top:8px;"><button class="btn btn-ghost btn-sm" id="bk-copy-specs" type="button">Copy print specs</button></div></div>';
     html += '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;"><strong style="font-size:14px;">Online copy</strong>';
     if(!syncIsActive()) html += '<p style="font-size:13px;color:var(--ink-soft);">Sign in to publish an online copy.</p>';
     else {
@@ -6340,7 +6372,7 @@ function renderBookTab(){
       }
     }
     html += '</div>';
-    html += '<p style="font-size:12px;color:var(--ink-soft);margin:12px 0 0;">Ordering a printed hardcover directly from here is the next step. For now you can take the PDF to any print-on-demand service (for example Lulu) to have it printed.</p>';
+    html += '<p style="font-size:12px;color:var(--ink-soft);margin:12px 0 0;">Ordering a printed copy from here is coming. For now, save both PDFs and take them, with the print specs above, to any print-on-demand service (for example Lulu).</p>';
   }
   html += '</div>';
   return html;
@@ -6531,6 +6563,8 @@ function attachBookHandlers(){
     var add = state.recipes.filter(function(r){ return inCollection(r, cid) && cfg.sel.indexOf(r.id) === -1; }).map(function(r){ return r.id; });
     setSel(cfg.sel.concat(add));
   };
+  var cps = document.getElementById('bk-copy-specs');
+  if(cps) cps.onclick = function(){ copyPlainText(bkPrintInfo(cfg, bkGetBuilt(cfg)).text, 'Print specs copied.'); };
   var saveCol = document.getElementById('bk-save-collection');
   if(saveCol) saveCol.onclick = function(){
     var c = createCollection(cfg.title || 'My Recipe Book');
