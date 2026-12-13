@@ -304,6 +304,24 @@
   .bk-toc{list-style:none;padding:0;margin:0;}
   .bk-toc li{display:flex;align-items:baseline;padding:.28em 0;}
   .bk-toc li span{max-width:80%;}
+  .bk-toc li.hd{display:block;font-family:var(--bk-head);color:var(--bk-accent);font-size:1.05em;margin-top:.8em;padding-bottom:.1em;border-bottom:1px solid var(--bk-accent);}
+  .bk-toc li.hd span{max-width:100%;}
+  .bk-src{margin-top:.8em;font-size:.8em;font-style:italic;opacity:.75;}
+  .bk-conv{display:flex;}
+  .bk-convcol{flex:1;min-width:0;}
+  .bk-convcol + .bk-convcol{margin-left:5%;}
+  .bk-convt{width:100%;border-collapse:collapse;font-size:.85em;margin:.2em 0 .9em;}
+  .bk-convt td,.bk-convt th{padding:.22em .3em;border-bottom:1px dotted currentColor;text-align:left;}
+  .bk-convt th{color:var(--bk-accent);}
+  .bk-convnote{font-size:.78em;font-style:italic;opacity:.75;margin:-.5em 0 .8em;}
+  .bk-sectionpage .bk-fit{position:absolute;top:50%;left:0;right:0;padding:0 12mm;-webkit-transform:translateY(-50%);transform:translateY(-50%);text-align:center;}
+  .bk-sectitle{font-family:var(--bk-head);font-size:2.8em;line-height:1.15;color:var(--bk-accent);}
+  .bk-sectitle:after{content:"";display:block;width:3em;height:2px;background:var(--bk-accent);margin:.5em auto 0;}
+  .bk-libitem{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:var(--paper);cursor:pointer;font:inherit;color:inherit;}
+  .bk-libitem.on{border-color:var(--basil-dark);box-shadow:0 0 0 2px rgba(0,0,0,.06);}
+  .bk-libname{display:block;font-weight:600;font-size:14px;}
+  .bk-libmeta{display:block;font-size:12px;color:var(--ink-soft);}
+  .bk-poslabel{display:block;font-size:12px;color:var(--ink-soft);margin:6px 0 2px;}
   .bk-toc li i{flex:1;border-bottom:1px dotted currentColor;opacity:.9;margin:0 .4em;min-width:1em;}
   .bk-lines{height:280mm;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 8.2mm,var(--bk-accent) 8.2mm,var(--bk-accent) 8.45mm);opacity:.35;}
   /* full-bleed pictures run past the page edge into the printer's bleed */
@@ -403,6 +421,8 @@
     body.bk-printing > *{display:none !important;}
     body.bk-printing > #bk-print{display:block !important;}
     #bk-print .bk-page{margin:0;page-break-after:always;break-after:page;}
+    #bk-print .bk-clip{position:relative;overflow:hidden;page-break-after:always;break-after:page;}
+    #bk-print .bk-clip .bk-page{page-break-after:auto;break-after:auto;}
     #bk-print .bk-page:last-child{page-break-after:auto;break-after:auto;}
   }
   .menu-wrap{position:relative;display:inline-block;}
@@ -542,6 +562,7 @@ function freshDraft(){
     steps: [""],
     tags: [],
     url: "",
+    source: "",
     photoPreviews: [],
     photoFiles: [],
     loading: false,
@@ -565,6 +586,7 @@ function openEditModal(r){
     steps: (r.steps||[]).slice(),
     tags: (r.tags||[]).slice(),
     url: r.originalUrl || "",
+    source: r.source || "",
     photoPreviews: [],
     photoFiles: [],
     loading: false,
@@ -2388,6 +2410,7 @@ function renderRecoverBlock(){
 }
 
 function saveState(skipSync){
+  if(ui.tab === 'book') bkTouch();
   takeSnapshot('recipe-box-snapshot', 'auto', false);
   if(hasCloudStorage()){
     Promise.race([
@@ -3709,8 +3732,11 @@ function renderRecipeDetail(r){
   html += '</ol></div>';
   html += '<div class="print-only card-block"><h4>Notes</h4>' + new Array(7).join('<div class="nl-line"></div>') + '</div>';
 
-  if(r.originalUrl){
-    html += '<div class="card-block"><h4>Source</h4><p style="font-size:13px;margin:0;">Imported from: <a href="' + esc(r.originalUrl) + '" target="_blank" rel="noopener">' + esc(r.originalUrl) + '</a></p></div>';
+  if(r.originalUrl || r.source){
+    html += '<div class="card-block"><h4>Source</h4>';
+    if(r.source) html += '<p style="font-size:13px;margin:0 0 ' + (r.originalUrl ? '6' : '0') + 'px;">' + (/^https?:\/\//i.test(r.source) ? '<a href="' + esc(r.source) + '" target="_blank" rel="noopener">' + esc(r.source) + '</a>' : esc(r.source)) + '</p>';
+    if(r.originalUrl && r.originalUrl !== r.source) html += '<p style="font-size:13px;margin:0;">Imported from: <a href="' + esc(r.originalUrl) + '" target="_blank" rel="noopener">' + esc(r.originalUrl) + '</a></p>';
+    html += '</div>';
   }
   if(r.coverIsWebLink){
     html += '<p style="font-size:11px;color:var(--ink-soft);margin:-8px 0 16px;">Cover photo found automatically from the web \u2014 if it stops loading later, replace it from the recipe\'s edit options.</p>';
@@ -4027,6 +4053,7 @@ function renderAddModal(){
     });
     html += '<button class="btn btn-ghost btn-sm" id="add-step-row">+ step</button></div>';
 
+    html += '<div class="field-group"><label class="field">Source / reference <small style="font-weight:400;">(optional)</small></label><input type="text" id="source-input" placeholder="e.g. Nana\u2019s recipe card, BBC Good Food, a website" maxlength="200" value="' + esc(d.source || '') + '"></div>';
     html += '<div class="field-group"><label class="field">Tags</label><div class="chip-row">';
     ALL_TAGS.forEach(function(t){
       html += '<button type="button" class="chip draft-tag' + (d.tags.indexOf(t)>-1?" active":"") + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>';
@@ -4080,6 +4107,7 @@ function syncDraftFromDom(){
   var servEl = document.getElementById('servings-input'); if(servEl) d.servings = servEl.value;
   var urlEl = document.getElementById('url-input');
   if(urlEl) d.url = urlEl.value;
+  var srcEl = document.getElementById('source-input'); if(srcEl) d.source = srcEl.value;
   var textEl = document.getElementById('text-input');
   if(textEl) d.pasteText = textEl.value;
   d.ingredients.forEach(function(ing, i){
@@ -4918,6 +4946,7 @@ function attachModalHandlers(){
           existing.steps = cleanSteps;
           existing.tags = d.tags;
           existing.originalUrl = d.url || existing.originalUrl;
+          existing.source = String(d.source || '').trim().slice(0, 200);
           existing.stepsQuick = null;
           existing.stepsGuided = null;
           dropOriginalIfUnchanged(existing, madeSnap2, beforeCore2);
@@ -4940,6 +4969,7 @@ function attachModalHandlers(){
         makePhotos: [],
         coverIsWebLink: !!d.coverIsWebLink,
         originalUrl: d.url || undefined,
+        source: String(d.source || '').trim().slice(0, 200) || undefined,
         shelf: 'new'
       };
       state.recipes.unshift(newRecipe);
@@ -5185,6 +5215,7 @@ function shareCompact(r){
   if(metaText(r.time)) o.m = metaText(r.time);
   if(metaText(r.servings)) o.y = metaText(r.servings);
   if(r.originalUrl && /^https?:/i.test(r.originalUrl) && r.originalUrl.length < 400) o.u = r.originalUrl;
+  if(r.source && String(r.source).length <= 200) o.so = String(r.source);
   if(r.cover && /^https?:/i.test(r.cover) && r.cover.length < 400) o.c = r.cover;   /* uploaded photos are too big for a link */
   return JSON.stringify(o);
 }
@@ -5282,7 +5313,8 @@ function recipeFromShareJson(o){
   var cover = (typeof o.c === 'string' && /^https?:/i.test(o.c)) ? o.c : null;
   return { title: o.t.trim() || "Untitled recipe", cover: cover, coverIsWebLink: !!cover, ingredients: ings, steps: steps,
     time: metaText(o.m), servings: metaText(o.y),
-    tags: filterKnownTags(o.g), originalUrl: (typeof o.u === 'string' && /^https?:/i.test(o.u)) ? o.u : undefined };
+    tags: filterKnownTags(o.g), originalUrl: (typeof o.u === 'string' && /^https?:/i.test(o.u)) ? o.u : undefined,
+    source: (typeof o.so === 'string' && o.so) ? o.so.slice(0, 200) : undefined };
 }
 function decodeShareToken(tok){
   var kind = tok.charAt(0), body = tok.slice(1);
@@ -5354,7 +5386,7 @@ function exportSingleRecipe(r){
     recipeBoxShare: true,
     title: r.title, time: r.time || "", servings: r.servings || "", cover: r.cover, coverIsWebLink: !!r.coverIsWebLink,
     ingredients: r.ingredients || [], steps: r.steps || [],
-    tags: r.tags || [], originalUrl: r.originalUrl
+    tags: r.tags || [], originalUrl: r.originalUrl, source: r.source
   };
   downloadJson(shareable, slugify(r.title) + ".json");
 }
@@ -5369,7 +5401,7 @@ function recipeToPlainText(r){
   lines.push("");
   lines.push("Method:");
   convertSteps(r.steps, r).forEach(function(s, idx){ lines.push((idx+1) + ". " + s); });
-  if(r.originalUrl){ lines.push(""); lines.push("Source: " + r.originalUrl); }
+  if(r.source || r.originalUrl){ lines.push(""); lines.push("Source: " + [r.source, r.originalUrl].filter(Boolean).join(" \u2013 ")); }
   return lines.join("\n");
 }
 /* ---------- sharing plain text (shopping list, ingredients) ---------- */
@@ -5566,7 +5598,8 @@ function genericRecipeFromObject(o){
     ingredients: ings, steps: steps,
     time: isoToTime(o.time || o.totalTime || o.cookTime || o.prepTime), servings: yieldText(o.servings || o.recipeYield || o.yield || o.serves || o.portions),
     tags: filterKnownTags(o.tags || o.keywords || o.recipeCategory),
-    originalUrl: (typeof src === 'string' && /^https?:/i.test(src)) ? src : undefined
+    originalUrl: (typeof src === 'string' && /^https?:/i.test(src)) ? src : undefined,
+    source: (o.recipeBoxShare && typeof o.source === 'string' && o.source) ? o.source.slice(0, 200) : undefined
   };
 }
 function collectRecipesFromJson(j, out, depth){
@@ -5604,6 +5637,12 @@ function mergeBackup(imported){
       firebaseConfig: state.settings.firebaseConfig
     });
   }
+  if(Array.isArray(imported.books)){
+    if(!Array.isArray(state.books)) state.books = [];
+    var haveBook = {};
+    state.books.forEach(function(b){ haveBook[b.id] = true; });
+    imported.books.forEach(function(b){ if(b && typeof b === 'object' && b.id && !haveBook[b.id]){ state.books.push(bkNormCfg(b)); haveBook[b.id] = true; } });
+  }
   ui.apiDraft = null;
   return incoming.length;
 }
@@ -5618,7 +5657,7 @@ function addImportedRecipes(list){
     have[key] = true; added++;
     state.recipes.unshift({
       id: uid(), createdAt: Date.now(), title: g.title, time: g.time || "", servings: g.servings || "", cover: g.cover, coverIsWebLink: !!g.coverIsWebLink,
-      ingredients: g.ingredients, steps: g.steps, tags: g.tags || [], makePhotos: [], originalUrl: g.originalUrl, shelf: 'new'
+      ingredients: g.ingredients, steps: g.steps, tags: g.tags || [], makePhotos: [], originalUrl: g.originalUrl, source: g.source, shelf: 'new'
     });
   });
   return { added: added, skipped: skipped };
@@ -5630,6 +5669,7 @@ function loadRecipeIntoForm(g){
   d.steps = g.steps.length ? g.steps : [""];
   d.tags = (g.tags || []).slice();
   d.url = g.originalUrl || "";
+  d.source = g.source || "";
   d.mode = "manual";
   d.error = "Loaded from the file \u2014 check it over, then save.";
 }
@@ -5679,10 +5719,10 @@ function importBackup(e){
 
 /* ================= RECIPE BOOK ================= */
 var BOOK_SIZES = {
-  a5: { w: 148, h: 210, fs: 10, per: 20, label: 'A5 (148 × 210 mm)' },
+  a5: { w: 148.082, h: 210.058, fs: 10, per: 20, label: 'A5 (5.83 × 8.27 in)' },
   us: { w: 152.4, h: 228.6, fs: 10.5, per: 22, label: '6 × 9 in' },
-  sq: { w: 203.2, h: 203.2, fs: 11, per: 16, label: 'Square 8 × 8 in' },
-  a4: { w: 210, h: 297, fs: 12, per: 32, label: 'A4 (210 × 297 mm)' }
+  sq: { w: 215.9, h: 215.9, fs: 11, per: 16, label: 'Square 8.5 × 8.5 in' },
+  a4: { w: 210.058, h: 296.926, fs: 12, per: 32, label: 'A4 (8.27 × 11.69 in)' }
 };
 var BOOK_THEMES = {
   sunday:    { label: 'Sunday Kitchen', note: 'Warm, classic, a little grand', accent: '#b5532f', paper: '#fff9ef', ink: '#33261c', head: "'Playfair Display',Georgia,serif", body: "'Lora',Georgia,serif", fonts: 'Playfair+Display:ital,wght@0,400;0,700;1,400|Lora:ital,wght@0,400;0,600;1,400', art: 'sunburst', deco: 'frame', top: 0 },
@@ -5701,13 +5741,34 @@ var BOOK_ACCENTS = ['#2f6b3a', '#b83a2b', '#1f3a5f', '#6b3a5b', '#b7791f', '#3a3
 var BOOK_ARTS = { sunburst: 'Sunburst', leaves: 'Leaves', tiles: 'Tiles', citrus: 'Citrus', waves: 'Waves', dots: 'Dots', stripes: 'Stripes', checks: 'Gingham' };
 var BOOK_COVER_LAYOUTS = { label: 'Label', band: 'Band', overlay: 'Over the picture', split: 'Picture on top' };
 var BOOK_BINDINGS = {
-  paperback: { label: 'Paperback', note: 'Softcover, glued spine. The lighter, more affordable choice.', wrap: 3, extra: 0 },
-  hardback: { label: 'Hardback', note: 'Hard covers wrapped in your design. Sturdier and more giftable; costs more.', wrap: 17, extra: 3 }
+  paperback: { label: 'Paperback', note: 'Softcover, glued spine. The lighter, more affordable choice.', wrap: 3.175, extra: 0, minSpine: 0 },
+  hardback: { label: 'Hardback', note: 'Hard covers wrapped in your design. Sturdier and more giftable; costs more.', wrap: 22.225, extra: 3, minSpine: 6.35 }
 };
-var BOOK_FRONT_KINDS = { note: 'Handwritten note', story: 'Story with a photo', quote: 'Quote', photo: 'Full-page photo', dedication: 'Dedication' };
+var BOOK_FRONT_KINDS = { note: 'Handwritten note', story: 'Story with a photo', quote: 'Quote', photo: 'Full-page photo', dedication: 'Dedication', conversion: 'Kitchen conversions' };
+var BOOK_MAX_EXTRAS = 14;
+var BOOK_ORDERS = { manual: 'My own order', az: 'A\u2013Z', meal: 'Meal of the day', dish: 'Type of dish', ingredient: 'Main ingredient' };
+var BOOK_SECTIONS = { none: 'No headings', headings: 'Headings in the contents', pages: 'Contents + a title page for each section' };
+/* meal of the day / dish type groups (from the recipe's category tags) */
+var BK_MEAL_GROUPS = [['Breakfast', ['Breakfast']], ['Lunch & dinner', ['Main', 'Side']], ['Sweet things', ['Dessert', 'Baking']], ['Drinks', ['Drink']], ['Sauces & basics', ['Sauce/Base']]];
+var BK_DISH_GROUPS = [['Breakfast', ['Breakfast']], ['Mains', ['Main']], ['Sides', ['Side']], ['Sauces & bases', ['Sauce/Base']], ['Baking', ['Baking']], ['Desserts', ['Dessert']], ['Drinks', ['Drink']]];
+/* main ingredient: the first group (top to bottom) with a matching ingredient wins; this is a best guess from ingredient names */
+var BK_ING_GROUPS = [
+  ['Chicken & poultry', /\b(chicken|turkey|duck|goose|poultry)\b/i], ['Beef & lamb', /\b(beef|steak|mince|minced|lamb|veal|brisket|oxtail)\b/i],
+  ['Pork & bacon', /\b(pork|bacon|ham|sausages?|chorizo|pancetta|gammon)\b/i], ['Fish & seafood', /\b(salmon|cod|haddock|tuna|fish|prawns?|shrimp|mussels?|crab|lobster|squid|anchov(?:y|ies)|trout|sardines?|mackerel)\b/i],
+  ['Pasta, rice & grains', /\b(pasta|spaghetti|penne|macaroni|lasagn[ea]|noodles?|rice|couscous|quinoa|risotto|bulgur|polenta)\b/i], ['Beans, lentils & tofu', /\b(beans?|lentils?|chickpeas?|tofu|dal|dahl|peas)\b/i],
+  ['Vegetables', /\b(potato(?:es)?|carrots?|tomato(?:es)?|onions?|peppers?|courgettes?|zucchini|aubergines?|spinach|broccoli|cauliflower|cabbage|mushrooms?|leeks?|pumpkin|squash|sweetcorn|celery|parsnips?|kale)\b/i],
+  ['Fruit', /\b(apples?|lemons?|limes?|oranges?|bananas?|berries|strawberr(?:y|ies)|raspberr(?:y|ies)|blueberr(?:y|ies)|cherr(?:y|ies)|pears?|plums?|peach(?:es)?|rhubarb|mango|pineapple|coconut)\b/i],
+  ['Chocolate', /\b(chocolate|cocoa|cacao)\b/i], ['Cheese & eggs', /\b(cheese|cheddar|parmesan|mozzarella|feta|eggs?|cream cheese)\b/i], ['Baking', /\b(flour|sugar|butter|yeast|baking powder|oats?)\b/i]
+];
+var BK_CONVERT = {
+  vol: [['1 tsp', '5 ml'], ['1 tbsp', '15 ml'], ['\u00bc cup', '60 ml'], ['\u2153 cup', '80 ml'], ['\u00bd cup', '120 ml'], ['1 cup', '240 ml'], ['1 US pint', '475 ml'], ['1 UK pint', '570 ml']],
+  wt: [['\u00bc oz', '7 g'], ['1 oz', '28 g'], ['4 oz', '115 g'], ['8 oz', '225 g'], ['12 oz', '340 g'], ['1 lb', '450 g'], ['2.2 lb', '1 kg']],
+  oven: [['120\u00b0C', '250\u00b0F', '\u00bd'], ['140\u00b0C', '275\u00b0F', '1'], ['150\u00b0C', '300\u00b0F', '2'], ['160\u00b0C', '325\u00b0F', '3'], ['180\u00b0C', '350\u00b0F', '4'], ['190\u00b0C', '375\u00b0F', '5'], ['200\u00b0C', '400\u00b0F', '6'], ['220\u00b0C', '425\u00b0F', '7'], ['230\u00b0C', '450\u00b0F', '8'], ['240\u00b0C', '475\u00b0F', '9']],
+  cups: [['Plain flour', '120 g'], ['Caster / white sugar', '200 g'], ['Brown sugar (packed)', '210 g'], ['Icing sugar', '120 g'], ['Butter', '225 g'], ['Rice (uncooked)', '185 g'], ['Rolled oats', '90 g'], ['Honey or syrup', '340 g']]
+};
 var BOOK_MIN_PAGES = 24;
 var MM_PX = 96 / 25.4;
-var BLEED_MM = 3;
+var BLEED_MM = 3.175;   /* 0.125 in, what Lulu asks for */
 
 /* ---- colour helpers ---- */
 function bkHex(c){ c = String(c || '#2f6b3a').replace('#', ''); if(c.length === 3) c = c.charAt(0) + c.charAt(0) + c.charAt(1) + c.charAt(1) + c.charAt(2) + c.charAt(2); return [parseInt(c.substr(0, 2), 16) || 0, parseInt(c.substr(2, 2), 16) || 0, parseInt(c.substr(4, 2), 16) || 0]; }
@@ -5763,8 +5824,9 @@ function bkKickFonts(themeId){
 }
 
 /* ---- defaults and migration for older books ---- */
+function bkNewId(){ return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function defaultBook(){
-  return { title: 'My Recipe Book', subtitle: '', author: '', dedication: '', intro: '', theme: 'sunday', accent: '#b5532f',
+  return { id: bkNewId(), updatedAt: 0, order: 'manual', sections: 'headings', showSource: true, title: 'My Recipe Book', subtitle: '', author: '', dedication: '', intro: '', theme: 'sunday', accent: '#b5532f',
     size: 'a5', photos: true, contents: true, qty: false, pad: true, coverId: '', sel: [], notes: {}, publishedId: null, publishedAt: 0,
     cover: { kind: 'art', art: 'sunburst', layout: 'label', photo: '' }, backBlurb: '', binding: 'paperback', photoStyle: 'top', front: [], openers: {}, bleedPdf: true };
 }
@@ -5782,15 +5844,44 @@ function bkNormCfg(c){
   if(!BOOK_COVER_LAYOUTS[c.cover.layout]) c.cover.layout = 'label';
   if(!BOOK_BINDINGS[c.binding]) c.binding = 'paperback';
   if(['top', 'edge', 'hero'].indexOf(c.photoStyle) === -1) c.photoStyle = 'top';
+  if(!c.id) c.id = bkNewId();
+  if(!BOOK_ORDERS[c.order]) c.order = 'manual';
+  if(!BOOK_SECTIONS[c.sections]) c.sections = 'headings';
+  if(typeof c.showSource !== 'boolean') c.showSource = true;
   if(!Array.isArray(c.front)) c.front = [];
   c.front = c.front.filter(function(f){ return f && BOOK_FRONT_KINDS[f.kind]; });
+  c.front.forEach(function(f){ if(typeof f.pos !== 'string' || !f.pos) f.pos = 'front'; });
   if(!c.openers || typeof c.openers !== 'object') c.openers = {};
   return c;
 }
+/* every book you make is kept on this device; state.book (the old single book) becomes the first one */
 function bookCfg(){
-  if(!state.book || typeof state.book !== 'object') state.book = defaultBook();
-  return bkNormCfg(state.book);
+  if(!Array.isArray(state.books)) state.books = [];
+  if(state.book && typeof state.book === 'object'){
+    state.books.push(bkNormCfg(state.book)); if(!state.bookId) state.bookId = state.book.id;
+  }
+  delete state.book;
+  if(!state.books.length){ var d = defaultBook(); state.books.push(d); state.bookId = d.id; }
+  var cur = state.books.filter(function(b){ return b && b.id === state.bookId; })[0] || state.books[0];
+  state.bookId = cur.id;
+  return bkNormCfg(cur);
 }
+function bkNewBook(copyFrom){
+  bookCfg();
+  var b = defaultBook();
+  if(copyFrom){ b = JSON.parse(JSON.stringify(copyFrom)); b.id = bkNewId(); b.publishedId = null; b.publishedAt = 0; b.publishedN = 0; b.title = (copyFrom.title || 'My Recipe Book') + ' (copy)'; }
+  else { var cur = bookCfg(); b.author = cur.author || ''; b.theme = cur.theme; b.accent = cur.accent; }
+  b.updatedAt = Date.now();
+  state.books.push(bkNormCfg(b)); state.bookId = b.id;
+  return b;
+}
+function bkDeleteBook(id){
+  bookCfg();
+  state.books = state.books.filter(function(b){ return b.id !== id; });
+  if(state.bookId === id) state.bookId = state.books.length ? state.books[0].id : '';
+  bookCfg();
+}
+function bkTouch(){ try{ if(Array.isArray(state.books)){ var c = state.books.filter(function(b){ return b && b.id === state.bookId; })[0]; if(c) c.updatedAt = Date.now(); } }catch(e){} }
 
 /* ---- built-in cover artwork (original, coloured from the book's own colours) ---- */
 function bkRand(seed){ var s = seed || 7; return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
@@ -5875,13 +5966,47 @@ function bookSelectedRecipes(cfg){
   return cfg.sel.map(function(id){ return state.recipes.filter(function(r){ return r.id === id; })[0]; }).filter(Boolean);
 }
 /* what goes in the book: amounts/steps in the units chosen for each recipe, ready to print */
+function bkGroupFor(cfg, r){
+  var o = cfg.order, i, j, g;
+  if(o === 'meal' || o === 'dish'){
+    var groups = o === 'meal' ? BK_MEAL_GROUPS : BK_DISH_GROUPS, tags = r.tags || [];
+    for(i = 0; i < groups.length; i++){ g = groups[i]; for(j = 0; j < g[1].length; j++){ if(tags.indexOf(g[1][j]) > -1) return { name: g[0], rank: i }; } }
+    return { name: 'More recipes', rank: 99 };
+  }
+  if(o === 'ingredient'){
+    var names = (r.ingredients || []).map(function(x){ return x && x.name ? x.name : ''; }).join(' | ');
+    for(i = 0; i < BK_ING_GROUPS.length; i++){ if(BK_ING_GROUPS[i][1].test(names)) return { name: BK_ING_GROUPS[i][0], rank: i }; }
+    return { name: 'Other recipes', rank: 99 };
+  }
+  return null;
+}
+/* the picked recipes in the order they will print, each with its section (if the book is sorted into sections) */
+function bkOrdered(cfg){
+  var list = bookSelectedRecipes(cfg).map(function(r, i){ return { r: r, i: i, g: bkGroupFor(cfg, r) }; });
+  if(cfg.order !== 'manual'){
+    list.sort(function(a, b){
+      var ra = a.g ? a.g.rank : 0, rb = b.g ? b.g.rank : 0;
+      if(ra !== rb) return ra - rb;
+      var ta = String(a.r.title || '').toLowerCase(), tb = String(b.r.title || '').toLowerCase();
+      return ta < tb ? -1 : (ta > tb ? 1 : a.i - b.i);
+    });
+  }
+  return list;
+}
+function bkSourceText(r){
+  if(String(r.source || '').trim()) return String(r.source).trim().slice(0, 120);
+  if(r.originalUrl) return String(r.originalUrl).replace(/^https?:\/\/(www\.)?/i, '').split(/[\/?#]/)[0].slice(0, 80);
+  return '';
+}
 function prepareBookRecipes(cfg){
-  return bookSelectedRecipes(cfg).map(function(r){
+  return bkOrdered(cfg).map(function(x){
+    var r = x.r;
     var ings = displayIngredients(r.ingredients, r);
     var steps = convertSteps(r.steps, r);
     steps = cfg.qty ? annotateStepsWithQuantities({ ingredients: ings }, steps) : steps.map(function(st){ return dedupeStepQuantities(st, ings).text; });
     return {
       id: r.id, title: r.title || 'Untitled', time: metaText(r.time), servings: servingsLabel(r.servings), tags: (r.tags || []).slice(0, 4),
+      group: (x.g && cfg.sections !== 'none') ? x.g.name : '', src: cfg.showSource ? bkSourceText(r) : '',
       ings: ings.filter(function(i){ return i.name; }).map(function(i){ return { name: i.name, qty: [i.amount, i.unit].map(function(x){ return String(x == null ? '' : x).trim(); }).filter(Boolean).join(' ') }; }),
       steps: steps.filter(function(s){ return String(s).trim(); }), note: String(cfg.notes[r.id] || '').trim(), img: (cfg.photos && r.cover) ? r.cover : ''
     };
@@ -5912,6 +6037,7 @@ function bkTextInner(rec, o){
   if(o.ings) h += bkIngList(rec);
   if(o.steps && o.steps.length) h += bkStepList(o.steps, o.startAt);
   if(o.note) h += bkNoteBox(rec);
+  if(o.src && rec.src) h += '<div class="bk-src">Source: ' + esc(rec.src) + '</div>';
   return h;
 }
 
@@ -5955,7 +6081,21 @@ function bkPhotoInner(rec, hmm, cfg, padMm){
 function bkHeroInner(rec){
   return '<img class="bk-bleedimg" alt="" src="' + esc(rec.img) + '"><div class="bk-herotext"><h2 class="bk-title">' + esc(rec.title) + '</h2>' + bkMeta(rec) + '</div>';
 }
+function bkConvTable(rows, heads){
+  var h = '<table class="bk-convt">';
+  if(heads) h += '<tr>' + heads.map(function(x){ return '<th>' + esc(x) + '</th>'; }).join('') + '</tr>';
+  rows.forEach(function(r){ h += '<tr>' + r.map(function(c){ return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; });
+  return h + '</table>';
+}
+function bkConvInner(it){
+  var C = BK_CONVERT;
+  return '<h2 class="bk-title">' + esc(it.title || 'Kitchen conversions') + '</h2><div class="bk-conv">' +
+    '<div class="bk-convcol"><h4 class="bk-h">Spoons, cups &amp; pints</h4>' + bkConvTable(C.vol) + '<h4 class="bk-h">Weight</h4>' + bkConvTable(C.wt) + '</div>' +
+    '<div class="bk-convcol"><h4 class="bk-h">Oven temperatures</h4>' + bkConvTable(C.oven, ['\u00b0C', '\u00b0F', 'Gas']) + '<div class="bk-convnote">Fan oven: about 20\u00b0C lower.</div>' +
+    '<h4 class="bk-h">1 cup is about</h4>' + bkConvTable(C.cups) + '</div></div>';
+}
 function bkFrontPage(it, S){
+  if(it.kind === 'conversion') return { cls: 'bk-convpage', inner: bkConvInner(it), fit: true, num: true };
   var img = it.img ? '<img class="bk-bleedimg" alt="" src="' + esc(it.img) + '">' : '';
   if(it.kind === 'photo') return { cls: 'bk-fullphoto', inner: img + (it.text ? '<div class="bk-fullcap">' + nl2br(it.text) + '</div>' : ''), fit: false };
   if(it.kind === 'quote') return { cls: 'bk-quotepage', inner: '<div class="bk-quote"><div class="bk-qmark">“</div><blockquote>' + nl2br(it.text || '') + '</blockquote>' + (it.title ? '<div class="bk-qby">— ' + esc(it.title) + '</div>' : '') + '</div>', fit: true };
@@ -5985,7 +6125,7 @@ function bkFrontCover(cfg, recs){
     bg = kind === 'photo' ? '<img class="bk-topimg" alt="" src="' + esc(photo) + '">' : '<div class="bk-topimg">' + bkArtSvg(c.art || th.art, 'bk-fill') + '</div>';
     return { cls: 'bk-frontcover split' + (kind === 'plain' ? ' plain' : ''), inner: bg + '<div class="bk-covertext split">' + text + '</div>', pt: BOOK_SIZES[cfg.size].fs };
   }
-  var cls = 'bk-frontcover ' + layout + (kind === 'plain' ? ' plain' : '');
+  var cls = 'bk-frontcover ' + (layout === 'overlay' ? 'ovl' : layout) + (kind === 'plain' ? ' plain' : '');
   return { cls: cls, inner: bg + '<div class="bk-covertext ' + (layout === 'overlay' ? 'ovl' : layout) + '">' + (layout === 'label' ? '<div class="bk-label">' + text + '</div>' : text) + '</div>', pt: BOOK_SIZES[cfg.size].fs };
 }
 function bkBackCover(cfg, recs){
@@ -5996,12 +6136,12 @@ function bkBackCover(cfg, recs){
 }
 function bkSpineMm(cfg, nPages){
   var b = BOOK_BINDINGS[cfg.binding] || BOOK_BINDINGS.paperback;
-  return Math.round((nPages * 0.058 + b.extra) * 10) / 10;
+  return Math.round(Math.max(nPages * 0.058 + b.extra, b.minSpine || 0) * 100) / 100;
 }
 /* the whole cover as one flat sheet: back | spine | front (with the extra margin a printer needs when withMargin is true) */
 function bkWrapDims(cfg, nPages, withMargin){
   var S = BOOK_SIZES[cfg.size], m = withMargin ? BOOK_BINDINGS[cfg.binding].wrap : 0, sp = bkSpineMm(cfg, nPages);
-  return { w: Math.round((2 * S.w + sp + 2 * m) * 10) / 10, h: Math.round((S.h + 2 * m) * 10) / 10, m: m, spine: sp };
+  return { w: Math.round((2 * S.w + sp + 2 * m) * 100) / 100, h: Math.round((S.h + 2 * m) * 100) / 100, m: m, spine: sp };
 }
 function bkWrapHtml(cfg, built, withMargin){
   var S = BOOK_SIZES[cfg.size], D = bkWrapDims(cfg, built.interior.length, withMargin), m = D.m, th = bkThemeOf(cfg);
@@ -6016,27 +6156,49 @@ function bkWrapHtml(cfg, built, withMargin){
     '<div class="bk-wrappanel" style="left:' + (m + S.w + D.spine) + 'mm;top:0;width:' + (S.w + m) + 'mm;height:' + D.h + 'mm;"><div style="position:absolute;left:-' + m + 'mm;top:0;">' + frontShell + '</div></div></div>';
 }
 
+function bkTocRows(cfg, recs){
+  var rows = [], last = '';
+  recs.forEach(function(rec, n){
+    if(cfg.sections !== 'none' && rec.group && rec.group !== last){ rows.push({ h: rec.group }); last = rec.group; }
+    rows.push({ n: n, t: rec.title });
+  });
+  return rows;
+}
 /* lays out a whole book: returns { interior: [page], cover: [front, back] }; a page is { cls, inner, pt, num } */
 function bkBuild(cfg, recs){
   cfg = bkNormCfg(cfg);
   var M = bkMeasurer(cfg), S = BOOK_SIZES[cfg.size];
   var interior = [], padMm = Math.round(S.w * 0.085 * 10) / 10;
   try{
-    var perPage = S.per, nC = cfg.contents && recs.length ? Math.ceil(recs.length / perPage) : 0;
-    var nFront = cfg.front.length, offset = 2 + nFront + nC, body = [], starts = [];
+    var perPage = S.per, ids = recs.map(function(r){ return r.id; });
+    function posOf(f){ var ps = f.pos || 'front'; if(ps.indexOf('after:') === 0 && ids.indexOf(ps.slice(6)) === -1) return 'end'; return ps; }
+    function extrasAt(ps){ return cfg.front.filter(function(f){ return posOf(f) === ps; }); }
+    var tocRows = bkTocRows(cfg, recs), nC = cfg.contents && recs.length ? Math.ceil(tocRows.length / perPage) : 0;
+    var nFront = extrasAt('front').length, offset = 2 + nFront + nC, body = [], starts = [], lastGroup = '';
     var smallPt = Math.max(6.5, S.fs - 3);
     function fitPage(cls, inner, minPt){
       var pt = M.fit(cls, inner, minPt);
       return { cls: cls, inner: inner, pt: pt === null ? smallPt : pt, num: true };
     }
+    function extraPage(f, withNum){
+      var fp = bkFrontPage(f, S), o;
+      if(fp.fit){ var fpt = M.fit(fp.cls, fp.inner); o = { cls: fp.cls, inner: fp.inner, pt: fpt === null ? smallPt : fpt, num: !!(withNum && fp.num) }; }
+      else o = { cls: fp.cls, inner: fp.inner, pt: S.fs, num: false };
+      return o;
+    }
+    extrasAt('start').forEach(function(f){ body.push(extraPage(f, true)); });
     recs.forEach(function(rec){
+      if(cfg.sections === 'pages' && rec.group && rec.group !== lastGroup){
+        body.push({ cls: 'bk-sectionpage', inner: '<div class="bk-sectitle">' + esc(rec.group) + '</div>', pt: S.fs, num: false });
+      }
+      if(rec.group) lastGroup = rec.group;
       var pages = [], hasPhoto = !!rec.img, opener = cfg.openers[rec.id];
       if(opener && opener.img) pages.push({ cls: 'bk-fullphoto', inner: '<img class="bk-bleedimg" alt="" src="' + esc(opener.img) + '">' + (opener.caption ? '<div class="bk-fullcap">' + nl2br(opener.caption) + '</div>' : ''), pt: S.fs, num: false });
       var heroFirst = hasPhoto && cfg.photoStyle === 'hero';
       if(heroFirst) pages.push({ cls: 'bk-fullphoto bk-recipehero', inner: bkHeroInner(rec), pt: S.fs, num: false });
       else if(hasPhoto) pages.push(fitPage('bk-photopage', bkPhotoInner(rec, Math.round(S.h * 0.5), cfg, padMm)));
       var readable = Math.max(7.5, S.fs - 2), textTitle = !hasPhoto || heroFirst, textNote = !hasPhoto || heroFirst;
-      var single = bkTextInner(rec, { title: textTitle, ings: true, steps: rec.steps, note: textNote });
+      var single = bkTextInner(rec, { title: textTitle, ings: true, steps: rec.steps, note: textNote, src: true });
       var pt = M.fit('bk-textpage', single, readable);
       if(pt !== null){ pages.push({ cls: 'bk-textpage', inner: single, pt: pt, num: true }); }
       else {
@@ -6045,11 +6207,11 @@ function bkBuild(cfg, recs){
           var take = rec.steps.length - i, chunkInner = null, ok = false, last = false;
           while(take >= (first ? 0 : 1)){
             last = (i + take >= rec.steps.length);
-            chunkInner = bkTextInner(rec, { title: first ? textTitle : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && textNote });
+            chunkInner = bkTextInner(rec, { title: first ? textTitle : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && textNote, src: last });
             if(M.fit('bk-textpage', chunkInner, readable) !== null){ ok = true; break; }
             take--;
           }
-          if(!ok){ take = first ? 0 : 1; last = (i + take >= rec.steps.length); chunkInner = bkTextInner(rec, { title: first ? textTitle : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && textNote }); }
+          if(!ok){ take = first ? 0 : 1; last = (i + take >= rec.steps.length); chunkInner = bkTextInner(rec, { title: first ? textTitle : true, cont: !first, ings: first, steps: rec.steps.slice(i, i + take), startAt: i + 1, note: last && textNote, src: last }); }
           pages.push(fitPage('bk-textpage', chunkInner, readable));
           i += take; first = false;
         }
@@ -6062,7 +6224,9 @@ function bkBuild(cfg, recs){
       }
       starts.push(startNo + lead);
       pages.forEach(function(p){ body.push(p); });
+      extrasAt('after:' + rec.id).forEach(function(f){ body.push(extraPage(f, true)); });
     });
+    extrasAt('end').forEach(function(f){ body.push(extraPage(f, true)); });
 
     var title = '<div class="bk-cover-mark"></div><h1 class="bk-booktitle">' + esc(cfg.title || 'My Recipe Book') + '</h1>' +
       (cfg.subtitle ? '<div class="bk-sub">' + esc(cfg.subtitle) + '</div>' : '') + (cfg.author ? '<div class="bk-by">' + esc(cfg.author) + '</div>' : '');
@@ -6073,16 +6237,12 @@ function bkBuild(cfg, recs){
     if(!ded) ded = '<div class="bk-ded small">' + recs.length + ' recipe' + (recs.length === 1 ? '' : 's') + '</div>';
     var dp = M.fit('bk-dedpage', ded);
     interior.push({ cls: 'bk-dedpage', inner: ded, pt: dp === null ? smallPt : dp, num: false });
-    cfg.front.forEach(function(it){
-      var fp = bkFrontPage(it, S);
-      if(fp.fit){ var fpt = M.fit(fp.cls, fp.inner); interior.push({ cls: fp.cls, inner: fp.inner, pt: fpt === null ? smallPt : fpt, num: false }); }
-      else interior.push({ cls: fp.cls, inner: fp.inner, pt: S.fs, num: false });
-    });
+    extrasAt('front').forEach(function(it){ interior.push(extraPage(it, false)); });
     for(var c = 0; c < nC; c++){
       var ch = '<h2 class="bk-title">Contents</h2><ol class="bk-toc">';
-      recs.slice(c * perPage, (c + 1) * perPage).forEach(function(rec, k){
-        var n = c * perPage + k;
-        ch += '<li><span>' + esc(rec.title) + '</span><i></i><b>' + starts[n] + '</b></li>';
+      tocRows.slice(c * perPage, (c + 1) * perPage).forEach(function(row){
+        if(row.h) ch += '<li class="hd"><span>' + esc(row.h) + '</span></li>';
+        else ch += '<li><span>' + esc(row.t) + '</span><i></i><b>' + starts[row.n] + '</b></li>';
       });
       ch += '</ol>';
       var cp = M.fit('bk-tocpage', ch);
@@ -6101,6 +6261,14 @@ function bkRenderPages(cfg, pages, startNum, bleed){
 }
 function bkAllPages(cfg, built){
   return built.cover.slice(0, 1).concat(built.interior, built.cover.slice(1));
+}
+/* inside pages as Lulu wants them: bleed only on the top, bottom and outer edge (nothing on the spine side) */
+function bkInteriorBleedHtml(cfg, built, b){
+  var S = BOOK_SIZES[cfg.size];
+  return built.interior.map(function(p, i){
+    var shell = bkPageShell(cfg, p.cls, p.inner, p.num ? (i + 1) : 0, p.pt, b), right = ((i + 1) % 2 === 1);
+    return '<div class="bk-clip" style="width:' + (S.w + b) + 'mm;height:' + (S.h + 2 * b) + 'mm;"><div style="position:absolute;top:0;left:' + (right ? -b : 0) + 'mm;">' + shell + '</div></div>';
+  }).join('');
 }
 function bkAllHtml(cfg, built, bleed){
   var html = [];
@@ -6180,9 +6348,9 @@ document.addEventListener('keydown', function(e){
 function bkSig(cfg){
   var L = function(x){ return x ? String(x).length : 0; };
   return JSON.stringify([cfg.title, cfg.subtitle, cfg.author, cfg.dedication, cfg.intro, cfg.theme, cfg.accent, cfg.size, cfg.photos, cfg.contents, cfg.qty, cfg.pad, cfg.coverId, cfg.sel, cfg.notes,
-    cfg.cover.kind, cfg.cover.art, cfg.cover.layout, L(cfg.cover.photo), cfg.backBlurb, cfg.binding, cfg.photoStyle,
-    cfg.front.map(function(f){ return [f.kind, f.title, f.text, L(f.img)]; }), Object.keys(cfg.openers).map(function(k){ var o = cfg.openers[k]; return [k, L(o && o.img), o && o.caption]; }),
-    bookSelectedRecipes(cfg).map(function(r){ return [r.title, r.time, r.servings, r.ingredients, r.steps, r.cover ? r.cover.length : 0, r.unitsLock]; }), state.settings.units]);
+    cfg.cover.kind, cfg.cover.art, cfg.cover.layout, L(cfg.cover.photo), cfg.backBlurb, cfg.binding, cfg.photoStyle, cfg.order, cfg.sections, cfg.showSource,
+    cfg.front.map(function(f){ return [f.kind, f.title, f.text, f.pos, L(f.img)]; }), Object.keys(cfg.openers).map(function(k){ var o = cfg.openers[k]; return [k, L(o && o.img), o && o.caption]; }),
+    bookSelectedRecipes(cfg).map(function(r){ return [r.title, r.time, r.servings, r.ingredients, r.steps, r.cover ? r.cover.length : 0, r.unitsLock, r.tags, r.source, r.originalUrl]; }), state.settings.units]);
 }
 function bkGetBuilt(cfg){
   var sig = bkSig(cfg);
@@ -6197,13 +6365,15 @@ function bkGetBuilt(cfg){
 function bkPrintInfo(cfg, bb){
   var S = BOOK_SIZES[cfg.size], n = bb.built.interior.length, bd = BOOK_BINDINGS[cfg.binding] || BOOK_BINDINGS.paperback;
   var D = bkWrapDims(cfg, n, true), inch = S.w / 25.4, warn = [], ok = [];
+  function mmIn(mm){ return (Math.round(mm / 25.4 * 100) / 100) + ' in / ' + (Math.round(mm * 100) / 100) + ' mm'; }
+  function sz(w, h){ return (Math.round(w / 25.4 * 100) / 100) + ' × ' + (Math.round(h / 25.4 * 100) / 100) + ' in / ' + (Math.round(w * 100) / 100) + ' × ' + (Math.round(h * 100) / 100) + ' mm'; }
   var spec = [
     ['Binding', bd.label + (cfg.binding === 'hardback' ? ' (case wrap)' : ' (perfect bound)')],
-    ['Trim size', S.w + ' × ' + S.h + ' mm'],
+    ['Trim size', sz(S.w, S.h)],
     ['Inside pages', String(n)],
-    ['Inside page file size', (S.w + 2 * BLEED_MM) + ' × ' + (S.h + 2 * BLEED_MM) + ' mm (includes ' + BLEED_MM + ' mm bleed)'],
-    ['Spine width (estimate)', D.spine + ' mm'],
-    ['Cover sheet (back + spine + front)', D.w + ' × ' + D.h + ' mm' + (cfg.binding === 'hardback' ? ' (includes ' + D.m + ' mm wrap margin)' : ' (includes ' + D.m + ' mm bleed)')]
+    ['Inside page file size', sz(S.w + BLEED_MM, S.h + 2 * BLEED_MM) + ' (bleed on the top, bottom and outer edge only)'],
+    ['Spine width (estimate)', mmIn(D.spine)],
+    ['Cover file (back + spine + front, one page)', sz(D.w, D.h) + (cfg.binding === 'hardback' ? ' (includes the ' + mmIn(D.m) + ' wrap margin)' : ' (includes ' + mmIn(D.m) + ' bleed)')]
   ];
   if(n % 2) warn.push('The inside has an odd number of pages. Printers need an even number.'); else ok.push('Page count is even.');
   if(n < 24) warn.push('Only ' + n + ' pages. Many printers need at least 24 for a glued or hardback book. Tick “Add blank Notes pages” in step 5.'); else ok.push(n + ' pages is enough to print.');
@@ -6213,8 +6383,27 @@ function bkPrintInfo(cfg, bb){
   for(k in cfg.openers) if(cfg.openers.hasOwnProperty(k) && cfg.openers[k] && cfg.openers[k].img) openers++;
   if(uses && cfg.photos !== false) warn.push('Recipe photos run to the page edge, but they are stored at about 700 px, which prints at about ' + Math.round(700 / inch) + ' dpi here (300 is ideal). Expect them to look slightly soft.');
   if(cfg.cover.kind === 'photo' && cfg.cover.photo) ok.push('Your own cover photo is stored at about ' + Math.round(1500 / inch) + ' dpi at this size.');
+  if(cfg.size === 'a5' || cfg.size === 'a4') ok.push('Prodigi prints this size (A5 and A4 match theirs). Use \u201cSave one PDF for Prodigi\u201d below.');
+  else warn.push('Prodigi doesn\u2019t print this page size (they do A5, A4 and a few photo-book sizes). Pick A5 or A4 in step 5 if you want to use Prodigi.');
   if(!cfg.bleedPdf) warn.push('“Print-ready PDF” is off in this step. Turn it on before sending files to a printer.');
   return { spec: spec, warn: warn, ok: ok, text: (cfg.title || 'My Recipe Book') + ' – print specification\n' + spec.map(function(r){ return r[0] + ': ' + r[1]; }).join('\n') + '\nPDFs: inside pages and cover as separate files (cover as one wrap-around sheet).\nSpine width is an estimate; the printer’s own calculator has the final say.' };
+}
+function bkAgo(t){
+  var m = Math.round((Date.now() - t) / 60000);
+  if(m < 1) return 'just now';
+  if(m < 60) return m + ' min ago';
+  var h = Math.round(m / 60);
+  if(h < 24) return h + ' h ago';
+  return new Date(t).toLocaleDateString();
+}
+function bkPosSelect(cfg, f, i){
+  var cur = f.pos || 'front', ids = [], o = [['front', 'At the front, before the contents'], ['start', 'Right after the contents']];
+  bkOrdered(cfg).forEach(function(x){ ids.push(x.r.id); o.push(['after:' + x.r.id, 'After \u201c' + (x.r.title || 'Untitled') + '\u201d']); });
+  o.push(['end', 'At the very end']);
+  if(cur.indexOf('after:') === 0 && ids.indexOf(cur.slice(6)) === -1) cur = 'end';
+  var h = '<label class="bk-poslabel">Where it goes</label><select data-bk-fpos="' + i + '">';
+  o.forEach(function(x){ h += '<option value="' + esc(x[0]) + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; });
+  return h + '</select>';
 }
 function bkUploadBtn(key, label){
   return '<label class="btn btn-ghost btn-sm bk-upload">' + label + '<input type="file" accept="image/*" data-bk-upload="' + esc(key) + '" style="display:none;"></label>';
@@ -6227,7 +6416,15 @@ function renderBookTab(){
   var all = state.recipes.slice().sort(function(a, b){ return String(a.title).toLowerCase() < String(b.title).toLowerCase() ? -1 : 1; });
   var q = String(ui.bookSearch || '').toLowerCase();
   var shown = q ? all.filter(function(r){ return String(r.title).toLowerCase().indexOf(q) > -1; }) : all;
-  var sel = bookSelectedRecipes(cfg);
+  var sel = bookSelectedRecipes(cfg), ord = bkOrdered(cfg), manual = cfg.order === 'manual';
+  html += '<div class="card-block"><h4>Your books</h4><p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;">Make as many books as you like. Everything saves on this device as you go, and you can save a book to a file to back it up or open it on another device.</p>';
+  state.books.forEach(function(b){
+    var n = (b.sel || []).length;
+    html += '<button type="button" class="bk-libitem' + (b.id === cfg.id ? ' on' : '') + '" data-bk-switch="' + esc(b.id) + '"><span class="bk-libname">' + esc(b.title || 'Untitled book') + (b.id === cfg.id ? ' \u2713' : '') + '</span><span class="bk-libmeta">' + n + ' recipe' + (n === 1 ? '' : 's') + (b.updatedAt ? ' \u00b7 edited ' + bkAgo(b.updatedAt) : '') + '</span></button>';
+  });
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button class="btn btn-primary btn-sm" id="bk-new" type="button">+ New book</button><button class="btn btn-ghost btn-sm" id="bk-dup" type="button">Duplicate this book</button><button class="btn btn-ghost btn-sm" id="bk-del" type="button">Delete this book</button>' +
+    '<button class="btn btn-ghost btn-sm" id="bk-filesave" type="button">Save book file</button><label class="btn btn-ghost btn-sm" style="cursor:pointer;">Open book file<input type="file" accept=".json,application/json" id="bk-fileopen" style="display:none;"></label></div>';
+  html += '<div class="status-line" style="margin-top:8px;">' + (ui.saveError ? '\u26a0 This device is full, so recent changes may not be saved. Save the book to a file and remove photos you don\u2019t need.' : '\u2713 Saved on this device' + (cfg.updatedAt ? ' (' + bkAgo(cfg.updatedAt) + ')' : '')) + '</div></div>';
   html += '<div class="card-block"><h4>Make a recipe book</h4><p style="font-size:13px;margin:0;color:var(--ink-soft);">Choose recipes, pick a look, add notes, then save a print-ready PDF and share an online copy with friends and family.</p></div>';
 
   html += '<div class="card-block"><h4>1. Choose recipes (' + sel.length + ' picked)</h4>';
@@ -6246,11 +6443,25 @@ function renderBookTab(){
   html += '</div></div>';
 
   if(sel.length){
-    html += '<div class="card-block"><h4>2. Order &amp; extra notes</h4><p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;">Notes print on the recipe’s page (a family story, a tip, who it’s from).</p>';
-    sel.forEach(function(r, i){
+    html += '<div class="card-block"><h4>2. Order &amp; extra notes</h4>';
+    html += '<div class="field-group"><label class="field">Put the recipes in order</label><div class="chip-row">';
+    Object.keys(BOOK_ORDERS).forEach(function(k){ html += '<button type="button" class="chip' + (cfg.order === k ? ' active' : '') + '" data-bk-order="' + k + '">' + esc(BOOK_ORDERS[k]) + '</button>'; });
+    html += '</div>';
+    if(cfg.order === 'ingredient') html += '<p style="font-size:12px;color:var(--ink-soft);margin:6px 0 0;">The main ingredient is a best guess from the ingredient names, and recipes are A\u2013Z within each group.</p>';
+    else if(cfg.order === 'meal' || cfg.order === 'dish') html += '<p style="font-size:12px;color:var(--ink-soft);margin:6px 0 0;">Uses each recipe\u2019s category tag (Breakfast, Main, Dessert\u2026). Recipes with no category go in \u201cMore recipes\u201d at the end. A\u2013Z within each group.</p>';
+    if(cfg.order !== 'manual' && cfg.order !== 'az'){
+      html += '<label class="field" style="margin-top:8px;">Section headings</label><div class="chip-row">';
+      Object.keys(BOOK_SECTIONS).forEach(function(k){ html += '<button type="button" class="chip' + (cfg.sections === k ? ' active' : '') + '" data-bk-sections="' + k + '">' + esc(BOOK_SECTIONS[k]) + '</button>'; });
+      html += '</div>';
+    }
+    html += '</div><p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;">' + (manual ? 'Use the arrows to move recipes. ' : 'The order above is set by your sorting choice. ') + 'Notes print on the recipe’s page (a family story, a tip, who it’s from).</p>';
+    var lastG = '';
+    ord.forEach(function(x, i){
+      var r = x.r;
+      if(!manual && x.g && cfg.sections !== 'none' && x.g.name !== lastG){ lastG = x.g.name; html += '<div style="font-weight:600;font-size:13px;margin:10px 0 4px;color:var(--basil-dark);">' + esc(x.g.name) + '</div>'; }
       html += '<div class="bk-row"><div class="bk-rowtop"><span class="bk-rtitle">' + (i + 1) + '. ' + esc(r.title) + '</span>';
-      html += '<button class="mv" type="button" data-bk-up="' + esc(r.id) + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">▲</button>';
-      html += '<button class="mv" type="button" data-bk-down="' + esc(r.id) + '"' + (i === sel.length - 1 ? ' disabled' : '') + ' aria-label="Move down">▼</button>';
+      html += '<button class="mv" type="button" data-bk-up="' + esc(r.id) + '"' + ((i === 0 || !manual) ? ' disabled' : '') + ' aria-label="Move up">▲</button>';
+      html += '<button class="mv" type="button" data-bk-down="' + esc(r.id) + '"' + ((i === sel.length - 1 || !manual) ? ' disabled' : '') + ' aria-label="Move down">▼</button>';
       html += '<button class="small-x" type="button" data-bk-remove="' + esc(r.id) + '" aria-label="Remove">&times;</button></div>';
       html += '<textarea rows="2" data-bk-note="' + esc(r.id) + '" placeholder="Extra note (optional)">' + esc(cfg.notes[r.id] || '') + '</textarea>';
       var op = cfg.openers[r.id];
@@ -6266,18 +6477,20 @@ function renderBookTab(){
   html += '<div class="field-group"><label class="field">Dedication (optional)</label><textarea rows="2" data-bk-field="dedication" placeholder="For Mum, who taught us all to cook.">' + esc(cfg.dedication) + '</textarea></div>';
   html += '<div class="field-group"><label class="field">Introduction (optional)</label><textarea rows="3" data-bk-field="intro">' + esc(cfg.intro) + '</textarea></div></div>';
 
-  html += '<div class="card-block"><h4>4. Before the recipes <small style="font-weight:400;">(optional)</small></h4><p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;">Add a handwritten note, a family story with a photo, a favourite quote or a full-page picture. They sit after the dedication, ahead of the contents.</p>';
+  html += '<div class="card-block"><h4>4. Extra pages <small style="font-weight:400;">(optional)</small></h4><p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;">Add handwritten notes, family stories with a photo, favourite quotes, full-page pictures or a kitchen conversions chart. Add as many as you like and choose where each one goes: the front, after the contents, after a particular recipe, or the end.</p>';
   cfg.front.forEach(function(f, i){
     var needsImg = f.kind === 'story' || f.kind === 'photo';
     html += '<div class="bk-row"><div class="bk-rowtop"><span class="bk-rtitle">' + (i + 1) + '. ' + esc(BOOK_FRONT_KINDS[f.kind]) + '</span>';
     html += '<button class="mv" type="button" data-bk-fup="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">▲</button><button class="mv" type="button" data-bk-fdown="' + i + '"' + (i === cfg.front.length - 1 ? ' disabled' : '') + ' aria-label="Move down">▼</button>';
     html += '<button class="small-x" type="button" data-bk-fremove="' + i + '" aria-label="Remove">&times;</button></div>';
-    if(f.kind !== 'photo') html += '<input type="text" data-bk-ftitle="' + i + '" placeholder="' + (f.kind === 'note' ? 'Sign-off, e.g. Love, Mum' : (f.kind === 'quote' ? 'Who said it (optional)' : (f.kind === 'dedication' ? 'Name (optional)' : 'Title'))) + '" value="' + esc(f.title || '') + '">';
-    html += '<textarea rows="' + (f.kind === 'photo' ? 2 : 4) + '" data-bk-ftext="' + i + '" placeholder="' + (f.kind === 'photo' ? 'Caption (optional)' : 'Write it here\u2026') + '">' + esc(f.text || '') + '</textarea>';
+    html += bkPosSelect(cfg, f, i);
+    if(f.kind !== 'photo') html += '<input type="text" style="margin-top:6px;" data-bk-ftitle="' + i + '" placeholder="' + (f.kind === 'note' ? 'Sign-off, e.g. Love, Mum' : (f.kind === 'quote' ? 'Who said it (optional)' : (f.kind === 'dedication' ? 'Name (optional)' : (f.kind === 'conversion' ? 'Heading (optional, default \u201cKitchen conversions\u201d)' : 'Title')))) + '" value="' + esc(f.title || '') + '">';
+    if(f.kind !== 'conversion') html += '<textarea rows="' + (f.kind === 'photo' ? 2 : 4) + '" data-bk-ftext="' + i + '" placeholder="' + (f.kind === 'photo' ? 'Caption (optional)' : 'Write it here\u2026') + '">' + esc(f.text || '') + '</textarea>';
+    if(f.kind === 'conversion') html += '<p style="font-size:12px;color:var(--ink-soft);margin:6px 0 0;">A one-page chart: spoons, cups and pints, weights, oven temperatures (\u00b0C, \u00b0F, gas) and cup weights for common ingredients.</p>';
     if(needsImg) html += '<div class="bk-opener">' + (f.img ? bkThumb(f.img) + '<button class="btn btn-ghost btn-sm" type="button" data-bk-fimgremove="' + i + '">Remove photo</button>' : bkUploadBtn('front:' + i, '+ Add a photo')) + '</div>';
     html += '</div>';
   });
-  if(cfg.front.length < 6){
+  if(cfg.front.length < BOOK_MAX_EXTRAS){
     html += '<div class="chip-row" style="margin-top:6px;">';
     Object.keys(BOOK_FRONT_KINDS).forEach(function(k){ html += '<button type="button" class="chip" data-bk-fadd="' + k + '">+ ' + esc(BOOK_FRONT_KINDS[k]) + '</button>'; });
     html += '</div>';
@@ -6299,7 +6512,7 @@ function renderBookTab(){
   html += '</div></div><div class="field-group"><label class="field">Page size</label><div class="chip-row">';
   Object.keys(BOOK_SIZES).forEach(function(k){ html += '<button type="button" class="chip' + (cfg.size === k ? ' active' : '') + '" data-bk-size="' + k + '">' + BOOK_SIZES[k].label + '</button>'; });
   html += '</div></div>';
-  [['photos', 'Include recipe photos'], ['contents', 'Contents page with page numbers'], ['qty', 'Show quantities inside the method steps'], ['pad', 'Add blank “Notes” pages to reach a printable length (' + BOOK_MIN_PAGES + ' pages)']].forEach(function(t){
+  [['photos', 'Include recipe photos'], ['contents', 'Contents page with page numbers'], ['qty', 'Show quantities inside the method steps'], ['showSource', 'Print each recipe’s source / reference (set on the recipe itself)'], ['pad', 'Add blank “Notes” pages to reach a printable length (' + BOOK_MIN_PAGES + ' pages)']].forEach(function(t){
     html += '<label class="tag-opt"><input type="checkbox" data-bk-toggle="' + t[0] + '"' + (cfg[t[0]] ? ' checked' : '') + '> ' + t[1] + '</label>';
   });
   var withPhotos = sel.filter(function(r){ return r.cover; });
@@ -6342,12 +6555,13 @@ function renderBookTab(){
   html += '<div class="card-block"><h4>7. Preview, save &amp; share</h4>';
   if(!sel.length) html += '<p style="font-size:13px;color:var(--ink-soft);">Pick at least one recipe above.</p>';
   else {
-    html += '<label class="tag-opt"><input type="checkbox" data-bk-toggle="bleedPdf"' + (cfg.bleedPdf ? ' checked' : '') + '> Print-ready PDF: adds the ' + BLEED_MM + ' mm extra edge printers need for pictures that run to the page edge, and makes the cover one wrap-around sheet</label>';
+    html += '<label class="tag-opt"><input type="checkbox" data-bk-toggle="bleedPdf"' + (cfg.bleedPdf ? ' checked' : '') + '> Print-ready PDF: adds the 0.125 in (3.2 mm) extra edge printers need for pictures that run to the page edge, and makes the cover one wrap-around sheet</label>';
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button class="btn btn-primary" id="bk-preview-btn" type="button">Preview the book</button>';
     html += '<button class="btn btn-accent" id="bk-print-btn" type="button">Save pages as PDF…</button>';
     html += '<button class="btn btn-ghost" id="bk-print-cover-btn" type="button">Save cover as PDF…</button>';
+    html += '<button class="btn btn-ghost" id="bk-print-prodigi-btn" type="button">Save one PDF for Prodigi…</button>';
     html += '<button class="btn btn-ghost" id="bk-save-collection" type="button">Save these recipes as a collection</button></div>';
-    html += '<p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0;">In the print window choose “Save as PDF” (on iPad: the share icon, then Save to Files). Set margins to none and turn off headers and footers.</p>';
+    html += '<p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0;">“Save pages” and “Save cover” make the two files Lulu asks for. “One PDF for Prodigi” makes the single file Prodigi asks for (front cover, pages, back cover). In the print window choose “Save as PDF” (on iPad: the share icon, then Save to Files). Set margins to none and turn off headers and footers.</p>';
     var pi = bkPrintInfo(cfg, bkGetBuilt(cfg));
     html += '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;"><strong style="font-size:14px;">Print check</strong>';
     html += '<table style="font-size:12px;margin:6px 0;border-collapse:collapse;">';
@@ -6435,7 +6649,7 @@ function loadBookView(id){
         if(r.imgDoc !== undefined && r.imgDoc !== null){
           jobs.push(db.collection('books').doc(id).collection('img').doc(String(r.imgDoc)).get().then(function(s){ if(s.exists) r.img = s.data().d; }).catch(function(){}));
         }
-        r.ings = r.ings || []; r.steps = r.steps || []; r.tags = r.tags || []; r.note = r.note || ''; r.img = r.img || '';
+        r.ings = r.ings || []; r.steps = r.steps || []; r.tags = r.tags || []; r.note = r.note || ''; r.img = r.img || ''; r.src = r.src || ''; r.group = r.group || '';
       });
       return Promise.all(jobs).then(function(){
         if(!ui.bookView || ui.bookView.id !== id) return;
@@ -6497,14 +6711,14 @@ function publishBook(){
   Promise.all([Promise.all(imgJobs), Promise.all(extraJobs)]).then(function(both){
     var imgs = both[0], extraImgs = both[1];
     var docs = [], outRecs = recs.map(function(r, i){
-      var o = { id: r.id, title: r.title, time: r.time, servings: r.servings, tags: r.tags, ings: r.ings, steps: r.steps, note: r.note };
+      var o = { id: r.id, title: r.title, time: r.time, servings: r.servings, tags: r.tags, ings: r.ings, steps: r.steps, note: r.note, src: r.src || '', group: r.group || '' };
       if(imgs[i]){ if(/^data:image/.test(imgs[i])){ o.imgDoc = docs.length; docs.push(imgs[i]); } else o.img = imgs[i]; }
       return o;
     });
     var pubCfg = { title: cfg.title, subtitle: cfg.subtitle, author: cfg.author, dedication: cfg.dedication, intro: cfg.intro, theme: cfg.theme, accent: cfg.accent,
-      size: cfg.size, photos: cfg.photos, contents: cfg.contents, pad: cfg.pad, coverId: cfg.coverId, qty: cfg.qty,
+      size: cfg.size, photos: cfg.photos, contents: cfg.contents, pad: cfg.pad, coverId: cfg.coverId, qty: cfg.qty, sections: cfg.sections, showSource: cfg.showSource,
       cover: { kind: cfg.cover.kind, art: cfg.cover.art, layout: cfg.cover.layout }, backBlurb: cfg.backBlurb, binding: cfg.binding, photoStyle: cfg.photoStyle,
-      front: cfg.front.map(function(f){ return { kind: f.kind, title: f.title, text: f.text }; }), openers: {} };
+      front: cfg.front.map(function(f){ return { kind: f.kind, title: f.title, text: f.text, pos: f.pos }; }), openers: {} };
     Object.keys(cfg.openers).forEach(function(k){ var o = cfg.openers[k]; if(o) pubCfg.openers[k] = { caption: o.caption || '' }; });
     extras.forEach(function(x, xi){
       var d = extraImgs[xi]; if(!d) return;
@@ -6549,6 +6763,37 @@ function attachBookHandlers(){
   var s = document.getElementById('bk-search');
   if(s) s.oninput = function(){ ui.bookSearch = s.value; render(); };
   function setSel(ids){ cfg.sel = ids; saveState(); }
+  document.querySelectorAll('[data-bk-switch]').forEach(function(b){ b.onclick = function(){ state.bookId = b.getAttribute('data-bk-switch'); ui.bookBuilt = null; ui.bookPreview = null; saveState(); }; });
+  var bkNewBtn = document.getElementById('bk-new');
+  if(bkNewBtn) bkNewBtn.onclick = function(){ bkNewBook(null); ui.bookBuilt = null; saveState(); };
+  var bkDupBtn = document.getElementById('bk-dup');
+  if(bkDupBtn) bkDupBtn.onclick = function(){ bkNewBook(cfg); ui.bookBuilt = null; saveState(); };
+  var bkDelBtn = document.getElementById('bk-del');
+  if(bkDelBtn) bkDelBtn.onclick = function(){
+    if(!window.confirm('Delete \u201c' + (cfg.title || 'this book') + '\u201d? Your recipes are not affected.' + (cfg.publishedId ? ' (Its online copy stays up until you stop sharing it, so stop sharing first if you want it removed.)' : ''))) return;
+    bkDeleteBook(cfg.id); ui.bookBuilt = null; saveState();
+  };
+  var bkSaveFile = document.getElementById('bk-filesave');
+  if(bkSaveFile) bkSaveFile.onclick = function(){ downloadJson({ recipeBoxBook: 1, book: JSON.parse(JSON.stringify(cfg)) }, slugify(cfg.title || 'recipe-book') + '-book.json'); };
+  var bkOpenFile = document.getElementById('bk-fileopen');
+  if(bkOpenFile) bkOpenFile.onchange = function(){
+    var file = bkOpenFile.files && bkOpenFile.files[0]; if(!file) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      var j = null; try{ j = JSON.parse(String(rd.result).replace(/^\uFEFF/, '')); }catch(e){}
+      if(!j || !j.recipeBoxBook || !j.book || typeof j.book !== 'object'){ alert('That doesn\u2019t look like a Recipe Box book file.'); return; }
+      var nb = bkNormCfg(j.book); nb.id = bkNewId(); nb.publishedId = null; nb.publishedAt = 0; nb.publishedN = 0; nb.updatedAt = Date.now();
+      var have = {}; state.recipes.forEach(function(r){ have[r.id] = true; });
+      var missing = nb.sel.filter(function(id){ return !have[id]; }).length;
+      nb.sel = nb.sel.filter(function(id){ return have[id]; });
+      state.books.push(nb); state.bookId = nb.id; ui.bookBuilt = null; saveState();
+      if(missing) alert(missing + ' recipe' + (missing === 1 ? ' from that book isn\u2019t' : 's from that book aren\u2019t') + ' in your collection on this device, so ' + (missing === 1 ? 'it was' : 'they were') + ' left out. Sync or import those recipes, then pick them again.');
+    };
+    rd.readAsText(file); bkOpenFile.value = '';
+  };
+  document.querySelectorAll('[data-bk-order]').forEach(function(b){ b.onclick = function(){ cfg.order = b.getAttribute('data-bk-order'); saveState(); }; });
+  document.querySelectorAll('[data-bk-sections]').forEach(function(b){ b.onclick = function(){ cfg.sections = b.getAttribute('data-bk-sections'); saveState(); }; });
+  document.querySelectorAll('[data-bk-fpos]').forEach(function(sl){ sl.onchange = function(){ var f = cfg.front[parseInt(sl.getAttribute('data-bk-fpos'), 10)]; if(f){ f.pos = sl.value; saveState(); } }; });
   var all = document.getElementById('bk-select-all');
   if(all) all.onclick = function(){
     var q = String(ui.bookSearch || '').toLowerCase(), add = [];
@@ -6602,7 +6847,7 @@ function attachBookHandlers(){
   document.querySelectorAll('[data-bk-clayout]').forEach(function(b){ b.onclick = function(){ cfg.cover.layout = b.getAttribute('data-bk-clayout'); saveState(); }; });
   document.querySelectorAll('[data-bk-binding]').forEach(function(b){ b.onclick = function(){ cfg.binding = b.getAttribute('data-bk-binding'); saveState(); }; });
   var cpr = document.getElementById('bk-cover-photo-remove'); if(cpr) cpr.onclick = function(){ cfg.cover.photo = ''; saveState(); };
-  document.querySelectorAll('[data-bk-fadd]').forEach(function(b){ b.onclick = function(){ cfg.front.push({ id: 'f' + Date.now().toString(36), kind: b.getAttribute('data-bk-fadd'), title: '', text: '', img: '' }); saveState(); }; });
+  document.querySelectorAll('[data-bk-fadd]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-bk-fadd'); cfg.front.push({ id: 'f' + Date.now().toString(36), kind: k, title: '', text: '', img: '', pos: (k === 'conversion' ? 'end' : 'front') }); saveState(); }; });
   document.querySelectorAll('[data-bk-fremove]').forEach(function(b){ b.onclick = function(){ cfg.front.splice(parseInt(b.getAttribute('data-bk-fremove'), 10), 1); saveState(); }; });
   function fmove(i, d){ var j = i + d; if(j < 0 || j >= cfg.front.length) return; var t = cfg.front[i]; cfg.front[i] = cfg.front[j]; cfg.front[j] = t; saveState(); }
   document.querySelectorAll('[data-bk-fup]').forEach(function(b){ b.onclick = function(){ fmove(parseInt(b.getAttribute('data-bk-fup'), 10), -1); }; });
@@ -6635,8 +6880,14 @@ function attachBookHandlers(){
   var pb = document.getElementById('bk-print-btn');
   if(pb) pb.onclick = function(){
     var b = bkGetBuilt(cfg), bl = cfg.bleedPdf ? BLEED_MM : 0, S = BOOK_SIZES[cfg.size];
-    var pages = bl ? bkAllHtml(cfg, b.built, bl).slice(1, -1) : b.pages.slice(1, b.pages.length - 1);
-    bkPrint(cfg, pages.join(''), { w: S.w + 2 * bl, h: S.h + 2 * bl });
+    if(bl) bkPrint(cfg, bkInteriorBleedHtml(cfg, b.built, bl), { w: S.w + bl, h: S.h + 2 * bl });
+    else bkPrint(cfg, b.pages.slice(1, b.pages.length - 1).join(''));
+  };
+  var pp = document.getElementById('bk-print-prodigi-btn');
+  if(pp) pp.onclick = function(){
+    /* Prodigi wants a single PDF: front cover first, the inside pages, back cover last, no bleed or spine added by us */
+    var b = bkGetBuilt(cfg);
+    bkPrint(cfg, b.pages.join(''));
   };
   var pc = document.getElementById('bk-print-cover-btn');
   if(pc) pc.onclick = function(){
