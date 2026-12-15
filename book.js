@@ -718,6 +718,7 @@ function bkUploadBtn(key, label){
   return '<label class="btn btn-ghost btn-sm bk-upload">' + label + '<input type="file" accept="image/*" data-bk-upload="' + esc(key) + '" style="display:none;"></label>';
 }
 function bkThumb(src){ return '<img class="bk-thumb" alt="" src="' + esc(src) + '">'; }
+function bkOpenCls(k){ var o = ui.bkOpen || {}; var open = (k in o) ? o[k] : (k === '1'); return open ? ' open' : ''; }
 function renderBookTab(){
   var cfg = bookCfg(), html = '';
   bkKickFonts(cfg.theme);
@@ -734,9 +735,9 @@ function renderBookTab(){
   html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button class="btn btn-primary btn-sm" id="bk-new" type="button">+ New book</button><button class="btn btn-ghost btn-sm" id="bk-dup" type="button">Duplicate this book</button><button class="btn btn-ghost btn-sm" id="bk-del" type="button">Delete this book</button>' +
     '<button class="btn btn-ghost btn-sm" id="bk-filesave" type="button">Save book file</button><label class="btn btn-ghost btn-sm" style="cursor:pointer;">Open book file<input type="file" accept=".json,application/json" id="bk-fileopen" style="display:none;"></label></div>';
   html += '<div class="status-line" style="margin-top:8px;">' + (ui.saveError ? '\u26a0 This device is full, so recent changes may not be saved. Save the book to a file and remove photos you don\u2019t need.' : '\u2713 Saved on this device' + (cfg.updatedAt ? ' (' + bkAgo(cfg.updatedAt) + ')' : '')) + '</div></div>';
-  html += '<div class="card-block"><h4>Make a recipe book</h4><p style="font-size:13px;margin:0;color:var(--ink-soft);">Choose recipes, pick a look, add notes, then save a print-ready PDF and share an online copy with friends and family.</p></div>';
+  html += '<p class="bk-intro-line">Choose recipes, pick a look, then save a print-ready PDF or share an online copy.</p>';
 
-  html += '<div class="card-block"><h4>1. Choose recipes (' + sel.length + ' picked)</h4>';
+  html += '<div class="card-block bk-sec' + bkOpenCls('1') + '"><h4 data-bk-sec="1">1. Choose recipes (' + sel.length + ' picked)</h4>';
   html += '<input type="text" id="bk-search" placeholder="Search recipes..." value="' + esc(ui.bookSearch || '') + '">';
   html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"><button class="btn btn-ghost btn-sm" id="bk-select-all" type="button">Pick all' + (q ? ' shown' : '') + '</button><button class="btn btn-ghost btn-sm" id="bk-select-rep" type="button">Pick my repertoire</button><button class="btn btn-ghost btn-sm" id="bk-select-none" type="button">Clear</button></div>';
   if(collectionsList().length){
@@ -752,7 +753,7 @@ function renderBookTab(){
   html += '</div></div>';
 
   if(sel.length){
-    html += '<div class="card-block"><h4>2. Order &amp; extra notes</h4>';
+    html += '<div class="card-block bk-sec' + bkOpenCls('2') + '"><h4 data-bk-sec="2">2. Order &amp; extra notes</h4>';
     html += '<div class="field-group"><label class="field">Put the recipes in order</label><div class="chip-row">';
     Object.keys(BOOK_ORDERS).forEach(function(k){ html += '<button type="button" class="chip' + (cfg.order === k ? ' active' : '') + '" data-bk-order="' + k + '">' + esc(BOOK_ORDERS[k]) + '</button>'; });
     html += '</div>';
@@ -779,14 +780,14 @@ function renderBookTab(){
     html += '</div>';
   }
 
-  html += '<div class="card-block"><h4>3. Title &amp; words</h4>';
+  html += '<div class="card-block bk-sec' + bkOpenCls('3') + '"><h4 data-bk-sec="3">3. Title &amp; words</h4>';
   [['title', 'Book title', 'text'], ['subtitle', 'Subtitle (optional)', 'text'], ['author', 'By (optional)', 'text']].forEach(function(f){
     html += '<div class="field-group"><label class="field">' + f[1] + '</label><input type="text" data-bk-field="' + f[0] + '" value="' + esc(cfg[f[0]]) + '"></div>';
   });
   html += '<div class="field-group"><label class="field">Dedication (optional)</label><textarea rows="2" data-bk-field="dedication" placeholder="For Mum, who taught us all to cook.">' + esc(cfg.dedication) + '</textarea></div>';
   html += '<div class="field-group"><label class="field">Introduction (optional)</label><textarea rows="3" data-bk-field="intro">' + esc(cfg.intro) + '</textarea></div></div>';
 
-  html += '<div class="card-block"><h4>4. Extra pages <small style="font-weight:400;">(optional)</small></h4><p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;">Add handwritten notes, family stories with a photo, favourite quotes, full-page pictures or a kitchen conversions chart. Add as many as you like and choose where each one goes: the front, after the contents, after a particular recipe, or the end.</p>';
+  html += '<div class="card-block bk-sec' + bkOpenCls('4') + '"><h4 data-bk-sec="4">4. Extra pages <small style="font-weight:400;">(optional)</small></h4><p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;">Add handwritten notes, family stories with a photo, favourite quotes, full-page pictures or a kitchen conversions chart. Add as many as you like and choose where each one goes: the front, after the contents, after a particular recipe, or the end.</p>';
   cfg.front.forEach(function(f, i){
     var needsImg = f.kind === 'story' || f.kind === 'photo';
     html += '<div class="bk-row"><div class="bk-rowtop"><span class="bk-rtitle">' + (i + 1) + '. ' + esc(BOOK_FRONT_KINDS[f.kind]) + '</span>';
@@ -806,7 +807,7 @@ function renderBookTab(){
   }
   html += '</div>';
 
-  html += '<div class="card-block"><h4>5. Look &amp; size</h4>';
+  html += '<div class="card-block bk-sec' + bkOpenCls('5') + '"><h4 data-bk-sec="5">5. Look &amp; size</h4>';
   html += '<div class="field-group"><label class="field">Theme</label><div class="bk-themes">';
   BOOK_THEME_ORDER.forEach(function(id){
     var th = BOOK_THEMES[id];
@@ -828,7 +829,7 @@ function renderBookTab(){
   html += '<p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0;">Amounts use each recipe’s own units (Settings, or the recipe’s override).</p></div>';
 
   var bb = sel.length ? bkGetBuilt(cfg) : null, cv = cfg.cover;
-  html += '<div class="card-block"><h4>6. Cover &amp; binding</h4>';
+  html += '<div class="card-block bk-sec' + bkOpenCls('6') + '"><h4 data-bk-sec="6">6. Cover &amp; binding</h4>';
   html += '<div class="field-group"><label class="field">Front cover</label><div class="chip-row">';
   [['art', 'Illustration'], ['photo', 'Photo'], ['plain', 'Colour only']].forEach(function(o){ html += '<button type="button" class="chip' + (cv.kind === o[0] ? ' active' : '') + '" data-bk-ckind="' + o[0] + '">' + o[1] + '</button>'; });
   html += '</div></div>';
@@ -861,7 +862,7 @@ function renderBookTab(){
   html += '</div>';
 
   var pub = ui.bookPub || {};
-  html += '<div class="card-block"><h4>7. Preview, save &amp; share</h4>';
+  html += '<div class="card-block bk-sec' + bkOpenCls('7') + '"><h4 data-bk-sec="7">7. Preview, save &amp; share</h4>';
   if(!sel.length) html += '<p style="font-size:13px;color:var(--ink-soft);">Pick at least one recipe above.</p>';
   else {
     html += '<label class="tag-opt"><input type="checkbox" data-bk-toggle="bleedPdf"' + (cfg.bleedPdf ? ' checked' : '') + '> Print-ready PDF: adds the 0.125 in (3.2 mm) extra edge printers need for pictures that run to the page edge, and makes the cover one wrap-around sheet</label>';
@@ -1100,6 +1101,10 @@ function attachBookHandlers(){
     };
     rd.readAsText(file); bkOpenFile.value = '';
   };
+  document.querySelectorAll('[data-bk-sec]').forEach(function(h){ h.onclick = function(){
+    var k = h.getAttribute('data-bk-sec'), o = ui.bkOpen = ui.bkOpen || {}, cur = (k in o) ? o[k] : (k === '1');
+    o[k] = !cur; var par = h.parentNode; par.className = par.className.replace(/ open/g, '') + (o[k] ? ' open' : '');
+  }; });
   document.querySelectorAll('[data-bk-order]').forEach(function(b){ b.onclick = function(){ cfg.order = b.getAttribute('data-bk-order'); saveState(); }; });
   document.querySelectorAll('[data-bk-sections]').forEach(function(b){ b.onclick = function(){ cfg.sections = b.getAttribute('data-bk-sections'); saveState(); }; });
   document.querySelectorAll('[data-bk-fpos]').forEach(function(sl){ sl.onchange = function(){ var f = cfg.front[parseInt(sl.getAttribute('data-bk-fpos'), 10)]; if(f){ f.pos = sl.value; saveState(); } }; });

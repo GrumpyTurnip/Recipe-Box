@@ -2627,7 +2627,7 @@ function renderApp(){
 
   html += '<nav class="tabs">';
   html += '<button class="tab-btn' + (ui.tab==="recipes"?" active":"") + '" data-tab="recipes">Recipes</button>';
-  html += '<button class="tab-btn' + (ui.tab==="pantry"?" active":"") + '" data-tab="pantry">Pantry &amp; Shopping</button>';
+  html += '<button class="tab-btn' + (ui.tab==="pantry"?" active":"") + '" data-tab="pantry">Pantry</button>';
   html += '<button class="tab-btn' + (ui.tab==="book"?" active":"") + '" data-tab="book">Book</button>';
   html += '<button class="tab-btn' + (ui.tab==="settings"?" active":"") + '" data-tab="settings">Settings</button>';
   html += '</nav>';
@@ -2866,12 +2866,12 @@ function renderRecipeList(){
   var recipes = getFilteredRecipes();
   var html = '<div class="toolbar">';
   html += '<input type="text" id="search-input" placeholder="Search recipes or ingredients..." value="' + esc(ui.search) + '">';
-  html += '<button class="btn btn-primary" id="add-recipe-btn">+ Add recipe</button>';
+  html += '<button class="btn btn-primary" id="add-recipe-btn">+ Add</button>';
   html += '</div>';
 
   var cnt = { all: state.recipes.length, 'new': 0, repertoire: 0, box: 0 };
   state.recipes.forEach(function(r){ cnt[shelfOf(r)]++; });
-  html += '<div class="chip-row" style="margin-bottom:12px;" role="group" aria-label="Show">';
+  html += '<div class="chip-row scroll" style="margin-bottom:4px;" role="group" aria-label="Show">';
   [['all', 'All (' + cnt.all + ')'], ['new', 'New (' + cnt['new'] + ')'], ['repertoire', '★ Repertoire (' + cnt.repertoire + ')'], ['box', 'Recipe box (' + cnt.box + ')']].forEach(function(v){
     html += '<button class="chip view-chip' + (state.settings.recipeView === v[0] ? ' active' : '') + '" data-view="' + v[0] + '">' + v[1] + '</button>';
   });
@@ -2884,7 +2884,7 @@ function renderRecipeList(){
   var curCol = String(state.settings.recipeView).indexOf('c:') === 0 ? collectionsList().filter(function(c){ return c.id === String(state.settings.recipeView).slice(2); })[0] : null;
   if(curCol) html += '<div style="display:flex;gap:8px;margin:-4px 0 12px;"><button class="btn btn-ghost btn-sm" id="rename-collection-btn" type="button">Rename collection</button><button class="btn btn-ghost btn-sm" id="delete-collection-btn" type="button">Delete collection</button></div>';
   if(tags.length){
-    html += '<div class="chip-row" style="margin-bottom:18px;">';
+    html += '<div class="chip-row scroll" style="margin-bottom:12px;">';
     tags.forEach(function(t){
       html += '<button class="chip filter-chip' + (ui.activeFilters.indexOf(t)>-1?" active":"") + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>';
     });
@@ -3122,45 +3122,9 @@ function renderRecipeDetail(r){
   if(origMode){
     html += '<div class="no-print orig-banner"><strong>Original version</strong> \u2014 how this recipe looked before any edits or tidy-ups. <button class="btn btn-primary btn-sm" id="show-current-btn">Back to current version</button></div>';
   } else {
-  html += '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">';
-  html += '<button class="btn btn-accent btn-sm" id="add-to-shopping">Add ingredients to shopping list</button>';
-  html += '<label class="btn btn-ghost btn-sm" style="cursor:pointer;">Upload photo of your make<input type="file" accept="image/*" id="make-photo-input" style="display:none;"></label>';
-  html += '<button class="btn btn-ghost btn-sm" id="toggle-quantities">Quantities in method: ' + (showQty ? "on" : "off") + '</button>';
-  if(!r.cover) html += '<button class="btn btn-ghost btn-sm" id="find-cover-btn">Find a picture</button>';
-  html += '<div class="menu-wrap"><button class="btn btn-ghost btn-sm" id="read-menu-btn" aria-haspopup="true" aria-expanded="' + (ui.readMenu ? 'true' : 'false') + '">\ud83d\udd0a Read aloud \u25be</button>';
-  if(ui.readMenu){
-    html += '<div class="menu" role="menu">';
-    if(speechSupported()){
-      html += '<button class="menu-item" role="menuitem" id="rd-start-ing">Ingredients<small>Reads each ingredient out</small></button>';
-      html += '<button class="menu-item" role="menuitem" id="rd-start-method">Method<small>Reads the steps one after another</small></button>';
-      html += '<button class="menu-item" role="menuitem" id="rd-start-all">Ingredients, then method</button>';
-      html += '<label class="menu-item" style="display:block;cursor:pointer;"><input type="checkbox" id="rd-stopeach-menu"' + (ui.readStopEach ? ' checked' : '') + '> Stop after each step<small>Waits for you to tap \u201cNext step\u201d</small></label>';
-    } else {
-      html += '<p style="font-size:12px;margin:8px 11px;">This browser can\u2019t read text aloud. Safari or Chrome can.</p>';
-    }
-    html += '</div>';
-  }
-  html += '</div>';
-  html += '<button class="btn btn-ghost btn-sm" id="edit-recipe-btn">Edit recipe</button>';
-  html += '</div>';
-  }
+  var shareHtml = '';
   if(!origMode){
-  var shelfNow = shelfOf(r);
-  html += '<div class="no-print card-block" style="margin-top:10px;padding:10px 12px;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Where it lives</div><div class="chip-row">';
-  [['new', 'New'], ['repertoire', '\u2605 Repertoire'], ['box', 'Recipe box']].forEach(function(sh){
-    html += '<button type="button" class="chip' + (shelfNow === sh[0] ? ' active' : '') + '" data-shelf="' + sh[0] + '">' + sh[1] + '</button>';
-  });
-  html += '</div>';
-  html += '<div style="font-size:12px;font-weight:700;margin:10px 0 6px;">Collections</div><div class="chip-row">';
-  collectionsList().forEach(function(c){
-    html += '<button type="button" class="chip' + (inCollection(r, c.id) ? ' active' : '') + '" data-col-toggle="' + esc(c.id) + '">' + esc(c.name) + '</button>';
-  });
-  html += '<button type="button" class="chip" id="detail-new-collection">+ New collection</button></div>';
-  html += '<div style="margin-top:10px;font-size:13px;">' + (r.lastMade ? 'Last made: <strong>' + esc(prettyDate(r.lastMade)) + '</strong> ' : 'Not marked as made yet. ') +
-    '<button type="button" class="btn btn-ghost btn-sm" id="made-today-btn">Made it today</button>' + (r.lastMade ? ' <button type="button" class="btn btn-ghost btn-sm" id="made-clear-btn">Clear</button>' : '') + '</div></div>';
-  }
-  if(!origMode){
-  html += '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">';
+  var htmlKeep = html; html = '';
   html += '<div class="menu-wrap"><button class="btn btn-primary btn-sm" id="share-menu-btn" aria-haspopup="true" aria-expanded="' + (ui.shareMenu ? 'true' : 'false') + '">Share \u25be</button>';
   if(ui.shareMenu){
     html += '<div class="menu" role="menu">';
@@ -3178,7 +3142,50 @@ function renderRecipeDetail(r){
     html += '</div>';
   }
   html += '</div>';
+  shareHtml = html; html = htmlKeep;
+  }
+  html += '<div class="no-print act-row">';
+  html += '<button class="btn btn-accent btn-sm" id="add-to-shopping">Add to list</button>';
+  html += '<button class="btn btn-ghost btn-sm" id="edit-recipe-btn">Edit</button>';
+  html += shareHtml;
   html += '</div>';
+  html += '<div class="no-print act-row act-2">';
+  html += '<label class="btn btn-ghost btn-sm" style="cursor:pointer;">Add photo<input type="file" accept="image/*" id="make-photo-input" style="display:none;"></label>';
+  html += '<button class="btn btn-ghost btn-sm" id="toggle-quantities">Quantities: ' + (showQty ? "on" : "off") + '</button>';
+  if(!r.cover) html += '<button class="btn btn-ghost btn-sm" id="find-cover-btn">Find a picture</button>';
+  html += '<div class="menu-wrap"><button class="btn btn-ghost btn-sm" id="read-menu-btn" aria-haspopup="true" aria-expanded="' + (ui.readMenu ? 'true' : 'false') + '">\ud83d\udd0a Read aloud \u25be</button>';
+  if(ui.readMenu){
+    html += '<div class="menu" role="menu">';
+    if(speechSupported()){
+      html += '<button class="menu-item" role="menuitem" id="rd-start-ing">Ingredients<small>Reads each ingredient out</small></button>';
+      html += '<button class="menu-item" role="menuitem" id="rd-start-method">Method<small>Reads the steps one after another</small></button>';
+      html += '<button class="menu-item" role="menuitem" id="rd-start-all">Ingredients, then method</button>';
+      html += '<label class="menu-item" style="display:block;cursor:pointer;"><input type="checkbox" id="rd-stopeach-menu"' + (ui.readStopEach ? ' checked' : '') + '> Stop after each step<small>Waits for you to tap \u201cNext step\u201d</small></label>';
+    } else {
+      html += '<p style="font-size:12px;margin:8px 11px;">This browser can\u2019t read text aloud. Safari or Chrome can.</p>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  html += '</div>';
+  }
+  if(!origMode){
+  var shelfNow = shelfOf(r);
+  var livesKeep = html;
+  var livesHead = '<div class="no-print card-block lives"><button type="button" class="lives-sum" id="lives-toggle" aria-expanded="' + (ui.livesOpen ? 'true' : 'false') + '"><span>' + ({ 'new': 'New', repertoire: '\u2605 Repertoire', box: 'Recipe box' })[shelfNow] + (r.lastMade ? ' \u00b7 made ' + esc(prettyDate(r.lastMade)) : '') + '</span><span class="lives-more">' + (ui.livesOpen ? 'Close' : 'Organise') + '</span></button>';
+  html = '<div class="lives-body"><div class="lives-lbl">Where it lives</div><div class="chip-row">';
+  [['new', 'New'], ['repertoire', '\u2605 Repertoire'], ['box', 'Recipe box']].forEach(function(sh){
+    html += '<button type="button" class="chip' + (shelfNow === sh[0] ? ' active' : '') + '" data-shelf="' + sh[0] + '">' + sh[1] + '</button>';
+  });
+  html += '</div>';
+  html += '<div class="lives-lbl">Collections</div><div class="chip-row">';
+  collectionsList().forEach(function(c){
+    html += '<button type="button" class="chip' + (inCollection(r, c.id) ? ' active' : '') + '" data-col-toggle="' + esc(c.id) + '">' + esc(c.name) + '</button>';
+  });
+  html += '<button type="button" class="chip" id="detail-new-collection">+ New collection</button></div>';
+  html += '<div style="margin-top:10px;font-size:13px;">' + (r.lastMade ? 'Last made: <strong>' + esc(prettyDate(r.lastMade)) + '</strong> ' : 'Not marked as made yet. ') +
+    '<button type="button" class="btn btn-ghost btn-sm" id="made-today-btn">Made it today</button>' + (r.lastMade ? ' <button type="button" class="btn btn-ghost btn-sm" id="made-clear-btn">Clear</button>' : '') + '</div></div>';
+  html = livesKeep + livesHead + (ui.livesOpen ? html : '') + '</div>';
   }
   html += '<div class="print-only"><div class="nl-label">My changes</div><div class="nl-line"></div><div class="nl-line"></div><div class="nl-line"></div></div>';
   html += '</div></div>';
@@ -3866,6 +3873,8 @@ function attachRecipeListHandlers(){
 }
 
 function attachRecipeDetailHandlers(r){
+  var lvT = document.getElementById('lives-toggle');
+  if(lvT) lvT.onclick = function(){ ui.livesOpen = !ui.livesOpen; render(); };
   document.querySelectorAll('[data-shelf]').forEach(function(b){ b.onclick = function(){ setShelf(r.id, b.getAttribute('data-shelf')); }; });
   document.querySelectorAll('[data-col-toggle]').forEach(function(b){
     b.onclick = function(){ var cid = b.getAttribute('data-col-toggle'); setInCollection(r, cid, !inCollection(r, cid)); saveState(); };
