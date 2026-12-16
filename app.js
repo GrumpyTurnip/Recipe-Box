@@ -97,6 +97,7 @@ function freshDraft(){
     url: "",
     source: "",
     photoPreviews: [],
+    photoNote: '',
     photoFiles: [],
     loading: false,
     coverLoading: false,
@@ -121,6 +122,7 @@ function openEditModal(r){
     url: r.originalUrl || "",
     source: r.source || "",
     photoPreviews: [],
+    photoNote: '',
     photoFiles: [],
     loading: false,
     coverLoading: false,
@@ -3512,7 +3514,11 @@ function renderAddModal(){
       d.photoPreviews.forEach(function(p){ html += '<img src="' + p + '">'; });
       html += '</div>';
     }
-    html += '<button class="btn btn-primary" style="margin-top:10px;" id="extract-photo-btn" ' + (d.loading?"disabled":"") + '>' + (d.loading ? "Reading photos..." : "Extract recipe") + '</button>';
+    if(!d.useLocalExtraction){
+      html += '<label class="field" style="margin-top:12px;" for="photo-note">Add a note for the AI <span style="font-weight:400;">(optional)</span></label>';
+      html += '<input type="text" id="photo-note" maxlength="300" placeholder="e.g. make it gluten free, or: faint handwriting, a lemon cake" value="' + esc(d.photoNote || '') + '">';
+    }
+    html += '<button class="btn btn-primary" style="margin-top:10px;" id="extract-photo-btn' + '" ' + (d.loading?"disabled":"") + '>' + (d.loading ? "Reading photos..." : "Extract recipe") + '</button>';
     if(d.loading) html += '<div class="status-line"><span class="spinner"></span> Looking closely at your photos... <span class="ai-attempt-note"></span></div><div class="status-line" style="font-size:11px;">You can close this window \u2014 it keeps working, and a note at the bottom of the screen lets you come back to it.</div>';
     html += '</div>';
   }
@@ -4210,6 +4216,8 @@ function attachModalHandlers(){
       });
     };
   }
+  var photoNoteEl = document.getElementById('photo-note');
+  if(photoNoteEl) photoNoteEl.oninput = function(){ d.photoNote = photoNoteEl.value; };
   var extractPhotoBtn = document.getElementById('extract-photo-btn');
   if(extractPhotoBtn) extractPhotoBtn.onclick = function(){ d.useLocalExtraction ? extractFromPhotosLocal() : extractFromPhotos(); };
 
@@ -4505,6 +4513,8 @@ function extractFromPhotos(){
     var prompt = "Look at these photo(s) of a recipe or dish. Extract or reconstruct a full recipe. Respond with ONLY valid JSON, no markdown fences, no preamble, in this exact shape:\n" +
       '{"title": "...", "time": "total time e.g. 45 min, or empty if unknown", "servings": "number of portions e.g. 4, or empty if unknown", "ingredients": [{"name":"...","amount":"...","unit":"..."}], "steps": ["...","..."], "tags": ["choose from: ' + ALL_TAGS.join(", ") + '"]}\n' +
       "If the photo shows a handwritten or printed recipe, transcribe it faithfully. If it shows a finished dish with no text, infer a plausible recipe for that dish. Keep step text concise and actionable.";
+    var note = (d.photoNote || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if(note) prompt += "\nThe person who uploaded the photo(s) added this note. Use it to help read the photo(s) and follow any requirement in it (for example a dietary change: adapt the ingredients and method to suit, and say so in the title, e.g. 'Gluten-free ...'). Note: " + note;
     return runAI({ prompt: prompt, images: images, useWebSearch: false });
   }).then(function(text){
     var parsed = parseJsonLoose(text);
